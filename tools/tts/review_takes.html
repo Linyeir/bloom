@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom · Takes</title>
+<style>
+@font-face { font-family: Fraunces; src: url(/font/fraunces.ttf); font-weight: 100 900; }
+@font-face { font-family: Nunito; src: url(/font/nunito.ttf); font-weight: 200 1000; }
+
+:root {
+  --bg: #FBF5EE; --card: #FFFBF6; --ink: #3E3550; --muted: #6B6279; --line: #EAE0D6;
+  --t1: #EDE6FA; --t2: #D9CCF4; --t25: #C8B9EC; --t3: #B7A5E3; --strong: #6B579C; --a2: #F9D3BA; --a3: #D3EEDF;
+}
+body[data-pal=rose] { --bg: #FCF4EF; --card: #FFFAF6; --ink: #4A3338; --muted: #775E63; --line: #EEE0D8;
+  --t1: #FBE3E7; --t2: #F4CDD3; --t25: #ECB8C1; --t3: #E3A3AE; --strong: #984A5A; --a2: #D6E5CE; --a3: #FAEBB6; }
+body[data-pal=sky] { --bg: #F8F5EF; --card: #FFFCF8; --ink: #2E3950; --muted: #5E6780; --line: #E5E1DA;
+  --t1: #E4EFFA; --t2: #CCE0F5; --t25: #B9D2EF; --t3: #A5C3E8; --strong: #47629A; --a2: #E2D4F2; --a3: #FBDABD; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: Nunito, system-ui, sans-serif; font-size: 16px;
+  transition: background .4s, color .4s; min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+.layout { display: grid; grid-template-columns: 250px 1fr; gap: 32px; align-items: start; margin-top: 26px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.side { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 18px; max-height: calc(100vh - 40px); overflow-y: auto; padding-right: 4px; }
+.total { display: flex; align-items: center; gap: 14px; }
+.total b { font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 600; display: block; }
+.total span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.sidepart h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.grp { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 5px 8px; border-radius: 12px; font-size: 14px; }
+.grp:hover { background: var(--card); }
+.grp.cur { background: var(--card); box-shadow: 0 2px 10px rgba(60, 40, 80, .06); font-weight: 800; }
+.grp .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grp .n { font-size: 12px; color: var(--muted); font-weight: 700; }
+.grp.ok .lbl { color: var(--muted); }
+
+header { display: flex; align-items: center; gap: 18px; }
+header h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px; margin: 0; }
+header .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.grow { flex: 1; }
+.pals { display: flex; gap: 8px; }
+.pals button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; }
+.pals button.on { border-color: var(--ink); }
+
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; align-items: center; }
+.pill { padding: 8px 16px; border-radius: 20px; background: var(--t1); font-weight: 700; font-size: 15px; transition: .2s; }
+.pill:hover { background: var(--t2); }
+.pill.on { background: var(--strong); color: var(--card); }
+.pill small { font-weight: 600; opacity: .75; margin-left: 4px; }
+.sep { width: 1px; height: 24px; background: var(--line); margin: 0 6px; }
+.toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; font-size: 14px; margin-left: auto; }
+.switch { width: 40px; height: 24px; border-radius: 12px; background: var(--line); padding: 3px; display: flex; transition: .2s; }
+.switch span { width: 18px; height: 18px; border-radius: 50%; background: var(--card); transition: .2s; }
+.switch.on { background: var(--strong); }
+.switch.on span { transform: translateX(16px); }
+
+.progress { height: 8px; border-radius: 4px; background: var(--line); margin: 18px 0 6px; overflow: hidden; }
+.progress div { height: 100%; background: var(--t3); border-radius: 4px; transition: width .6s cubic-bezier(.3,.8,.3,1); }
+.count { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; font-weight: 600; }
+
+.card { margin-top: 26px; background: var(--card); border-radius: 28px; padding: 30px 30px 24px;
+  box-shadow: 0 10px 40px rgba(60, 40, 80, .07); animation: rise .35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.card.leave { animation: leave .25s ease-in forwards; }
+@keyframes leave { to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted);
+  background: var(--bg); padding: 5px 10px; border-radius: 10px; }
+.chip.mood-calm { background: var(--a3); } .chip.mood-warm { background: var(--a2); } .chip.mood-neutral { background: var(--t1); }
+.text { font-family: Fraunces, Georgia, serif; font-size: 30px; line-height: 1.3; margin: 18px 0 24px; font-weight: 500; }
+
+.take { display: grid; grid-template-columns: 44px 1fr 52px auto; gap: 14px; align-items: center;
+  padding: 10px 12px; border-radius: 20px; margin-bottom: 8px; transition: background .2s; }
+.take:hover { background: var(--bg); }
+.take.chosen { background: var(--t1); }
+.take.playing .num { background: var(--strong); color: var(--card); }
+.num { width: 44px; height: 44px; border-radius: 50%; background: var(--t1); color: var(--strong); font-weight: 800;
+  font-size: 17px; display: flex; align-items: center; justify-content: center; }
+canvas { width: 100%; height: 48px; display: block; cursor: pointer; }
+.dur { color: var(--muted); font-size: 13px; font-weight: 600; text-align: right; }
+.pick { min-width: 118px; padding: 8px 16px; border-radius: 16px; font-weight: 700; color: var(--strong); background: transparent; border: 2px solid var(--t2); }
+.pick:hover { background: var(--t2); }
+.take.chosen .pick { background: var(--strong); color: var(--card); border-color: var(--strong); }
+.pick.best { border-color: var(--t3); }
+.wavebox { min-width: 0; }
+.heard { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip.warn { background: var(--a2); color: var(--ink); }
+.pill.accept { background: var(--a3); margin-left: auto; }
+.pill.accept:hover { background: var(--t2); }
+.note { margin-top: 16px; padding: 16px 18px; border-radius: 20px; background: var(--bg); animation: rise .25s ease-out; }
+.note label { display: block; font-weight: 800; margin-bottom: 10px; }
+.note label span { font-weight: 600; color: var(--muted); font-size: 13px; }
+.notechips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.notechip { padding: 5px 12px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); }
+.notechip:hover { border-color: var(--t3); color: var(--ink); }
+.noterow { display: flex; gap: 10px; }
+.noterow input { flex: 1; font: inherit; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); outline: none; }
+.noterow input:focus { border-color: var(--t3); }
+.cuts { display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.cut { font-size: 12px; font-weight: 700; color: var(--muted); padding: 3px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.cut:hover, .cut.on { border-color: var(--strong); color: var(--strong); }
+.cuthint { font-size: 12px; color: var(--strong); font-weight: 700; }
+.none { color: var(--muted); padding: 18px 12px; font-style: italic; }
+
+.actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+.ghost { padding: 9px 14px; border-radius: 14px; color: var(--muted); font-weight: 700; }
+.ghost:hover { background: var(--bg); color: var(--ink); }
+.ghost.redo.on { background: var(--a2); color: var(--ink); }
+kbd { font-family: Nunito, sans-serif; font-size: 12px; font-weight: 800; background: var(--bg); border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; margin-left: 4px; color: var(--muted); }
+
+.done { text-align: center; padding: 48px 20px 30px; }
+.done h2 { font-family: Fraunces, Georgia, serif; font-size: 36px; margin: 12px 0 6px; }
+.done p { color: var(--muted); margin: 0 0 22px; }
+.done .next { padding: 12px 24px; border-radius: 26px; background: var(--t2); color: var(--strong); font-weight: 800; font-size: 17px; }
+
+.keys { margin-top: 28px; color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+.toast { position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--strong); color: var(--card); font-family: Fraunces, Georgia, serif; font-size: 20px; padding: 12px 24px;
+  border-radius: 24px; transition: .3s; box-shadow: 0 10px 30px rgba(60, 40, 80, .2); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.petal { position: fixed; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; z-index: 9;
+  animation: fly 1.2s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+
+svg.flower circle { transition: fill .6s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="flower" id="flower" width="76" height="76" viewBox="0 0 108 108" aria-hidden="true"></svg>
+    <div class="grow">
+      <h1>Takes</h1>
+      <div class="sub" id="sub">Jede Wahl ist sofort gespeichert. Aufhören geht jederzeit.</div>
+    </div>
+    <div class="pals" id="pals"></div>
+  </header>
+
+  <div class="bar" id="voices"></div>
+  <div class="bar" id="parts"></div>
+
+  <div class="layout">
+    <aside class="side" id="side" aria-label="Pakete"></aside>
+    <main>
+      <div class="progress"><div id="prog"></div></div>
+      <div class="count"><span id="countL"></span><span id="countR"></span></div>
+      <div id="stage"></div>
+    </main>
+  </div>
+
+  <div class="keys">
+    <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> anhören</span>
+    <span><kbd>⇧</kbd>+<kbd>1</kbd>… nehmen</span>
+    <span><kbd>Enter</kbd> zuletzt gehörten nehmen, sonst ★</span>
+    <span><kbd>A</kbd> alle nacheinander</span>
+    <span><kbd>N</kbd> neu erzeugen, danach Notiz</span>
+    <span><kbd>⇧</kbd>+Klick in die Welle: Anfang schneiden, <kbd>⇧</kbd><kbd>Alt</kbd>+Klick: Ende</span>
+    <span>Ziffernblock: <kbd>1</kbd>–<kbd>3</kbd> anhören, <kbd>Enter</kbd> nehmen, <kbd>0</kbd> alle, <kbd>−</kbd> neu</span>
+    <span><kbd>←</kbd><kbd>→</kbd> blättern, <kbd>Enter</kbd> nach einem fertigen Paket: nächstes</span>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRAISE = ["Lovely.", "That's wonderful.", "Nicely done.", "Beautiful.", "Okay.", "Lovely. Really lovely."];
+const PALS = { lavender: ["#D9CCF4", "#F9D3BA", "#D3EEDF"], rose: ["#F4CDD3", "#D6E5CE", "#FAEBB6"], sky: ["#CCE0F5", "#E2D4F2", "#FBDABD"] };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("bloomtakes." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("bloomtakes." + k, JSON.stringify(v)); } catch {} },
+};
+
+let groups = [], group = null;   // Pakete: kleine, etwa gleich große Portionen in Sitzungsreihenfolge
+let data = null, voice, part, mode = store.get("mode", "open"), autoAll = store.get("autoAll", false);
+let queue = [], idx = 0, lastPlayed = null, picks = 0;
+const player = new Audio();
+let playingUrl = null, seqStop = null;
+const peaksCache = new Map();
+let actx = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const choice = (v, k) => (data.sel[v] || {})[k];
+const isOpen = (v, k) => { const c = choice(v, k); return c === undefined || c === "redo"; };
+const rankOf = (v, k) => ((data.rank || {})[v] || {})[k];
+const isAuto = (v, k) => ((data.auto || {})[v] || []).includes(k);
+const clearOpen = () => data.lines.filter(l => l.part === part && isOpen(voice, l.key) && rankOf(voice, l.key)?.verdict === "clear");
+const url = (v, k, t) => `/a/${v}/${k}_t${t}.wav`;
+
+async function load() {
+  data = await (await fetch("/api/state")).json();
+  voice = data.voices.includes(store.get("voice")) ? store.get("voice") : data.voices[0];
+  part = data.parts.includes(store.get("part")) ? store.get("part") : data.parts[0];
+  makeGroups();
+  group = groups.find(g => g.id === store.get("group." + voice)) || firstOpenGroup(part) || groups[0];
+  part = group.part;
+  setPalette(store.get("pal", "lavender"));
+  buildQueue(); render();
+}
+
+// Sätze eines Schritts bleiben zusammen, ein Paket hat etwa 8 bis 12 Sätze.
+const GROUP_MAX = 12, GROUP_MIN = 5;
+const stepOf = l => { const w = l.where[0].split("."); return w[1] === "pool" || w[1] === "segment" ? w[1] : w[1]; };
+const pretty = s => s === "pool" ? "Zwischensätze" : s === "segment" ? "Countdown" : s === "exercise" ? "Übungsnamen" : s.replace(/_/g, " ");
+
+function makeGroups() {
+  groups = [];
+  for (const p of data.parts) {
+    const steps = [];
+    for (const l of data.lines.filter(l => l.part === p)) {
+      const st = stepOf(l);
+      if (!steps.length || steps[steps.length - 1].name !== st) steps.push({ name: st, lines: [] });
+      steps[steps.length - 1].lines.push(l);
+    }
+    const chunks = [];
+    let cur = { names: [], lines: [] };
+    const flush = () => { if (cur.lines.length) chunks.push(cur); cur = { names: [], lines: [] }; };
+    for (const st of steps) {
+      // Sehr lange Schritte in Stücke zu je 10 teilen
+      const parts = [];
+      for (let i = 0; i < st.lines.length; i += 10) parts.push(st.lines.slice(i, i + 10));
+      for (const piece of parts) {
+        if (cur.lines.length && cur.lines.length + piece.length > GROUP_MAX) flush();
+        if (!cur.names.includes(st.name)) cur.names.push(st.name);
+        cur.lines.push(...piece);
+      }
+    }
+    flush();
+    // Sehr kleine Pakete mit einem Nachbarn zusammenlegen (dem kleineren, bis höchstens 15 Sätze)
+    const join = (a, b) => ({ names: [...a.names, ...b.names.filter(n => !a.names.includes(n))], lines: [...a.lines, ...b.lines] });
+    for (let i = 0; i < chunks.length; i++) {
+      if (chunks.length < 2 || chunks[i].lines.length >= GROUP_MIN) continue;
+      const prev = chunks[i - 1], next = chunks[i + 1];
+      const usePrev = prev && (!next || prev.lines.length <= next.lines.length) && prev.lines.length + chunks[i].lines.length <= 15;
+      if (usePrev) { chunks.splice(i - 1, 2, join(prev, chunks[i])); i -= 2; }
+      else if (next && next.lines.length + chunks[i].lines.length <= 15) { chunks.splice(i, 2, join(chunks[i], next)); i -= 1; }
+    }
+    chunks.forEach((c, i) => groups.push({
+      id: `${p}-${i + 1}`, part: p, n: i + 1, of: chunks.length,
+      label: c.names.map(pretty).join(", "), keys: c.lines.map(l => l.key),
+    }));
+  }
+}
+
+const groupLeft = (g, v = voice) => g.keys.filter(k => isOpen(v, k)).length;
+const groupDone = (g, v = voice) => groupLeft(g, v) === 0;
+const firstOpenGroup = (p, v = voice) => groups.find(g => (!p || g.part === p) && !groupDone(g, v));
+function nextOpenGroup() {
+  const i = groups.indexOf(group);
+  return groups.slice(i + 1).find(g => !groupDone(g)) || groups.slice(0, i).find(g => !groupDone(g));
+}
+
+function setGroup(id) {
+  group = groups.find(g => g.id === id) || group;
+  part = group.part;
+  store.set("group." + voice, group.id);
+  store.set("part", part);
+  stop(); buildQueue(); render();
+}
+
+function buildQueue(keepKey) {
+  const inGroup = new Set(group ? group.keys : []);
+  queue = data.lines.filter(l => inGroup.has(l.key) && (
+    mode === "all" || (mode === "open" ? isOpen(voice, l.key) : isAuto(voice, l.key))));
+  idx = keepKey ? Math.max(0, queue.findIndex(l => l.key === keepKey)) : 0;
+}
+
+// Seitenleiste: alle Pakete der Stimme, fertige gefüllt
+function renderSide() {
+  const doneN = groups.filter(g => groupDone(g)).length;
+  const pct = groups.length ? doneN / groups.length : 0;
+  const cs = getComputedStyle(document.body), c = n => cs.getPropertyValue(n).trim();
+  const R = 26, C = 2 * Math.PI * R;
+  let html = `<div class="total">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="${R}" fill="none" stroke="${c("--line")}" stroke-width="7"/>
+      <circle cx="32" cy="32" r="${R}" fill="none" stroke="${c("--t3")}" stroke-width="7" stroke-linecap="round"
+        stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 32 32)" style="transition: stroke-dashoffset .6s"/>
+    </svg>
+    <div><b>${Math.round(pct * 100)} %</b><span>${doneN} von ${groups.length} Paketen · ${voice}</span></div></div>`;
+  for (const p of data.parts) {
+    const gs = groups.filter(g => g.part === p);
+    const d = gs.filter(g => groupDone(g)).length;
+    html += `<div class="sidepart"><h3><span>${p}</span><span>${d}/${gs.length}</span></h3>`;
+    for (const g of gs) {
+      const left = groupLeft(g), total = g.keys.length, done = left === 0;
+      const frac = (total - left) / total;
+      const dot = done ? `<circle cx="9" cy="9" r="7" fill="${c("--t3")}"/>`
+        : `<circle cx="9" cy="9" r="6.5" fill="none" stroke="${g === group ? c("--strong") : c("--line")}" stroke-width="2"/>`
+          + (frac > 0 ? `<path d="M9 9 L9 2.5 A6.5 6.5 0 ${frac > 0.5 ? 1 : 0} 1 ${9 + 6.5 * Math.sin(2 * Math.PI * frac)} ${9 - 6.5 * Math.cos(2 * Math.PI * frac)} Z" fill="${c("--t25")}"/>` : "");
+      html += `<button class="grp ${g === group ? "cur" : ""} ${done ? "ok" : ""}" onclick="setGroup('${g.id}')" title="${esc(g.label)}">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${dot}</svg>
+        <span class="lbl">${g.n} · ${esc(g.label)}</span><span class="n">${done ? "✓" : `${total - left}/${total}`}</span></button>`;
+    }
+    html += `</div>`;
+  }
+  $("side").innerHTML = html;
+  $("side").querySelector(".grp.cur")?.scrollIntoView({ block: "nearest" });
+}
+
+// ---------- Kopf ----------
+function setPalette(p) {
+  document.body.dataset.pal = p; store.set("pal", p);
+  $("pals").innerHTML = Object.entries(PALS).map(([k, c]) =>
+    `<button title="${k}" class="${k === p ? "on" : ""}" style="background:${c[0]}" onclick="setPalette('${k}')"></button>`).join("");
+  drawFlower();
+}
+
+function flowerSvg(bg) {
+  const all = data.lines.length, done = data.lines.filter(l => !isOpen(voice, l.key)).length;
+  const f = all ? done / all : 0;
+  // Blume E: drei sichtbare Blätter und die Mitte füllen sich mit dem Fortschritt der Stimme
+  const cs = getComputedStyle(document.body), c = n => cs.getPropertyValue(n).trim();
+  const fill = (i, col) => f >= (i + 1) / 4 - 1e-9 ? col : c("--line");
+  return `<circle cx="38.8" cy="61.1" r="12" fill="${fill(0, c("--t2"))}"/>`
+    + `<circle cx="69.2" cy="61.1" r="12" fill="${fill(1, c("--t2"))}"/>`
+    + `<circle cx="54" cy="50" r="12" fill="${fill(2, c("--t25"))}"/>`
+    + `<circle cx="54" cy="66" r="10" fill="${fill(3, c("--t3"))}"/><circle cx="54" cy="66" r="5" fill="${c("--strong")}"/>`
+    + `<rect x="10" y="70" width="88" height="30" fill="${bg}"/>`
+    + `<path d="M22 70 H86" stroke="${c("--strong")}" stroke-width="3" stroke-linecap="round"/>`
+    + `<path d="M38 78 H70" stroke="${c("--t2")}" stroke-width="3" stroke-linecap="round"/>`
+    + `<path d="M46 85 H62" stroke="${c("--t1")}" stroke-width="3" stroke-linecap="round"/>`;
+}
+
+function drawFlower() {
+  if (!data) return;
+  const all = data.lines.length, done = data.lines.filter(l => !isOpen(voice, l.key)).length;
+  $("flower").innerHTML = flowerSvg("var(--bg)");
+  $("sub").textContent = `${voice}: ${done} von ${all} Sätzen ausgewählt. Jede Wahl ist sofort gespeichert.`;
+}
+
+function renderBars() {
+  $("voices").innerHTML = data.voices.map(v => {
+    const left = data.lines.filter(l => isOpen(v, l.key)).length;
+    return `<button class="pill ${v === voice ? "on" : ""}" onclick="setVoice('${v}')">${v}<small>${left ? left + " offen" : "fertig 🌱"}</small></button>`;
+  }).join("") + `<span class="sep"></span>`
+    + [["open", "offen"], ["auto", "automatisch gewählt"], ["all", "alle"]].map(([m, label]) =>
+        `<button class="pill ${m === mode ? "on" : ""}" onclick="setMode('${m}')">${label}${m === "auto" ? `<small>${((data.auto || {})[voice] || []).length}</small>` : ""}</button>`).join("")
+    + `<label class="toggle"><span>automatisch anhören</span><button class="switch ${autoAll ? "on" : ""}" onclick="toggleAuto()"><span></span></button></label>`;
+  $("parts").innerHTML = data.parts.map(p => {
+    const left = data.lines.filter(l => l.part === p && isOpen(voice, l.key)).length;
+    return `<button class="pill ${p === part ? "on" : ""}" onclick="setPart('${p}')">${p}<small>${left || "✓"}</small></button>`;
+  }).join("");
+  const nClear = clearOpen().length;
+  if (nClear) $("parts").innerHTML += `<button class="pill accept" id="accept" onclick="accept()">★ ${nClear} eindeutige übernehmen</button>`;
+  const total = group.keys.length, doneG = total - groupLeft(group);
+  $("prog").style.width = (total ? 100 * doneG / total : 0) + "%";
+  $("countL").textContent = `${part} · Paket ${group.n} von ${group.of}: ${group.label}`;
+  $("countR").textContent = `${doneG} von ${total}`;
+  drawFlower();
+  renderSide();
+}
+
+function setVoice(v) {
+  voice = v; store.set("voice", v);
+  const g = groups.find(g => g.id === store.get("group." + v)) || firstOpenGroup(part) || firstOpenGroup() || groups[0];
+  setGroup(g.id);
+}
+function setPart(p) { setGroup((firstOpenGroup(p) || groups.find(g => g.part === p)).id); }
+function setMode(m) { mode = m; store.set("mode", m); stop(); buildQueue(queue[idx]?.key); render(); }
+
+// Alle Sätze dieses Programms übernehmen, bei denen Whisper den Text im besten Take eindeutig erkannt hat.
+// Erster Klick fragt nach, zweiter übernimmt.
+let acceptArmed = false;
+async function accept() {
+  const btn = $("accept");
+  const keys = clearOpen().map(l => l.key);
+  if (!acceptArmed) {
+    acceptArmed = true;
+    btn.textContent = `Sicher? ${keys.length} Sätze übernehmen, einmal klicken`;
+    setTimeout(() => { acceptArmed = false; renderBars(); }, 4000);
+    return;
+  }
+  acceptArmed = false;
+  const res = await (await fetch("/accept", { method: "POST", body: JSON.stringify({ v: voice, keys }) })).json();
+  data = await (await fetch("/api/state")).json();
+  makeGroups(); group = groups.find(g => g.id === group.id) || groups[0];
+  const r = btn.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+  toast(`${res.accepted} übernommen. Unter „automatisch gewählt“ kannst du reinhören.`);
+  buildQueue(); render();
+}
+function toggleAuto() { autoAll = !autoAll; store.set("autoAll", autoAll); renderBars(); }
+
+// ---------- Karte ----------
+function render() {
+  renderBars();
+  const line = queue[idx];
+  if (!line) return renderDone();
+  const takes = line.takes[voice] || [];
+  const cur = choice(voice, line.key);
+  const rk = rankOf(voice, line.key);
+  const verdict = rk?.verdict;
+  const where = line.where.slice(0, 2).map(w => w.split(".").slice(1).join(" · ")).join(", ");
+  $("stage").innerHTML = `<div class="card" id="card">
+    <div class="chips"><span class="chip">${esc(where)}</span><span class="chip mood-${line.mood}">${line.mood}</span>
+      ${cur === "redo" ? `<span class="chip" style="background:var(--a2)">neu angefragt</span>` : ""}
+      ${isAuto(voice, line.key) ? `<span class="chip">automatisch gewählt</span>` : ""}
+      ${line.where.some(w => w.includes(".segment.")) ? `<span class="chip warn" title="Beim Bauen wird der Take an seinen Pausen in einzelne Stücke geschnitten">wird an den Pausen geschnitten: Take mit deutlichen Pausen wählen</span>` : ""}
+      ${verdict === "broken" ? `<span class="chip warn">vermutlich alle daneben</span>` : verdict === "unsure" ? `<span class="chip warn">unsicher</span>` : ""}</div>
+    <div class="text">${esc(line.text)}</div>
+    ${takes.length ? takes.map(t => `<div class="take ${cur === t ? "chosen" : ""}" id="take${t}">
+        <button class="num" onclick="playTake('${t}')" title="Anhören">${t}</button>
+        <div class="wavebox"><canvas id="wave${t}" onclick="waveClick(event, '${t}')"></canvas>${heardNote(rk, t)}${cur === t ? cutTools(line.key, t) : ""}</div>
+        <span class="dur" id="dur${t}"></span>
+        <button class="pick ${rk?.best === t ? "best" : ""}" onclick="pick('${t}')">${cur === t ? "gewählt" : rk?.best === t ? "★ nehmen" : "nehmen"}</button>
+      </div>`).join("") : `<div class="none">Noch keine Takes für ${voice}. Läuft run_generate.sh noch?</div>`}
+    <div class="actions">
+      <button class="ghost" onclick="go(-1)">← zurück</button>
+      <button class="ghost" onclick="playAll()">alle anhören<kbd>A</kbd></button>
+      <button class="ghost redo ${cur === "redo" ? "on" : ""}" onclick="pick('redo')">↻ neu erzeugen<kbd>N</kbd></button>
+      <span class="grow"></span>
+      <button class="ghost" onclick="go(1)">überspringen →</button>
+    </div>
+    ${cur === "redo" ? noteBox(line.key) : ""}</div>`;
+  takes.forEach(t => drawWave(line.key, t));
+  lastPlayed = null;
+  if (autoAll && takes.length) playAll();
+}
+
+// ---------- Schneiden ----------
+// Beim gewählten Take lässt sich der Anfang oder das Ende abschneiden (z. B. ein Geräusch vor dem ersten Wort).
+// Shift+Klick in die Wellenform setzt den Anfang, Shift+Alt+Klick das Ende.
+let cutMode = null;
+const trimOf = (v, k, t) => { const tr = ((data.trims || {})[v] || {})[k]; return tr && tr.take === t ? tr : null; };
+
+function cutTools(key, t) {
+  const tr = trimOf(voice, key, t);
+  const fmt = x => x == null ? "" : `${x.toFixed(2)} s`;
+  return `<div class="cuts">
+    <button class="cut ${cutMode === "start" ? "on" : ""}" onclick="setCutMode('start')">✂ Anfang${tr?.start != null ? ` · ${fmt(tr.start)}` : ""}</button>
+    <button class="cut ${cutMode === "end" ? "on" : ""}" onclick="setCutMode('end')">✂ Ende${tr?.end != null ? ` · ${fmt(tr.end)}` : ""}</button>
+    ${tr ? `<button class="cut" onclick="resetCut('${t}')">zurücksetzen</button>` : ""}
+    ${cutMode ? `<span class="cuthint">jetzt in die Wellenform klicken</span>` : ""}</div>`;
+}
+
+function setCutMode(m) { cutMode = cutMode === m ? null : m; render(); }
+
+async function waveClick(ev, t) {
+  const line = queue[idx]; if (!line) return;
+  const chosen = choice(voice, line.key) === t;
+  const mode = cutMode || (ev.shiftKey ? (ev.altKey ? "end" : "start") : null);
+  if (!mode || !chosen) return playTake(t);
+  const w = await peaks(url(voice, line.key, t));
+  const r = ev.target.getBoundingClientRect();
+  const at = Math.max(0, Math.min(w.dur, (ev.clientX - r.left) / r.width * w.dur));
+  const tr = { ...(trimOf(voice, line.key, t) || { start: null, end: null }), take: t };
+  tr[mode] = Math.round(at * 100) / 100;
+  if (tr.start != null && tr.end != null && tr.end <= tr.start) return toast("Das Ende muss hinter dem Anfang liegen.");
+  ((data.trims ||= {})[voice] ||= {})[line.key] = tr;
+  await fetch("/trim", { method: "POST", body: JSON.stringify({ v: voice, k: line.key, t, start: tr.start, end: tr.end }) });
+  cutMode = null;
+  render();
+  playTake(t);   // gleich anhören, wie es geschnitten klingt
+}
+
+async function resetCut(t) {
+  const line = queue[idx]; if (!line) return;
+  delete ((data.trims || {})[voice] || {})[line.key];
+  await fetch("/trim", { method: "POST", body: JSON.stringify({ v: voice, k: line.key, t, start: null, end: null }) });
+  render();
+}
+
+// ---------- Notiz zu „neu erzeugen“ ----------
+const NOTE_CHIPS = ["zu schnell", "Geräusch am Ende", "falsche Betonung", "abgeschnitten", "klingt nicht nach ihr", "Text ändern"];
+const noteOf = (v, k) => ((data.notes || {})[v] || {})[k] || "";
+
+function noteBox(key) {
+  return `<div class="note" id="note">
+    <label for="noteText">Was war nicht gut? <span>(optional, Enter speichert und geht weiter, Esc ohne Notiz)</span></label>
+    <div class="notechips">${NOTE_CHIPS.map(c => `<button class="notechip" onclick="addChip('${c}')">${c}</button>`).join("")}</div>
+    <div class="noterow"><input id="noteText" value="${esc(noteOf(voice, key))}" placeholder="z. B. „betont das falsche Wort“, „Pause nach dem Komma“ …">
+      <button class="pick best" onclick="saveNote(true)">speichern →</button></div></div>`;
+}
+
+function addChip(c) {
+  const el = $("noteText");
+  el.value = el.value.trim() ? `${el.value.trim()}, ${c}` : c;
+  el.focus();
+}
+
+async function saveNote(advance) {
+  const line = queue[idx]; if (!line) return;
+  const text = $("noteText")?.value.trim() ?? "";
+  (data.notes ||= {}); (data.notes[voice] ||= {});
+  if (text) data.notes[voice][line.key] = text; else delete data.notes[voice][line.key];
+  await fetch("/note", { method: "POST", body: JSON.stringify({ v: voice, k: line.key, note: text }) });
+  if (text) toast("Notiz gespeichert.");
+  if (advance) { idx++; swap(); }
+}
+
+// Was Whisper verstanden hat, nur wenn es vom Text abweicht
+function heardNote(rk, t) {
+  const tk = rk?.takes?.[t];
+  if (!tk || tk.sim >= 0.92) return "";
+  return `<div class="heard">gehört: „${esc(tk.heard || "…")}“</div>`;
+}
+
+function renderDone() {
+  if (mode === "open" && groupDone(group)) {
+    const nx = nextOpenGroup();
+    const doneN = groups.filter(g => groupDone(g)).length;
+    if (nx) {
+      $("stage").innerHTML = `<div class="card done">
+        <svg width="120" height="120" viewBox="0 0 108 108">${flowerSvg("var(--card)")}</svg>
+        <h2>${rand(["That's wonderful.", "Lovely.", "Nicely done."])}</h2>
+        <p>Paket ${group.n} ist fertig. ${doneN} von ${groups.length} geschafft.</p>
+        <button class="next" onclick="setGroup('${nx.id}')">Nächstes Paket: ${esc(nx.label)} →<kbd>Enter</kbd></button></div>`;
+      burst(window.innerWidth / 2, 300, 24);
+      return;
+    }
+  }
+  const nextPart = data.parts.find(p => data.lines.some(l => l.part === p && isOpen(voice, l.key)));
+  const nextVoice = data.voices.find(v => data.lines.some(l => isOpen(v, l.key)));
+  let btn = "";
+  if (nextPart) btn = `<button class="next" onclick="setPart('${nextPart}')">Weiter mit ${nextPart} →</button>`;
+  else if (nextVoice) btn = `<button class="next" onclick="setVoice('${nextVoice}')">Weiter mit ${nextVoice} →</button>`;
+  $("stage").innerHTML = `<div class="card done">
+    <svg width="140" height="140" viewBox="0 0 108 108">${flowerSvg("var(--card)")}</svg>
+    <h2>${nextPart || nextVoice ? "That's wonderful." : "Alles ausgewählt."}</h2>
+    <p>${mode === "open" ? `Hier ist für ${voice} nichts mehr offen.` : "Ende der Liste."}</p>${btn}</div>`;
+  burst(window.innerWidth / 2, 260, 26);
+}
+
+function go(d) {
+  stop();
+  const n = idx + d;
+  if (n < 0) return;
+  idx = Math.min(n, queue.length);
+  swap();
+}
+
+function swap() {
+  const card = $("card");
+  if (!card) return render();
+  card.classList.add("leave");
+  setTimeout(render, 220);
+}
+
+async function pick(t) {
+  const line = queue[idx];
+  if (!line) return;
+  const cur = choice(voice, line.key);
+  const value = (t === "redo" && cur === "redo") ? null : t;   // „neu“ nochmal klicken hebt es auf
+  (data.sel[voice] ||= {});
+  if (value === null) delete data.sel[voice][line.key]; else data.sel[voice][line.key] = value;
+  fetch("/pick", { method: "POST", body: JSON.stringify({ v: voice, k: line.key, t: value }) });
+  stop();
+  if (value === null) return render();
+  if (t === "redo") {
+    render();
+    $("noteText")?.focus();
+    return;
+  }
+  picks++;
+  const el = $("take" + t);
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, picks % 10 === 0 ? 30 : 10);
+  toast(picks % 10 === 0 ? `${picks} geschafft. ${rand(PRAISE)}` : rand(PRAISE));
+  idx++;
+  swap();
+}
+
+// ---------- Wiedergabe ----------
+function playTake(t) {
+  const line = queue[idx]; if (!line) return;
+  if (seqStop) seqStop();
+  const u = url(voice, line.key, t);
+  if (playingUrl === u && !player.paused) return stop();
+  playUrl(u, t);
+}
+
+function playUrl(u, t) {
+  return new Promise(resolve => {
+    document.querySelectorAll(".take").forEach(e => e.classList.remove("playing"));
+    $("take" + t)?.classList.add("playing");
+    const tr = trimOf(voice, queue[idx]?.key, t);
+    player.src = u; playingUrl = u; lastPlayed = t;
+    const finish = () => { $("take" + t)?.classList.remove("playing"); playingUrl = null; player.ontimeupdate = null; resolve(true); };
+    player.onended = finish;
+    player.ontimeupdate = () => { if (tr?.end != null && player.currentTime >= tr.end) { player.pause(); finish(); } };
+    player.onloadedmetadata = () => { if (tr?.start != null) player.currentTime = tr.start; };
+    player.play().catch(() => resolve(false));
+    tick();
+  });
+}
+
+async function playAll() {
+  const line = queue[idx]; if (!line) return;
+  stop();
+  let cancelled = false;
+  seqStop = () => { cancelled = true; seqStop = null; };
+  for (const t of line.takes[voice] || []) {
+    if (cancelled || queue[idx] !== line) break;
+    const ok = await playUrl(url(voice, line.key, t), t);
+    if (!ok) break;
+    await new Promise(r => setTimeout(r, 350));
+  }
+  seqStop = null;
+}
+
+function stop() {
+  if (seqStop) seqStop();
+  player.pause(); playingUrl = null;
+  document.querySelectorAll(".take").forEach(e => e.classList.remove("playing"));
+  redrawAll();
+}
+
+function tick() {
+  redrawAll();
+  if (playingUrl && !player.paused) requestAnimationFrame(tick);
+}
+
+// ---------- Wellenform ----------
+async function peaks(u) {
+  if (peaksCache.has(u)) return peaksCache.get(u);
+  const p = (async () => {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await actx.decodeAudioData(await (await fetch(u)).arrayBuffer());
+    const ch = buf.getChannelData(0), n = 90, step = Math.floor(ch.length / n) || 1, out = [];
+    let max = 0;
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = i * step; j < Math.min(ch.length, (i + 1) * step); j += 8) m = Math.max(m, Math.abs(ch[j]));
+      out.push(m); max = Math.max(max, m);
+    }
+    return { bars: out.map(v => v / (max || 1)), dur: buf.duration };
+  })();
+  peaksCache.set(u, p);
+  return p;
+}
+
+async function drawWave(key, t) {
+  const u = url(voice, key, t);
+  const w = await peaks(u).catch(() => null);
+  const c = $("wave" + t);
+  if (!w || !c || queue[idx]?.key !== key) return;
+  $("dur" + t).textContent = w.dur.toFixed(1) + " s";
+  const dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+  const g = c.getContext("2d"), cs = getComputedStyle(document.body);
+  const played = playingUrl === u && player.duration ? player.currentTime / player.duration : 0;
+  const bw = c.width / w.bars.length;
+  const tr = trimOf(voice, key, t);
+  const cutA = tr?.start != null ? tr.start / w.dur : 0, cutB = tr?.end != null ? tr.end / w.dur : 1;
+  g.clearRect(0, 0, c.width, c.height);
+  w.bars.forEach((v, i) => {
+    const h = Math.max(3 * dpr, v * c.height * 0.9);
+    const x = (i + 0.5) / w.bars.length;
+    g.fillStyle = (x < cutA || x > cutB) ? cs.getPropertyValue("--line")
+      : x < played ? cs.getPropertyValue("--strong") : cs.getPropertyValue("--t25");
+    g.beginPath();
+    g.roundRect(i * bw + bw * 0.2, (c.height - h) / 2, bw * 0.6, h, bw * 0.3);
+    g.fill();
+  });
+  g.fillStyle = cs.getPropertyValue("--strong");
+  for (const f of [tr?.start != null ? cutA : null, tr?.end != null ? cutB : null]) {
+    if (f != null) g.fillRect(f * c.width - dpr, 0, 2 * dpr, c.height);
+  }
+}
+
+function redrawAll() {
+  const line = queue[idx]; if (!line) return;
+  (line.takes[voice] || []).forEach(t => drawWave(line.key, t));
+}
+
+// ---------- Kleine Freuden ----------
+const rand = a => a[Math.floor(Math.random() * a.length)];
+let toastTimer;
+function toast(s) {
+  const el = $("toast"); el.textContent = s; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1300);
+}
+function burst(x, y, n) {
+  const cols = PALS[document.body.dataset.pal] || PALS.lavender;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("div");
+    p.className = "petal";
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+    p.style.cssText = `left:${x - 7}px;top:${y - 7}px;background:${rand(cols)};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1300);
+  }
+}
+
+// ---------- Tastatur ----------
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.id === "noteText") {
+    if (e.key === "Enter") { e.preventDefault(); saveNote(true); }
+    if (e.key === "Escape") { e.preventDefault(); e.target.blur(); idx++; swap(); }
+    return;
+  }
+  const line = queue[idx];
+  // Ziffernreihe und Ziffernblock (Numpad) gleichwertig
+  const m = e.code.match(/^(?:Digit|Numpad)([1-9])$/);
+  const digit = m ? m[1] : null;
+  if (digit && line && (line.takes[voice] || []).includes(digit)) {
+    e.preventDefault();
+    return e.shiftKey ? pick(digit) : playTake(digit);
+  }
+  // Ziffernblock für eine Hand: 0 = alle anhören, − = neu erzeugen, Enter = zuletzt gehörten nehmen
+  if (e.code === "Numpad0") { e.preventDefault(); return playAll(); }
+  if (e.code === "NumpadSubtract") { e.preventDefault(); return pick("redo"); }
+  switch (e.key) {
+    case "Enter": {
+      if (!line) { const nx = nextOpenGroup(); if (nx) setGroup(nx.id); break; } const b = lastPlayed || rankOf(voice, line?.key)?.best; if (b) pick(b); break; }
+    case "a": case "A": playAll(); break;
+    case "n": case "N": pick("redo"); break;
+    case "ArrowRight": go(1); break;
+    case "ArrowLeft": go(-1); break;
+    case " ": e.preventDefault(); if (!player.paused) stop(); else if (lastPlayed) playTake(lastPlayed); break;
+    default: return;
+  }
+});
+
+// Nach einem Klick den Fokus lösen, sonst lösen Enter/Leertaste den Knopf ein zweites Mal aus
+document.addEventListener("click", e => e.target.closest("button")?.blur());
+
+load();
+</script>
+</body>
+</html>

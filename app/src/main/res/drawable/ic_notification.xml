@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kleines einfarbiges Blümchen für Benachrichtigungen (Q55), aus ic_launcher_monochrome zugeschnitten. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="72" android:viewportHeight="72">
+    <group android:translateX="-18" android:translateY="-24">
+        <group>
+            <clip-path android:pathData="M0,0 H108 V70 H0 Z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M57.2,61.1 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M26.8,61.1 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M42,50 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M44,66 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+        </group>
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M22,70 H86" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M38,80 H70" />
+    </group>
+</vector>

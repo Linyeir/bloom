@@ -1,0 +1,153 @@
+id: autogenic
+title: Settle
+subtitle: Autogenic training
+default_mood: calm
+source: "J. H. Schultz, Das autogene Training (Grundstufe); Stetter & Kupper (2002), Applied Psychophysiology and Biofeedback 27(1)"
+
+# Entscheidungen Q93–Q98: immer die volle Grundstufe, Ich-Form, Herz- und Stirnübung abschaltbar, ca. 13 min.
+# Schwere und Wärme: erst rechter Arm, dann linker Arm, dann Arme und Beine.
+# Jede Übung ist ein stiller Schritt (gedimmter Bildschirm, Titel = Übung). Formeln kommen dreimal mit
+# ruhigen Pausen, dazwischen die Ruhetönung „I am completely calm.“. Am Ende das Zurücknehmen.
+
+variants:
+  - id: full
+    title: Basic course
+    sections: [arrive, formulas, return]
+
+pools:
+  closing:
+    - "Welcome back. Take your time getting up."
+    - "That's wonderful. Take your time before you get up."
+
+sections:
+  - id: arrive
+    title: Arrive
+    steps:
+      - id: arrive
+        type: stillness
+        title: Arrive
+        hint: Lie down or sit comfortably, eyes closed.
+        duration: "1:10"
+        cues:
+          - { at: 0, sound: gong }
+          - { at: 2, say: "Welcome to autogenic training. Lie down or sit comfortably, whatever feels good today." }
+          - { at: 13, say: "Close your eyes. Let your breath come and go on its own." }
+          - { at: 25, say: "I'll say each formula a few times. Repeat it silently with me, and simply notice what happens." }
+          - { at: 42, say: "There's nothing to achieve. If your thoughts wander, that's fine. Just come back to the words." }
+      - id: calm
+        type: stillness
+        title: Calm
+        hint: I am completely calm.
+        duration: "0:40"
+        cues:
+          - { at: 0, say: "I am completely calm." }
+          - { at: 13, say: "I am completely calm." }
+          - { at: 26, say: "I am completely calm." }
+
+  - id: formulas
+    title: Formulas
+    steps:
+      - id: heaviness
+        type: stillness
+        title: Heaviness
+        hint: My arms and legs are heavy.
+        duration: "2:45"
+        cues:
+          - { at: 0, say: "Now bring your attention to your right arm." }
+          - { at: 6, say: "My right arm is heavy." }
+          - { at: 18, say: "My right arm is heavy." }
+          - { at: 30, say: "My right arm is heavy." }
+          - { at: 43, say: "And now your left arm." }
+          - { at: 48, say: "My left arm is heavy." }
+          - { at: 60, say: "My left arm is heavy." }
+          - { at: 72, say: "My left arm is heavy." }
+          - { at: 86, say: "Maybe you notice the heaviness spreading, all by itself." }
+          - { at: 98, say: "My arms and legs are heavy." }
+          - { at: 112, say: "My arms and legs are heavy." }
+          - { at: 126, say: "My arms and legs are heavy." }
+          - { at: 144, say: "I am completely calm." }
+      - id: warmth
+        type: stillness
+        title: Warmth
+        hint: My arms and legs are warm.
+        duration: "2:35"
+        cues:
+          - { at: 0, say: "Now the warmth. Notice your right arm again." }
+          - { at: 6, say: "My right arm is warm." }
+          - { at: 18, say: "My right arm is warm." }
+          - { at: 30, say: "My right arm is warm." }
+          - { at: 43, say: "And your left arm." }
+          - { at: 48, say: "My left arm is warm." }
+          - { at: 60, say: "My left arm is warm." }
+          - { at: 72, say: "My left arm is warm." }
+          - { at: 86, say: "My arms and legs are warm." }
+          - { at: 100, say: "My arms and legs are warm." }
+          - { at: 114, say: "My arms and legs are warm." }
+          - { at: 136, say: "I am completely calm." }
+      - id: heart
+        type: stillness
+        title: Heartbeat
+        hint: My heartbeat is calm and steady.
+        duration: "1:10"
+        cues:
+          - { at: 0, say: "Notice your heartbeat, wherever you feel it." }
+          - { at: 8, say: "My heartbeat is calm and steady." }
+          - { at: 22, say: "My heartbeat is calm and steady." }
+          - { at: 36, say: "My heartbeat is calm and steady." }
+          - { at: 54, say: "I am completely calm." }
+      - id: breath
+        type: stillness
+        title: Breath
+        hint: My breathing is calm and easy.
+        duration: "1:10"
+        cues:
+          - { at: 0, say: "Notice your breath. You don't need to change anything." }
+          - { at: 8, say: "My breathing is calm and easy." }
+          - { at: 22, say: "My breathing is calm and easy." }
+          - { at: 36, say: "My breathing is calm and easy." }
+          - { at: 54, say: "I am completely calm." }
+      - id: solar_plexus
+        type: stillness
+        title: Stomach
+        hint: My stomach is flowing warm.
+        duration: "1:10"
+        cues:
+          - { at: 0, say: "Now bring your attention to your stomach." }
+          - { at: 7, say: "My stomach is flowing warm." }
+          - { at: 21, say: "My stomach is flowing warm." }
+          - { at: 35, say: "My stomach is flowing warm." }
+          - { at: 54, say: "I am completely calm." }
+      - id: forehead
+        type: stillness
+        title: Forehead
+        hint: My forehead is pleasantly cool.
+        duration: "1:00"
+        cues:
+          - { at: 0, say: "And now your forehead." }
+          - { at: 5, say: "My forehead is pleasantly cool." }
+          - { at: 18, say: "My forehead is pleasantly cool." }
+          - { at: 31, say: "My forehead is pleasantly cool." }
+          - { at: 46, say: "I am completely calm." }
+      - id: rest
+        type: stillness
+        title: Rest
+        hint: Stay in this calm for a little while.
+        duration: "1:00"
+        cues:
+          - { at: 0, say: "Stay in this calm for a little while." }
+
+  - id: return
+    title: Coming back
+    steps:
+      - id: take_back
+        type: transition
+        title: Coming back
+        hint: Fists, arms firm, a deep breath, eyes open.
+        duration: "0:40"
+        cues:
+          - { at: 0, say: "Slowly, we come back." }
+          - { at: 6, say: "Make fists, and bend your arms firmly." }
+          - { at: 13, say: "Breathe in deeply." }
+          - { at: 19, say: "And open your eyes." }
+          - { at: 26, pool: closing }
+          - { at: 34, sound: gong }

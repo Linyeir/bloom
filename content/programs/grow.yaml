@@ -1,0 +1,81 @@
+id: grow
+title: Grow
+subtitle: Six weeks of gentle build-up
+default_mood: neutral
+
+schedule:
+  weeks: 6
+  sessions_per_week: 3
+  rounds: 5                  # je Runde: Bein → Core → Arm
+  switch_countdown: 10       # Sekunden Wechsel zwischen zwei Sätzen, nur Töne
+  tests_after_weeks: [2, 4, 6]
+
+# Anteil vom zuletzt getesteten Maximum. Sätze 1–4, Satz 5 = Mindestziel ("so viele wie gut gehen").
+# Innerhalb eines Blocks steigen die Werte pro Einheit linear von start nach end.
+progression:
+  - { block: 1, weeks: [1, 2], start: [0.50, 0.55, 0.50, 0.45], end: [0.60, 0.65, 0.60, 0.55], last_start: 0.55, last_end: 0.65 }
+  - { block: 2, weeks: [3, 4], start: [0.55, 0.60, 0.55, 0.50], end: [0.65, 0.70, 0.65, 0.60], last_start: 0.60, last_end: 0.70 }
+  - { block: 3, weeks: [5, 6], start: [0.60, 0.65, 0.60, 0.55], end: [0.70, 0.75, 0.70, 0.65], last_start: 0.70, last_end: 0.80 }
+adaptation:
+  easy_or_beat_by: 3         # Satz 5 >= Ziel + 3 oder „Easy“ → nächste Einheit +5 %
+  bump: 0.05
+  repeat_if_below_target: true   # Satz 5 unter Ziel oder „Tough“ → Einheit wiederholen
+
+pools:
+  start:
+    - "Here we grow. Take your time with every set."
+    - "Okay. Let's begin slowly."
+    - "Good morning. Let's start with the first one, nice and easy."
+  last:
+    - "Last round."
+    - "Last round. As many as feel good."
+    - "Final round. Enjoy it."
+  closing:
+    - "That's the session. Nicely done."
+    - "Okay, that's it for today. That's wonderful."
+    - "That's all for today. Let your arms and legs rest now."
+    - "Okay. That was the last one. Take a slow breath."
+    - "That's it for today. Enjoy the rest of your morning."
+
+warmup:
+  id: grow_warmup
+  type: guided
+  title: Warm-up
+  hint: Get everything moving.
+  pose: marching
+  duration: "2:00"
+  cues:
+    - { at: 0, say: "Let's warm up for a couple of minutes." }
+    - { at: 4, say: "March on the spot. Swing your arms." }
+    - { at: 30, say: "Big arm circles forward... and backward." }
+    - { at: 55, say: "Hands on hips. Circle your hips, both directions." }
+    - { at: 80, say: "A few easy half squats. Nice and slow." }
+    - { at: 105, say: "Shake out your arms and legs. That's wonderful." }
+
+tests:
+  intro: "Today we check in with your strength. Do as many clean reps as feel good, then enter the number. A guess is fine too."
+  outro_mid: "Lovely. The next weeks are tuned to your new numbers."
+  outro_final: "Six weeks. Look at what you've grown."
+
+exercises:
+  legs:
+    - { id: squats, title: Squats, say: "Next up, squats.", hint: "Hips back, chest proud, heels down.", pose: squat }
+    - { id: lunges, title: Lunges, say: "Next up, lunges.", hint: "Step back, both knees bend, switch legs.", pose: lunge }
+    - { id: glute_bridges, title: Glute bridges, say: "Next up, glute bridges.", hint: "On your back, feet flat, lift your hips.", pose: glute_bridge }
+    - { id: step_ups, title: Step-ups, say: "Next up, step-ups.", hint: "Whole foot on the bench, stand tall, switch.", pose: step_up }
+    - { id: wall_sit, title: Wall sit, say: "Next up, wall sit.", hint: "Back to the wall, knees over ankles.", pose: wall_sit, timed: true }
+  core:
+    - { id: crunches, title: Crunches, say: "Next up, crunches.", hint: "Lift your shoulders, soft chin.", pose: crunch }
+    - { id: leg_raises, title: Leg raises, say: "Next up, leg raises.", hint: "On your back, legs long, lift and lower slowly.", pose: leg_raise }
+    - { id: dead_bug, title: Dead bug, say: "Next up, the dead bug.", hint: "Opposite arm and leg reach out, back stays down.", pose: dead_bug }
+    - { id: plank, title: Plank, say: "Next up, plank.", hint: "Forearms down, one long line.", pose: plank, timed: true }
+  arms:
+    - { id: push_ups, title: Push-ups, say: "Next up, push-ups.", hint: "Long body. Knees or hands on the bench make it lighter.", pose: push_up }
+    - { id: dips, title: Dips, say: "Next up, dips.", hint: "Hands on the bench behind you, bend and press.", pose: bench_dip }
+    - { id: pull_ups, title: Pull-ups, say: "Next up, pull-ups.", hint: "Hang long, pull your chest to the bar. At zero: slow lowering.", pose: pull_up, needs: bar }
+    - { id: inverted_rows, title: Inverted rows, say: "Next up, inverted rows.", hint: "Under a sturdy table, pull your chest up.", pose: inverted_row }
+
+feedback:
+  easy: "Next time a little more."
+  right: "Keep the pace."
+  tough: "Next time we repeat this one."

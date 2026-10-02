@@ -1,0 +1,28 @@
+# Source material (videos, stills, reference images), local only
+sources/
+docs/
+
+# Python environment and voice samples of the TTS tools
+tools/tts/.venv-chatterbox-gpu/
+tools/tts/samples_chatterbox/
+__pycache__/
+
+# Raw takes (large, can be regenerated) and the derived ranking
+content/audio/raw/
+content/audio/ranking.json
+
+# Android build and local settings
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+tools/android-env.sh
+
+# Signing keys stay on the PC
+keystore.properties
+*.jks
+*.keystore
+
+.claude-tmp/
+CLAUDE.md

@@ -1,0 +1,1632 @@
+{
+ "a4df887ada87": {
+  "text": "Welcome back. Take your time getting up.",
+  "mood": "calm",
+  "where": [
+   "autogenic.pool.closing.0"
+  ]
+ },
+ "b7bde0dfca0e": {
+  "text": "That's wonderful. Take your time before you get up.",
+  "mood": "calm",
+  "where": [
+   "autogenic.pool.closing.1"
+  ]
+ },
+ "a2d961a5b817": {
+  "text": "Welcome to autogenic training. Lie down or sit comfortably, whatever feels good today.",
+  "mood": "calm",
+  "where": [
+   "autogenic.arrive"
+  ]
+ },
+ "09f9099b574d": {
+  "text": "Close your eyes. Let your breath come and go on its own.",
+  "mood": "calm",
+  "where": [
+   "autogenic.arrive"
+  ]
+ },
+ "7bff6925bfc0": {
+  "text": "I'll say each formula a few times. Repeat it silently with me, and simply notice what happens.",
+  "mood": "calm",
+  "where": [
+   "autogenic.arrive"
+  ]
+ },
+ "c0268147805d": {
+  "text": "There's nothing to achieve. If your thoughts wander, that's fine. Just come back to the words.",
+  "mood": "calm",
+  "where": [
+   "autogenic.arrive"
+  ]
+ },
+ "f1fcdf8fb648": {
+  "text": "I am completely calm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.calm",
+   "autogenic.calm",
+   "autogenic.calm",
+   "autogenic.heaviness",
+   "autogenic.warmth",
+   "autogenic.heart",
+   "autogenic.breath",
+   "autogenic.solar_plexus",
+   "autogenic.forehead"
+  ]
+ },
+ "d5840eb69e0a": {
+  "text": "Now bring your attention to your right arm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness"
+  ]
+ },
+ "53f1d23cc3ff": {
+  "text": "My right arm is heavy.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness",
+   "autogenic.heaviness",
+   "autogenic.heaviness"
+  ]
+ },
+ "083688abf158": {
+  "text": "And now your left arm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness"
+  ]
+ },
+ "f32efa00f25f": {
+  "text": "My left arm is heavy.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness",
+   "autogenic.heaviness",
+   "autogenic.heaviness"
+  ]
+ },
+ "6957fff439bd": {
+  "text": "Maybe you notice the heaviness spreading, all by itself.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness"
+  ]
+ },
+ "5f9c5072af36": {
+  "text": "My arms and legs are heavy.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heaviness",
+   "autogenic.heaviness",
+   "autogenic.heaviness"
+  ]
+ },
+ "edd2ed3b2cc5": {
+  "text": "Now the warmth. Notice your right arm again.",
+  "mood": "calm",
+  "where": [
+   "autogenic.warmth"
+  ]
+ },
+ "d03af332674d": {
+  "text": "My right arm is warm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.warmth",
+   "autogenic.warmth",
+   "autogenic.warmth"
+  ]
+ },
+ "cfa19975be59": {
+  "text": "And your left arm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.warmth"
+  ]
+ },
+ "a818ecab740b": {
+  "text": "My left arm is warm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.warmth",
+   "autogenic.warmth",
+   "autogenic.warmth"
+  ]
+ },
+ "040d21bc1a8e": {
+  "text": "My arms and legs are warm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.warmth",
+   "autogenic.warmth",
+   "autogenic.warmth"
+  ]
+ },
+ "3174320f8b09": {
+  "text": "Notice your heartbeat, wherever you feel it.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heart"
+  ]
+ },
+ "c2b9117cec73": {
+  "text": "My heartbeat is calm and steady.",
+  "mood": "calm",
+  "where": [
+   "autogenic.heart",
+   "autogenic.heart",
+   "autogenic.heart"
+  ]
+ },
+ "3d3dd42b4f56": {
+  "text": "Notice your breath. You don't need to change anything.",
+  "mood": "calm",
+  "where": [
+   "autogenic.breath"
+  ]
+ },
+ "0434fd224ab7": {
+  "text": "My breathing is calm and easy.",
+  "mood": "calm",
+  "where": [
+   "autogenic.breath",
+   "autogenic.breath",
+   "autogenic.breath"
+  ]
+ },
+ "14bbc8df83c7": {
+  "text": "Now bring your attention to your stomach.",
+  "mood": "calm",
+  "where": [
+   "autogenic.solar_plexus"
+  ]
+ },
+ "07e53a218beb": {
+  "text": "My stomach is flowing warm.",
+  "mood": "calm",
+  "where": [
+   "autogenic.solar_plexus",
+   "autogenic.solar_plexus",
+   "autogenic.solar_plexus"
+  ]
+ },
+ "cfc2aded415d": {
+  "text": "And now your forehead.",
+  "mood": "calm",
+  "where": [
+   "autogenic.forehead"
+  ]
+ },
+ "c21db2b0f48d": {
+  "text": "My forehead is pleasantly cool.",
+  "mood": "calm",
+  "where": [
+   "autogenic.forehead",
+   "autogenic.forehead",
+   "autogenic.forehead"
+  ]
+ },
+ "5a10e2012b79": {
+  "text": "Stay in this calm for a little while.",
+  "mood": "calm",
+  "where": [
+   "autogenic.rest"
+  ]
+ },
+ "f6c00c5bd2a9": {
+  "text": "Slowly, we come back.",
+  "mood": "calm",
+  "where": [
+   "autogenic.take_back"
+  ]
+ },
+ "2592d2c64e4f": {
+  "text": "Make fists, and bend your arms firmly.",
+  "mood": "calm",
+  "where": [
+   "autogenic.take_back"
+  ]
+ },
+ "6b528f8a777d": {
+  "text": "Breathe in deeply.",
+  "mood": "calm",
+  "where": [
+   "autogenic.take_back"
+  ]
+ },
+ "cfd794664eca": {
+  "text": "And open your eyes.",
+  "mood": "calm",
+  "where": [
+   "autogenic.take_back"
+  ]
+ },
+ "13998283c738": {
+  "text": "Here we grow. Take your time with every set.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.start.0"
+  ]
+ },
+ "f0b680f8615e": {
+  "text": "Okay. Let's begin slowly.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.start.1"
+  ]
+ },
+ "f0fb4d2230f4": {
+  "text": "Good morning. Let's start with the first one, nice and easy.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.start.2"
+  ]
+ },
+ "fa63784beb79": {
+  "text": "Last round.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.last.0"
+  ]
+ },
+ "5d0cefa47355": {
+  "text": "Last round. As many as feel good.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.last.1"
+  ]
+ },
+ "37ac7a14300c": {
+  "text": "Final round. Enjoy it.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.last.2"
+  ]
+ },
+ "538089164062": {
+  "text": "That's the session. Nicely done.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.closing.0"
+  ]
+ },
+ "e592f5ff7517": {
+  "text": "Okay, that's it for today. That's wonderful.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.closing.1"
+  ]
+ },
+ "ea774a08dd9e": {
+  "text": "That's all for today. Let your arms and legs rest now.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.closing.2"
+  ]
+ },
+ "b5ec8798eefb": {
+  "text": "Okay. That was the last one. Take a slow breath.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.closing.3"
+  ]
+ },
+ "443a9bf93a0e": {
+  "text": "That's it for today. Enjoy the rest of your morning.",
+  "mood": "neutral",
+  "where": [
+   "grow.pool.closing.4"
+  ]
+ },
+ "34695db84ad3": {
+  "text": "Let's warm up for a couple of minutes.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "cd098aa3afe9": {
+  "text": "March on the spot. Swing your arms.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "c2ad9f7bf30b": {
+  "text": "Big arm circles forward... and backward.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "f019bfe16291": {
+  "text": "Hands on hips. Circle your hips, both directions.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "4813971a87a3": {
+  "text": "A few easy half squats. Nice and slow.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "f9e15f9ed3c9": {
+  "text": "Shake out your arms and legs. That's wonderful.",
+  "mood": "neutral",
+  "where": [
+   "grow.warmup"
+  ]
+ },
+ "fa33aeeac263": {
+  "text": "Today we check in with your strength. Do as many clean reps as feel good, then enter the number. A guess is fine too.",
+  "mood": "neutral",
+  "where": [
+   "grow.tests.intro"
+  ]
+ },
+ "0515bf570728": {
+  "text": "Lovely. The next weeks are tuned to your new numbers.",
+  "mood": "neutral",
+  "where": [
+   "grow.tests.outro_mid"
+  ]
+ },
+ "28130aa50e28": {
+  "text": "Six weeks. Look at what you've grown.",
+  "mood": "neutral",
+  "where": [
+   "grow.tests.outro_final"
+  ]
+ },
+ "cde9c07a69c2": {
+  "text": "Next up, squats.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.squats"
+  ]
+ },
+ "49833346d739": {
+  "text": "Next up, lunges.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.lunges"
+  ]
+ },
+ "f13ea632482c": {
+  "text": "Next up, glute bridges.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.glute_bridges"
+  ]
+ },
+ "a534e0999fa8": {
+  "text": "Next up, step-ups.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.step_ups"
+  ]
+ },
+ "4bbd68274d14": {
+  "text": "Next up, wall sit.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.wall_sit"
+  ]
+ },
+ "d7c0dfeaef7b": {
+  "text": "Next up, crunches.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.crunches"
+  ]
+ },
+ "cd16f7c18490": {
+  "text": "Next up, leg raises.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.leg_raises"
+  ]
+ },
+ "ceb11814583c": {
+  "text": "Next up, the dead bug.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.dead_bug"
+  ]
+ },
+ "df623fb714b0": {
+  "text": "Next up, plank.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.plank"
+  ]
+ },
+ "124dcadbd55a": {
+  "text": "Next up, push-ups.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.push_ups"
+  ]
+ },
+ "b9503331b08a": {
+  "text": "Next up, dips.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.dips"
+  ]
+ },
+ "fcd29c3a2bdc": {
+  "text": "Next up, pull-ups.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.pull_ups"
+  ]
+ },
+ "a00198d021a3": {
+  "text": "Next up, inverted rows.",
+  "mood": "neutral",
+  "where": [
+   "grow.exercise.inverted_rows"
+  ]
+ },
+ "520ac26e826b": {
+  "text": "Good morning. Let's wake up gently, together.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.welcome.0"
+  ]
+ },
+ "8964c8e53c5c": {
+  "text": "Good morning. However you slept, you're here now. That's wonderful.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.welcome.1"
+  ]
+ },
+ "57b7ba69696c": {
+  "text": "Good morning, sunshine. Nothing to rush. Let's begin.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.welcome.2"
+  ]
+ },
+ "23191d60140c": {
+  "text": "Hello, you. Let's say good morning to your body.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.welcome.3"
+  ]
+ },
+ "40496dd7b114": {
+  "text": "That's wonderful.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.praise.0"
+  ]
+ },
+ "62fdcb344c0a": {
+  "text": "Lovely. Really lovely.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.praise.1"
+  ]
+ },
+ "e5f2d55f9909": {
+  "text": "Beautiful. Feel that.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.praise.2"
+  ]
+ },
+ "1e0e3913697a": {
+  "text": "Nicely done.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.praise.3"
+  ]
+ },
+ "191239655276": {
+  "text": "Next, let's do...",
+  "mood": "calm",
+  "where": [
+   "morning.pool.next.0"
+  ]
+ },
+ "c95b14a2c12e": {
+  "text": "Coming up...",
+  "mood": "calm",
+  "where": [
+   "morning.pool.next.1"
+  ]
+ },
+ "8d65b2409a99": {
+  "text": "Let's move on to...",
+  "mood": "calm",
+  "where": [
+   "morning.pool.next.2"
+  ]
+ },
+ "1a3fa499494f": {
+  "text": "Now, gently...",
+  "mood": "calm",
+  "where": [
+   "morning.pool.next.3"
+  ]
+ },
+ "39aa8a35bd5e": {
+  "text": "And... switch sides.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.switch.0"
+  ]
+ },
+ "7439249a897d": {
+  "text": "Other side, whenever you're ready.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.switch.1"
+  ]
+ },
+ "6265688fb7b2": {
+  "text": "Lovely. Let's give the other side some love.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.switch.2"
+  ]
+ },
+ "5855ac5321ed": {
+  "text": "One more time.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.last.0"
+  ]
+ },
+ "938bfb325cde": {
+  "text": "Last one. Make it a slow one.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.last.1"
+  ]
+ },
+ "bede680773c3": {
+  "text": "And one more, just for you.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.last.2"
+  ]
+ },
+ "1bfc21e6220e": {
+  "text": "And that's it. You showed up for yourself this morning.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.closing.0"
+  ]
+ },
+ "9bbff103d517": {
+  "text": "That's it for today. Take this calm with you.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.closing.1"
+  ]
+ },
+ "e6b19ef930a3": {
+  "text": "Beautiful. Your body says thank you. Have a gentle day.",
+  "mood": "calm",
+  "where": [
+   "morning.pool.closing.2"
+  ]
+ },
+ "41d2476f8c89": {
+  "text": "Ten... nine... eight... seven... six... five... four... three... two... one.",
+  "mood": "calm",
+  "where": [
+   "morning.segment.countdown"
+  ]
+ },
+ "f2cbfaa3a40b": {
+  "text": "Stand with your feet about hip-width apart. Let your arms hang, and open your palms forward.",
+  "mood": "calm",
+  "where": [
+   "morning.arrive"
+  ]
+ },
+ "20cdfe9692a0": {
+  "text": "Breathe in... and breathe out.",
+  "mood": "calm",
+  "where": [
+   "morning.arrive"
+  ]
+ },
+ "d913703c5b15": {
+  "text": "Breathe in... feel your feet on the ground... and slowly breathe out.",
+  "mood": "calm",
+  "where": [
+   "morning.arrive"
+  ]
+ },
+ "ff1ae37a261b": {
+  "text": "One more. In... and out. Smile a little, if you like.",
+  "mood": "calm",
+  "where": [
+   "morning.arrive"
+  ]
+ },
+ "75100d886616": {
+  "text": "Let's warm up. Gently sway your body to the right... and to the left.",
+  "mood": "calm",
+  "where": [
+   "morning.warmup"
+  ]
+ },
+ "14da94bb6dfb": {
+  "text": "Now bring one hand to your shoulder and the other to your lower back, and let your upper body turn with them. Easy and loose.",
+  "mood": "calm",
+  "where": [
+   "morning.warmup"
+  ]
+ },
+ "1af8f2692ab0": {
+  "text": "Open up your shoulders. Roll them back, as if you were swimming backwards.",
+  "mood": "calm",
+  "where": [
+   "morning.warmup"
+  ]
+ },
+ "a3dab59d72cb": {
+  "text": "Hands on your hips. Let your hips draw slow circles... and change direction whenever it feels right.",
+  "mood": "calm",
+  "where": [
+   "morning.warmup"
+  ]
+ },
+ "6c66536876ed": {
+  "text": "Open your palms... breathe in deep... and out slow.",
+  "mood": "calm",
+  "where": [
+   "morning.warmup"
+  ]
+ },
+ "c5fb304ec4bc": {
+  "text": "Next, let's do stretching palms.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "59290115ea23": {
+  "text": "Feet parallel, shoulder-width apart. Lace your fingers and turn your palms toward the sky.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "86b59d07dd9f": {
+  "text": "Breathe in... stretch up tall.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "2e55e3481465": {
+  "text": "Breathe out... lean to the left. Let it go.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "70e27c90ca04": {
+  "text": "Breathe in... back to the center, reaching up.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "682976ba430d": {
+  "text": "Breathe out... lean to the right.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "8b74f13da0d7": {
+  "text": "In... up.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms",
+   "morning.stretching_palms"
+  ]
+ },
+ "d1a19ba0dedf": {
+  "text": "Out... left.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms",
+   "morning.stretching_palms"
+  ]
+ },
+ "5f68c806aae0": {
+  "text": "In... center.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms",
+   "morning.stretching_palms"
+  ]
+ },
+ "db29a65b0616": {
+  "text": "Out... right.",
+  "mood": "calm",
+  "where": [
+   "morning.stretching_palms",
+   "morning.stretching_palms"
+  ]
+ },
+ "ac0a744e8a51": {
+  "text": "Feel the fresh morning air. Maybe even a little sunshine on your face.",
+  "mood": "warm",
+  "where": [
+   "morning.stretching_palms"
+  ]
+ },
+ "16c8de2b16b4": {
+  "text": "Coming up, circle arms.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "9ae2da03a178": {
+  "text": "Breathe in and raise your arms. Breathe out and let them sweep down to the left, toward the floor. Knees soft.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "94505e51488e": {
+  "text": "Reach as far as feels good. Maybe your fingertips even touch the earth.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "7c69e44440cc": {
+  "text": "Breathe in, and circle up again on the right side.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "68129602120e": {
+  "text": "Let the circle grow a little bigger each time. Feel your lower back open.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "b3e73901aca6": {
+  "text": "Now we change direction, right at the top.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "dcd16ebbffa9": {
+  "text": "Breathe out... down on the left.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "41c5a2b6fba6": {
+  "text": "Breathe in... and up on the right.",
+  "mood": "calm",
+  "where": [
+   "morning.circle_arms"
+  ]
+ },
+ "34cc22f2584b": {
+  "text": "A gentle bend for your lower back.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back"
+  ]
+ },
+ "a32c25b1374e": {
+  "text": "Make a soft fist with each hand and rest them on your lower back.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back"
+  ]
+ },
+ "c414f15d4e0b": {
+  "text": "Breathe in... and lean back gently. Look up.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back"
+  ]
+ },
+ "3060da2e224a": {
+  "text": "Breathe out... fold forward, knees soft, and look down to the earth.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back"
+  ]
+ },
+ "2415103d1a8a": {
+  "text": "Breathe in... lean back.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back",
+   "morning.lower_back"
+  ]
+ },
+ "61caf1f1708c": {
+  "text": "Breathe out... fold forward.",
+  "mood": "calm",
+  "where": [
+   "morning.lower_back",
+   "morning.lower_back"
+  ]
+ },
+ "dec9ef5e3b16": {
+  "text": "Open your palms. Now let's give your body a little massage.",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "2cca690bfc39": {
+  "text": "One hand on top of the other on your belly. Slow circles. Help your belly wake up.",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "63f42f58c68c": {
+  "text": "Rub your palms together until they're warm...",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "dc0f1df29e1c": {
+  "text": "...and place them on your face. Massage your forehead, your cheeks, your jaw. Good morning, face.",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "9d551aef7479": {
+  "text": "Ten fingertips on your head. Brush through your hair, back, sides, front. Let your thoughts go quiet.",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "8bb2a58ba8f1": {
+  "text": "No need to be gentle with your worries. Just brush them right out.",
+  "mood": "warm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "a303d6adafef": {
+  "text": "Now your lower back. Rub it warm, then down your legs, to the front, and up again. Three rounds, at your own pace.",
+  "mood": "calm",
+  "where": [
+   "morning.self_massage"
+  ]
+ },
+ "1da035e2bed6": {
+  "text": "A cleansing breath.",
+  "mood": "calm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "a7e34dd8f3f7": {
+  "text": "Breathe in, and raise your arms as you rise onto your toes.",
+  "mood": "calm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "6a87a5966bcb": {
+  "text": "Breathe out, let everything drop, and let it go with a big sigh.",
+  "mood": "calm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "1bf29f2bff4c": {
+  "text": "Louder is allowed.",
+  "mood": "warm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "64a186c31582": {
+  "text": "In... up on your toes... and out, with a sigh.",
+  "mood": "calm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "9313d2297cc0": {
+  "text": "One more time. In... and let it all go.",
+  "mood": "calm",
+  "where": [
+   "morning.cleansing_breath"
+  ]
+ },
+ "5d9085c6dc00": {
+  "text": "Right hand on your heart. Left hand on your belly.",
+  "mood": "calm",
+  "where": [
+   "morning.heart_belly"
+  ]
+ },
+ "8b6bca1ed39d": {
+  "text": "Breathe slowly. Feel your body, right here, alive.",
+  "mood": "calm",
+  "where": [
+   "morning.heart_belly"
+  ]
+ },
+ "ac47cd9af260": {
+  "text": "If you like, say thank you. Silently, to yourself.",
+  "mood": "calm",
+  "where": [
+   "morning.heart_belly"
+  ]
+ },
+ "3ae0da676687": {
+  "text": "Open your palms. One more time... in deep... and out slow. That's wonderful.",
+  "mood": "calm",
+  "where": [
+   "morning.heart_belly"
+  ]
+ },
+ "566fc0e45fa5": {
+  "text": "Let's come down to the mat. Keep your stick and your bench close by.",
+  "mood": "calm",
+  "where": [
+   "morning.to_mat"
+  ]
+ },
+ "cc9adfa39f8b": {
+  "text": "Take your time. The floor isn't going anywhere.",
+  "mood": "warm",
+  "where": [
+   "morning.to_mat"
+  ]
+ },
+ "53e8a238f53a": {
+  "text": "Pancake stretch. Sit down and open your legs wide, as wide as feels okay.",
+  "mood": "calm",
+  "where": [
+   "morning.pancake"
+  ]
+ },
+ "9900e7364707": {
+  "text": "Sit up tall. Then hinge forward from your hips, and walk your hands out in front of you.",
+  "mood": "calm",
+  "where": [
+   "morning.pancake"
+  ]
+ },
+ "cf11b1763ff0": {
+  "text": "Keep your back long. It's not about going far.",
+  "mood": "calm",
+  "where": [
+   "morning.pancake"
+  ]
+ },
+ "332411631374": {
+  "text": "Breathe into the backs of your legs.",
+  "mood": "calm",
+  "where": [
+   "morning.pancake"
+  ]
+ },
+ "f527ec23f24c": {
+  "text": "And slowly walk your hands back.",
+  "mood": "calm",
+  "where": [
+   "morning.pancake"
+  ]
+ },
+ "9a01393456c0": {
+  "text": "Figure four. Lie on your back. Cross your right ankle over your left knee.",
+  "mood": "calm",
+  "where": [
+   "morning.figure_four"
+  ]
+ },
+ "acd18b0fa6f1": {
+  "text": "Hold behind your left thigh and gently draw it toward you.",
+  "mood": "calm",
+  "where": [
+   "morning.figure_four"
+  ]
+ },
+ "c4e73237606e": {
+  "text": "Keep your right foot flexed. Breathe into your hip.",
+  "mood": "calm",
+  "where": [
+   "morning.figure_four"
+  ]
+ },
+ "827467c1293c": {
+  "text": "Left ankle over right knee.",
+  "mood": "calm",
+  "where": [
+   "morning.figure_four"
+  ]
+ },
+ "393f1866305f": {
+  "text": "Your hips thank you.",
+  "mood": "warm",
+  "where": [
+   "morning.figure_four"
+  ]
+ },
+ "e3db8be68348": {
+  "text": "Hip flexor stretch. Come into a half kneel, right knee down, left foot in front.",
+  "mood": "calm",
+  "where": [
+   "morning.hip_flexor"
+  ]
+ },
+ "17a701bd76ab": {
+  "text": "Tuck your tailbone a little and squeeze your right glute. Reach your right arm up.",
+  "mood": "calm",
+  "where": [
+   "morning.hip_flexor"
+  ]
+ },
+ "7a1ca7c15909": {
+  "text": "Lean slightly to the left. Feel the front of your hip open.",
+  "mood": "calm",
+  "where": [
+   "morning.hip_flexor"
+  ]
+ },
+ "b2c531ace362": {
+  "text": "Chest opener. Take your stick and hold it wide behind your back.",
+  "mood": "calm",
+  "where": [
+   "morning.chest_opener"
+  ]
+ },
+ "3d2b878447e1": {
+  "text": "Gently lift it away from you and let your chest open. Shoulders soft, away from your ears.",
+  "mood": "calm",
+  "where": [
+   "morning.chest_opener"
+  ]
+ },
+ "27c8c2f900d7": {
+  "text": "Breathe into your chest. Let your heart shine forward.",
+  "mood": "warm",
+  "where": [
+   "morning.chest_opener"
+  ]
+ },
+ "31a7e103f066": {
+  "text": "Lat stretch. Place your hands on the bench and walk your feet back.",
+  "mood": "calm",
+  "where": [
+   "morning.lat_stretch"
+  ]
+ },
+ "33f1ff20bec2": {
+  "text": "Push your hips back and let your chest sink between your arms. Now shift your hips a little to the right.",
+  "mood": "calm",
+  "where": [
+   "morning.lat_stretch"
+  ]
+ },
+ "b9c600acfafd": {
+  "text": "Feel the long line along your left side.",
+  "mood": "calm",
+  "where": [
+   "morning.lat_stretch"
+  ]
+ },
+ "a9fb46c2a7e7": {
+  "text": "Hips a little to the left.",
+  "mood": "calm",
+  "where": [
+   "morning.lat_stretch"
+  ]
+ },
+ "383a0fa4cce9": {
+  "text": "Sit cross-legged, hands on your knees. Breathe in, chest forward. Breathe out, round your back.",
+  "mood": "calm",
+  "where": [
+   "morning.spinal_waves"
+  ]
+ },
+ "1d855c219763": {
+  "text": "Right hand down, left arm up and over. Breathe into your side.",
+  "mood": "calm",
+  "where": [
+   "morning.side_body"
+  ]
+ },
+ "281b40df6c90": {
+  "text": "Turn to the right, left hand on your right knee. Grow tall, then twist.",
+  "mood": "calm",
+  "where": [
+   "morning.seated_twist"
+  ]
+ },
+ "42d8ef3f1499": {
+  "text": "Hands behind you, fingers pointing back. Lift your chest to the sky.",
+  "mood": "calm",
+  "where": [
+   "morning.chest_shoulders"
+  ]
+ },
+ "0a287f289200": {
+  "text": "From hands and knees, step back into a long line. Press one heel down.",
+  "mood": "calm",
+  "where": [
+   "morning.calves"
+  ]
+ },
+ "a80ece383134": {
+  "text": "And the other heel.",
+  "mood": "calm",
+  "where": [
+   "morning.calves"
+  ]
+ },
+ "b3c4d1a2db3d": {
+  "text": "Downward dog. Hips high, heels heavy. Pedal your feet.",
+  "mood": "calm",
+  "where": [
+   "morning.downdog"
+  ]
+ },
+ "a7693a05ec6e": {
+  "text": "Say hello to your knees from upside down.",
+  "mood": "warm",
+  "where": [
+   "morning.downdog"
+  ]
+ },
+ "6ea15f475b34": {
+  "text": "Walk your hands back to your feet. Let your head hang heavy.",
+  "mood": "calm",
+  "where": [
+   "morning.forward_fold"
+  ]
+ },
+ "6ee5cddd1ac9": {
+  "text": "Slowly roll up, one vertebra at a time. Your head comes last.",
+  "mood": "calm",
+  "where": [
+   "morning.roll_up"
+  ]
+ },
+ "7dc25a9adf87": {
+  "text": "Hands on your hips. Big, slow circles.",
+  "mood": "calm",
+  "where": [
+   "morning.hip_circles"
+  ]
+ },
+ "2d126db1ebd2": {
+  "text": "And change direction.",
+  "mood": "calm",
+  "where": [
+   "morning.hip_circles"
+  ]
+ },
+ "06d3658556ec": {
+  "text": "Stand tall, arms by your sides. Just breathe.",
+  "mood": "calm",
+  "where": [
+   "morning.mountain"
+  ]
+ },
+ "042683e52e5a": {
+  "text": "Fold forward, then lift halfway with a long, flat back.",
+  "mood": "calm",
+  "where": [
+   "morning.halfway_lift"
+  ]
+ },
+ "31a116b64c8d": {
+  "text": "Breathe in, arms up. Breathe out, fold. In, halfway. Out, fold. In, rise up.",
+  "mood": "calm",
+  "where": [
+   "morning.mini_flow"
+  ]
+ },
+ "0ad9dc349513": {
+  "text": "Once more, at your own pace.",
+  "mood": "calm",
+  "where": [
+   "morning.mini_flow"
+  ]
+ },
+ "e3109322c891": {
+  "text": "On hands and knees. Reach one arm under, then open it to the sky.",
+  "mood": "calm",
+  "where": [
+   "morning.tabletop_twist"
+  ]
+ },
+ "2a5a4b67e766": {
+  "text": "Knees wide, arms forward, forehead down. Rest here.",
+  "mood": "calm",
+  "where": [
+   "morning.childs_pose"
+  ]
+ },
+ "6f113876576f": {
+  "text": "Let's come to stillness. Sit up tall, in a way you can hold for a few minutes. Close your eyes.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "1045db55effc": {
+  "text": "This isn't a breathing meditation. Breathe however you like. We're practising one thing: keeping the body completely still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "c7a323408ba4": {
+  "text": "I'll count down from ten. When we reach one, we're still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "e5f8301da0ed": {
+  "text": "And now, we're still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "b16f8f861044": {
+  "text": "Notice the signals your body sends. A tiny sway. A tingle. Stay still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "8a6aa70785ce": {
+  "text": "Maybe an itch. A little discomfort. Notice it. Don't follow it.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "a7a5d86fc7f5": {
+  "text": "If it gets hard, the breath is your refuge. One slow breath... and back to stillness.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "988221733d89": {
+  "text": "No smiling.",
+  "mood": "warm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "09a49c58ce5c": {
+  "text": "Notice what your mind does. Does it complain? Does it say this was supposed to be shorter? Notice it... and stay still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "19d068c4a9b5": {
+  "text": "Notice how alive you feel with each breath. That's you, right here.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "c313c62b4b1b": {
+  "text": "In a moment I'll count down again. Watch how the urge to move grows as we get close to one.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "d5e3ec9d8bb4": {
+  "text": "Yes, I'm counting slowly. On purpose.",
+  "mood": "warm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "5d6418cb79e1": {
+  "text": "And stay still.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "7761d8ef8b29": {
+  "text": "Is it one yet? Not yet. It comes when it comes.",
+  "mood": "warm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "2acf3f367d7c": {
+  "text": "And relax. Move however you like.",
+  "mood": "calm",
+  "where": [
+   "morning.kaya_sthairyam"
+  ]
+ },
+ "089e59e9cf42": {
+  "text": "Seven minutes, just for you. Let's go.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.start.0"
+  ]
+ },
+ "105b8ce16cde": {
+  "text": "Okay. You've got this.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.start.1"
+  ]
+ },
+ "86311b9cfb34": {
+  "text": "Ready when you are. Let's wake everything up.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.start.2"
+  ]
+ },
+ "11e18ef165e4": {
+  "text": "Halfway there.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.halfway.0"
+  ]
+ },
+ "f7e252d5ea42": {
+  "text": "Halfway. Lovely rhythm.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.halfway.1"
+  ]
+ },
+ "a5d92e17fd4e": {
+  "text": "Halfway. Keep it steady.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.halfway.2"
+  ]
+ },
+ "083f033f7ab7": {
+  "text": "That's the halfway point. Beautiful.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.halfway.3"
+  ]
+ },
+ "77272e7e9ec3": {
+  "text": "Seven minutes, done. That's wonderful.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.closing.0"
+  ]
+ },
+ "c5faddb1a865": {
+  "text": "And that's all twelve. Feel that energy.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.closing.1"
+  ]
+ },
+ "62400fdc6a74": {
+  "text": "Done. Your whole body says good morning.",
+  "mood": "neutral",
+  "where": [
+   "move.pool.closing.2"
+  ]
+ },
+ "e6537ab94891": {
+  "text": "Jumping jacks. Light on your feet, arms all the way up.",
+  "mood": "neutral",
+  "where": [
+   "move.jumping_jacks.say"
+  ]
+ },
+ "eec43960f94c": {
+  "text": "Wall sit. Slide down the wall until your knees are bent, and just breathe.",
+  "mood": "neutral",
+  "where": [
+   "move.wall_sit.say"
+  ]
+ },
+ "9a2125d1c7c9": {
+  "text": "Breathe. Next up, wall sit.",
+  "mood": "neutral",
+  "where": [
+   "move.wall_sit.name_say"
+  ]
+ },
+ "389ec231f318": {
+  "text": "Push-ups. Long line from head to heels. Knees down works beautifully too.",
+  "mood": "neutral",
+  "where": [
+   "move.push_ups.say"
+  ]
+ },
+ "990febb8dc91": {
+  "text": "Nice. Shake it out. Next up, push-ups.",
+  "mood": "neutral",
+  "where": [
+   "move.push_ups.name_say"
+  ]
+ },
+ "4c7e7515c181": {
+  "text": "Crunches. Lift your shoulders, keep space under your chin.",
+  "mood": "neutral",
+  "where": [
+   "move.crunches.say"
+  ]
+ },
+ "4b61ba749cfd": {
+  "text": "Well done. Coming up, crunches.",
+  "mood": "neutral",
+  "where": [
+   "move.crunches.name_say"
+  ]
+ },
+ "24928b7e866c": {
+  "text": "Step-ups onto your bench. Whole foot on it, then stand tall.",
+  "mood": "neutral",
+  "where": [
+   "move.step_ups.say"
+  ]
+ },
+ "23675a2078fb": {
+  "text": "Breathe. Next up, step-ups.",
+  "mood": "neutral",
+  "where": [
+   "move.step_ups.name_say"
+  ]
+ },
+ "a277f47b9207": {
+  "text": "Squats. Sit back like there's a chair behind you.",
+  "mood": "neutral",
+  "where": [
+   "move.squats.say"
+  ]
+ },
+ "d7e56e2fb1d2": {
+  "text": "Nice. Shake it out. Next up, squats.",
+  "mood": "neutral",
+  "where": [
+   "move.squats.name_say"
+  ]
+ },
+ "b006d5150c66": {
+  "text": "Dips on the bench. Hands behind you, bend your elbows, press up.",
+  "mood": "neutral",
+  "where": [
+   "move.dips.say"
+  ]
+ },
+ "d819dcd81765": {
+  "text": "Well done. Coming up, dips.",
+  "mood": "neutral",
+  "where": [
+   "move.dips.name_say"
+  ]
+ },
+ "52f7ba9fb9bf": {
+  "text": "Plank. Forearms down, one long line, breathe.",
+  "mood": "neutral",
+  "where": [
+   "move.plank.say"
+  ]
+ },
+ "711776c1df34": {
+  "text": "Breathe. Next up, plank.",
+  "mood": "neutral",
+  "where": [
+   "move.plank.name_say"
+  ]
+ },
+ "9c6389a30283": {
+  "text": "High knees. Run on the spot and let your arms swing.",
+  "mood": "neutral",
+  "where": [
+   "move.high_knees.say"
+  ]
+ },
+ "44277f797a76": {
+  "text": "Nice. Shake it out. Next up, high knees.",
+  "mood": "neutral",
+  "where": [
+   "move.high_knees.name_say"
+  ]
+ },
+ "3cd8d1824c18": {
+  "text": "Lunges. Step forward, sink low, and switch legs.",
+  "mood": "neutral",
+  "where": [
+   "move.lunges.say"
+  ]
+ },
+ "33a438a133c9": {
+  "text": "Well done. Coming up, lunges.",
+  "mood": "neutral",
+  "where": [
+   "move.lunges.name_say"
+  ]
+ },
+ "867292d90c75": {
+  "text": "Push-up and rotation. Push up, then open one arm to the ceiling. Alternate.",
+  "mood": "neutral",
+  "where": [
+   "move.push_up_rotation.say"
+  ]
+ },
+ "e940ab794fb7": {
+  "text": "Breathe. Next up, push-up and rotation.",
+  "mood": "neutral",
+  "where": [
+   "move.push_up_rotation.name_say"
+  ]
+ },
+ "b1784b8cf30f": {
+  "text": "Side plank. Hips up, lift your heart. We'll switch at halfway.",
+  "mood": "neutral",
+  "where": [
+   "move.side_plank.say"
+  ]
+ },
+ "b044542ac15c": {
+  "text": "Nice. Shake it out. Next up, side plank.",
+  "mood": "neutral",
+  "where": [
+   "move.side_plank.name_say"
+  ]
+ },
+ "084ef298059c": {
+  "text": "And switch sides.",
+  "mood": "neutral",
+  "where": [
+   "move.side_plank.halfway_say"
+  ]
+ },
+ "51aa7f66db5c": {
+  "text": "Good morning. Let's begin slowly.",
+  "mood": "calm",
+  "where": [
+   "app.voice_pick"
+  ]
+ },
+ "934cf27568d6": {
+  "text": "Good morning. Open your palms, and breathe in... and slowly breathe out. That's wonderful.",
+  "mood": "calm",
+  "where": [
+   "app.voice_sample"
+  ]
+ }
+}

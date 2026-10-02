@@ -1,0 +1,60 @@
+id: move
+title: Move
+subtitle: The classic 7-minute workout
+default_mood: neutral
+source: "Klika & Jordan (2013), ACSM's Health & Fitness Journal 17(3)"
+
+variants:
+  - id: classic7
+    title: Classic 7
+    sections: [workout]
+
+interval:
+  work: 30
+  rest: 10
+  halfway_at: 15
+  countdown_tones: 3        # sanfte Töne in den letzten 3 Sekunden jeder Übung
+
+pools:
+  start:
+    - "Seven minutes, just for you. Let's go."
+    - "Okay. You've got this."
+    - "Ready when you are. Let's wake everything up."
+  halfway:
+    - "Halfway there."
+    - "Halfway. Lovely rhythm."
+    - "Halfway. Keep it steady."
+    - "That's the halfway point. Beautiful."
+  closing:
+    - "Seven minutes, done. That's wonderful."
+    - "And that's all twelve. Feel that energy."
+    - "Done. Your whole body says good morning."
+
+sections:
+  - id: workout
+    title: Workout
+    steps:
+      - { id: jumping_jacks, type: interval, title: Jumping Jacks, hint: "Jump wide, arms up, land soft.", pose: jumping_jack,
+          say: "Jumping jacks. Light on your feet, arms all the way up." }
+      - { id: wall_sit, type: interval, title: Wall Sit, name_say: "Breathe. Next up, wall sit.", hint: "Back to the wall, knees over ankles.", pose: wall_sit,
+          say: "Wall sit. Slide down the wall until your knees are bent, and just breathe." }
+      - { id: push_ups, type: interval, title: Push-ups, name_say: "Nice. Shake it out. Next up, push-ups.", hint: "Long body, chest to the floor. Knees down is great too.", pose: push_up,
+          say: "Push-ups. Long line from head to heels. Knees down works beautifully too." }
+      - { id: crunches, type: interval, title: Crunches, name_say: "Well done. Coming up, crunches.", hint: "Knees bent, lift your shoulders, chin soft.", pose: crunch,
+          say: "Crunches. Lift your shoulders, keep space under your chin." }
+      - { id: step_ups, type: interval, title: Step-ups, name_say: "Breathe. Next up, step-ups.", hint: "Step onto the bench, one leg after the other.", pose: step_up,
+          say: "Step-ups onto your bench. Whole foot on it, then stand tall." }
+      - { id: squats, type: interval, title: Squats, name_say: "Nice. Shake it out. Next up, squats.", hint: "Hips back, chest proud, heels down.", pose: squat,
+          say: "Squats. Sit back like there's a chair behind you." }
+      - { id: dips, type: interval, title: Triceps Dips, name_say: "Well done. Coming up, dips.", hint: "Hands on the bench behind you, bend and press.", pose: bench_dip,
+          say: "Dips on the bench. Hands behind you, bend your elbows, press up." }
+      - { id: plank, type: interval, title: Plank, name_say: "Breathe. Next up, plank.", hint: "Forearms down, one long line.", pose: plank,
+          say: "Plank. Forearms down, one long line, breathe." }
+      - { id: high_knees, type: interval, title: High Knees, name_say: "Nice. Shake it out. Next up, high knees.", hint: "Run on the spot, knees up.", pose: high_knees,
+          say: "High knees. Run on the spot and let your arms swing." }
+      - { id: lunges, type: interval, title: Lunges, name_say: "Well done. Coming up, lunges.", hint: "Step forward, both knees bend, switch.", pose: lunge,
+          say: "Lunges. Step forward, sink low, and switch legs." }
+      - { id: push_up_rotation, type: interval, title: Push-up + Rotation, name_say: "Breathe. Next up, push-up and rotation.", hint: "Push up, then open one arm to the sky.", pose: push_up_rotation,
+          say: "Push-up and rotation. Push up, then open one arm to the ceiling. Alternate." }
+      - { id: side_plank, type: interval, title: Side Plank, name_say: "Nice. Shake it out. Next up, side plank.", hint: "On one forearm, hips lifted. Switch halfway.", pose: side_plank,
+          say: "Side plank. Hips up, lift your heart. We'll switch at halfway.", halfway_say: "And switch sides." }

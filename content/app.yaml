@@ -1,0 +1,5 @@
+# Sätze außerhalb der Programme
+default_mood: calm
+lines:
+  voice_pick: "Good morning. Let's begin slowly."
+  voice_sample: "Good morning. Open your palms, and breathe in... and slowly breathe out. That's wonderful."

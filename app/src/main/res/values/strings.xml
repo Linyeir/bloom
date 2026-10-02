@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">Bloom</string>
+    <string name="good_morning">Good morning</string>
+    <string name="begin">Begin</string>
+    <string name="todays_practice">Today\'s practice</string>
+    <string name="this_week">This week</string>
+    <string name="up_next">Up next</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="previous_step">Previous step</string>
+    <string name="next_step">Next step</string>
+    <string name="end_session">End session</string>
+    <string name="finish_early">Finish early</string>
+    <string name="breathe">Breathe</string>
+    <string name="stillness">Stillness</string>
+    <string name="tap_for_controls">Tap anywhere for controls</string>
+    <string name="lovely">Lovely.</string>
+    <string name="showed_up">You showed up for yourself this morning.</string>
+    <string name="did_you_know">Did you know?</string>
+    <string name="back_home">Back home</string>
+    <string name="back">Back</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="weekday_morning">%1$s morning</string>
+
+    <!-- Nach einer Pause (Q33). Nur Sätze in diesem Ton ergänzen, nie Verpasstes erwähnen. -->
+    <string-array name="fresh_start">
+        <item>Today is a lovely place to begin again.</item>
+    </string-array>
+
+    <!-- Onboarding (Q39, Q57) -->
+    <string name="skip">Skip</string>
+    <string name="onb_step">Step %1$d of %2$d</string>
+    <string name="onb_welcome">Wake up in your body before the day asks anything of you. Looser shoulders, a softer back, a calmer mind, and half an hour that belongs only to you.</string>
+    <string name="onb_lets_go">Let\'s go</string>
+    <string name="onb_next">Next</string>
+    <string name="onb_palette_title">Pick your colours</string>
+    <string name="onb_palette_text">Everything in Bloom follows this palette, the icon too.</string>
+    <string name="onb_dots_title">Your week, as little dots</string>
+    <string name="onb_dots_yes">I like dots</string>
+    <string name="onb_dots_no">Keep it simple</string>
+    <string name="onb_hello_title">A morning hello?</string>
+    <string name="onb_hello_text">One quiet notification on the days you choose.</string>
+    <string name="onb_allow">Allow</string>
+    <string name="onb_quiet_title">Quiet while you practise</string>
+    <string name="onb_quiet_text">Calls and messages can wait for half an hour. Afterwards everything goes back to how it was. Android asks you once to allow this.</string>
+    <string name="onb_open_settings">Open settings</string>
+    <string name="onb_voice_title">Pick a voice</string>
+    <string name="onb_voice_text">You can change this anytime in settings. Both say the same lines.</string>
+    <string name="onb_volume_title">A comfy volume</string>
+    <string name="onb_volume_text">This is the voice that guides you. Bloom remembers the volume and sets it for you each morning.</string>
+    <string name="onb_done">Done</string>
+    <string name="voice">Voice</string>
+    <string name="gong">Gong</string>
+    <string name="voice_hint">“Good morning. Open your palms, and breathe in…”</string>
+    <string name="gong_hint">The soft chime between exercises.</string>
+    <string name="play_sample">Play %1$s sample</string>
+    <string name="stop_sample">Stop %1$s sample</string>
+    <string name="voice_bella">Bella</string>
+    <string name="voice_nicole">Nicole</string>
+
+    <!-- Einstellungen -->
+    <string name="settings">Settings</string>
+    <string name="morning_reminder">Morning reminder</string>
+    <string name="time">Time</string>
+    <string name="quiet_mode">Quiet while you practise</string>
+    <string name="quiet_needs_access">Android asks once to allow this.</string>
+    <string name="keep_screen_on">Keep screen on</string>
+    <string name="voice_volume">Voice volume</string>
+    <string name="gong_volume">Gong volume</string>
+    <string name="vibrate_with_gong">Vibrate with the gong</string>
+    <string name="hold_stretches">Hold each stretch</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="less">Less</string>
+    <string name="more">More</string>
+    <string name="colours">Colours</string>
+    <string name="week_dots">Week dots</string>
+    <string name="steps_in">Steps · %1$s</string>
+    <string name="autogenic">Settle · autogenic training</string>
+    <string name="together">Together</string>
+
+    <!-- Benachrichtigungen (Q55, Sprachprinzip) -->
+    <string name="channel_reminder">Morning hello</string>
+    <string name="channel_session">Practice</string>
+    <string-array name="reminder_titles">
+        <item>Good morning, sunshine.</item>
+        <item>Morning light, slow breath, no rush.</item>
+        <item>Hello, you.</item>
+    </string-array>
+    <string-array name="reminder_texts">
+        <item>A soft stretch is here, if it feels good today.</item>
+        <item></item>
+        <item>Bloom is here whenever you like.</item>
+    </string-array>
+</resources>

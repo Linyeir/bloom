@@ -1,0 +1,350 @@
+id: morning
+title: Wake
+subtitle: Qigong, stretches, stillness
+default_mood: calm
+
+variants:
+  - id: standard
+    title: Standard
+    sections: [arrive, qigong, stretches, stillness, closing]
+  - id: long
+    title: Long
+    sections: [arrive, qigong, stretches, yoga, stillness, closing]
+
+pools:
+  welcome:
+    - "Good morning. Let's wake up gently, together."
+    - "Good morning. However you slept, you're here now. That's wonderful."
+    - "Good morning, sunshine. Nothing to rush. Let's begin."
+    - "Hello, you. Let's say good morning to your body."
+  praise:
+    - "That's wonderful."
+    - "Lovely. Really lovely."
+    - "Beautiful. Feel that."
+    - "Nicely done."
+  next:
+    - "Next, let's do..."
+    - "Coming up..."
+    - "Let's move on to..."
+    - "Now, gently..."
+  switch:
+    - "And... switch sides."
+    - "Other side, whenever you're ready."
+    - "Lovely. Let's give the other side some love."
+  last:
+    - "One more time."
+    - "Last one. Make it a slow one."
+    - "And one more, just for you."
+  closing:
+    - "And that's it. You showed up for yourself this morning."
+    - "That's it for today. Take this calm with you."
+    - "Beautiful. Your body says thank you. Have a gentle day."
+
+# Ganzer Countdown als ein Satz, beim Bauen an den Pausen in zehn Stücke geschnitten (siehe build_content.py)
+segments:
+  countdown: "Ten... nine... eight... seven... six... five... four... three... two... one."
+
+sections:
+  - id: arrive
+    title: Arrive
+    steps:
+      - id: arrive
+        type: guided
+        title: Arrive
+        hint: Stand tall, open your palms.
+        pose: stand_open_palms
+        duration: "0:45"
+        cues:
+          - { at: 0, pool: welcome }
+          - { at: 4, say: "Stand with your feet about hip-width apart. Let your arms hang, and open your palms forward." }
+          - { at: 14, say: "Breathe in... and breathe out." }
+          - { at: 22, say: "Breathe in... feel your feet on the ground... and slowly breathe out." }
+          - { at: 32, say: "One more. In... and out. Smile a little, if you like." }
+          - { at: 42, sound: gong }
+
+  - id: qigong
+    title: Qigong
+    steps:
+      - id: warmup
+        type: guided
+        title: Warm-up
+        hint: Sway, roll, and swim backwards.
+        pose: qigong_warmup
+        duration: "2:00"
+        cues:
+          - { at: 0, say: "Let's warm up. Gently sway your body to the right... and to the left." }
+          - { at: 20, say: "Now bring one hand to your shoulder and the other to your lower back, and let your upper body turn with them. Easy and loose." }
+          - { at: 45, say: "Open up your shoulders. Roll them back, as if you were swimming backwards." }
+          - { at: 75, say: "Hands on your hips. Let your hips draw slow circles... and change direction whenever it feels right." }
+          - { at: 110, pool: praise }
+          - { at: 113, say: "Open your palms... breathe in deep... and out slow." }
+
+      - id: stretching_palms
+        type: guided
+        title: Stretching Palms
+        hint: Hands laced, reach up, lean gently.
+        pose: stretching_palms
+        duration: "1:45"
+        cues:
+          - { at: 0, say: "Next, let's do stretching palms." }
+          - { at: 4, say: "Feet parallel, shoulder-width apart. Lace your fingers and turn your palms toward the sky." }
+          - { at: 14, say: "Breathe in... stretch up tall." }
+          - { at: 20, say: "Breathe out... lean to the left. Let it go." }
+          - { at: 28, say: "Breathe in... back to the center, reaching up." }
+          - { at: 34, say: "Breathe out... lean to the right." }
+          - { at: 42, say: "In... up." }
+          - { at: 48, say: "Out... left." }
+          - { at: 55, say: "In... center." }
+          - { at: 61, say: "Out... right." }
+          - { at: 68, say: "In... up." }
+          - { at: 74, say: "Out... left." }
+          - { at: 80, say: "Feel the fresh morning air. Maybe even a little sunshine on your face.", mood: warm }
+          - { at: 88, say: "In... center." }
+          - { at: 94, say: "Out... right." }
+          - { at: 99, pool: last }
+
+      - id: circle_arms
+        type: guided
+        title: Circle Arms
+        hint: A big, slow circle from the floor to the sky.
+        pose: circle_arms
+        duration: "1:45"
+        cues:
+          - { at: 0, say: "Coming up, circle arms." }
+          - { at: 4, say: "Breathe in and raise your arms. Breathe out and let them sweep down to the left, toward the floor. Knees soft." }
+          - { at: 16, say: "Reach as far as feels good. Maybe your fingertips even touch the earth." }
+          - { at: 24, say: "Breathe in, and circle up again on the right side." }
+          - { at: 34, say: "Let the circle grow a little bigger each time. Feel your lower back open." }
+          - { at: 60, say: "Now we change direction, right at the top." }
+          - { at: 66, say: "Breathe out... down on the left." }
+          - { at: 74, say: "Breathe in... and up on the right." }
+          - { at: 95, pool: praise }
+
+      - id: lower_back
+        type: guided
+        title: Lower Back
+        hint: Hands on your lower back, lean back, then fold forward.
+        pose: lower_back
+        duration: "1:15"
+        cues:
+          - { at: 0, pool: next }
+          - { at: 2, say: "A gentle bend for your lower back." }
+          - { at: 6, say: "Make a soft fist with each hand and rest them on your lower back." }
+          - { at: 14, say: "Breathe in... and lean back gently. Look up." }
+          - { at: 22, say: "Breathe out... fold forward, knees soft, and look down to the earth." }
+          - { at: 32, say: "Breathe in... lean back." }
+          - { at: 40, say: "Breathe out... fold forward." }
+          - { at: 50, say: "Breathe in... lean back." }
+          - { at: 58, say: "Breathe out... fold forward." }
+          - { at: 66, pool: last }
+
+      - id: self_massage
+        type: guided
+        title: Self-massage
+        hint: Belly, hands, face, scalp, back and legs.
+        pose: self_massage
+        duration: "2:30"
+        cues:
+          - { at: 0, say: "Open your palms. Now let's give your body a little massage." }
+          - { at: 6, say: "One hand on top of the other on your belly. Slow circles. Help your belly wake up." }
+          - { at: 30, say: "Rub your palms together until they're warm..." }
+          - { at: 40, say: "...and place them on your face. Massage your forehead, your cheeks, your jaw. Good morning, face." }
+          - { at: 60, say: "Ten fingertips on your head. Brush through your hair, back, sides, front. Let your thoughts go quiet." }
+          - { at: 85, say: "No need to be gentle with your worries. Just brush them right out.", mood: warm }
+          - { at: 95, say: "Now your lower back. Rub it warm, then down your legs, to the front, and up again. Three rounds, at your own pace." }
+          - { at: 140, pool: praise }
+
+      - id: cleansing_breath
+        type: guided
+        title: Cleansing Breath
+        hint: Rise on your toes, let go with a sigh.
+        pose: cleansing_breath
+        duration: "1:00"
+        cues:
+          - { at: 0, say: "A cleansing breath." }
+          - { at: 4, say: "Breathe in, and raise your arms as you rise onto your toes." }
+          - { at: 10, say: "Breathe out, let everything drop, and let it go with a big sigh." }
+          - { at: 18, say: "Louder is allowed.", mood: warm }
+          - { at: 24, say: "In... up on your toes... and out, with a sigh." }
+          - { at: 40, say: "One more time. In... and let it all go." }
+
+      - id: heart_belly
+        type: guided
+        title: Heart and Belly
+        hint: One hand on your heart, one on your belly.
+        pose: heart_belly
+        duration: "1:00"
+        cues:
+          - { at: 0, say: "Right hand on your heart. Left hand on your belly." }
+          - { at: 8, say: "Breathe slowly. Feel your body, right here, alive." }
+          - { at: 24, say: "If you like, say thank you. Silently, to yourself." }
+          - { at: 40, say: "Open your palms. One more time... in deep... and out slow. That's wonderful." }
+          - { at: 55, sound: gong }
+
+  - id: stretches
+    title: Stretches
+    steps:
+      - id: to_mat
+        type: transition
+        title: To the mat
+        hint: Grab your stick and your bench.
+        duration: "0:20"
+        cues:
+          - { at: 0, say: "Let's come down to the mat. Keep your stick and your bench close by." }
+          - { at: 10, say: "Take your time. The floor isn't going anywhere.", mood: warm }
+
+      - id: pancake
+        type: guided
+        title: Pancake
+        hint: Legs wide, fold forward with a long spine.
+        pose: pancake
+        duration: "1:00"
+        cues:
+          - { at: 0, say: "Pancake stretch. Sit down and open your legs wide, as wide as feels okay." }
+          - { at: 8, say: "Sit up tall. Then hinge forward from your hips, and walk your hands out in front of you." }
+          - { at: 20, say: "Keep your back long. It's not about going far." }
+          - { at: 35, say: "Breathe into the backs of your legs." }
+          - { at: 50, say: "And slowly walk your hands back." }
+
+      - id: figure_four
+        type: hold
+        sides: 2
+        title: Figure Four
+        hint: Ankle over knee, draw your leg in.
+        pose: figure_four
+        duration_per_side: "0:30"
+        cues:
+          - { at: 0, say: "Figure four. Lie on your back. Cross your right ankle over your left knee." }
+          - { at: 8, say: "Hold behind your left thigh and gently draw it toward you." }
+          - { at: 20, say: "Keep your right foot flexed. Breathe into your hip." }
+          - { at: 30, pool: switch }
+          - { at: 33, say: "Left ankle over right knee." }
+          - { at: 50, say: "Your hips thank you.", mood: warm }
+
+      - id: hip_flexor
+        type: hold
+        sides: 2
+        title: Hip Flexor
+        hint: Kneel on one knee, tuck your hips, reach up.
+        pose: hip_flexor
+        duration_per_side: "0:30"
+        cues:
+          - { at: 0, say: "Hip flexor stretch. Come into a half kneel, right knee down, left foot in front." }
+          - { at: 8, say: "Tuck your tailbone a little and squeeze your right glute. Reach your right arm up." }
+          - { at: 20, say: "Lean slightly to the left. Feel the front of your hip open." }
+          - { at: 30, pool: switch }
+          - { at: 50, pool: praise }
+
+      - id: chest_opener
+        type: guided
+        title: Chest Opener
+        hint: Hold the stick wide behind you, lift your chest.
+        pose: chest_opener_stick
+        duration: "0:30"
+        cues:
+          - { at: 0, say: "Chest opener. Take your stick and hold it wide behind your back." }
+          - { at: 8, say: "Gently lift it away from you and let your chest open. Shoulders soft, away from your ears." }
+          - { at: 20, say: "Breathe into your chest. Let your heart shine forward.", mood: warm }
+
+      - id: lat_stretch
+        type: hold
+        sides: 2
+        title: Lat Stretch
+        hint: Hands on the bench, hips back, sink your chest.
+        pose: lat_bench
+        duration_per_side: "0:30"
+        cues:
+          - { at: 0, say: "Lat stretch. Place your hands on the bench and walk your feet back." }
+          - { at: 8, say: "Push your hips back and let your chest sink between your arms. Now shift your hips a little to the right." }
+          - { at: 20, say: "Feel the long line along your left side." }
+          - { at: 30, pool: switch }
+          - { at: 33, say: "Hips a little to the left." }
+          - { at: 50, pool: praise }
+
+  - id: yoga
+    title: Morning Yoga
+    steps:
+      - { id: spinal_waves, type: guided, title: Spinal Waves, hint: "Sit cross-legged, wave your spine.", pose: seated_spinal_wave, duration: "0:40",
+          cues: [ { at: 0, say: "Sit cross-legged, hands on your knees. Breathe in, chest forward. Breathe out, round your back." } ] }
+      - { id: side_body, type: hold, sides: 2, title: Side Body, hint: "One hand down, one arm up and over.", pose: seated_side_bend, duration_per_side: "0:25",
+          cues: [ { at: 0, say: "Right hand down, left arm up and over. Breathe into your side." }, { at: 25, pool: switch } ] }
+      - { id: seated_twist, type: hold, sides: 2, title: Seated Twist, hint: "Grow tall, then twist.", pose: seated_twist, duration_per_side: "0:20",
+          cues: [ { at: 0, say: "Turn to the right, left hand on your right knee. Grow tall, then twist." }, { at: 20, pool: switch } ] }
+      - { id: chest_shoulders, type: guided, title: Chest and Shoulders, hint: "Hands behind you, lift your chest.", pose: seated_chest_lift, duration: "0:35",
+          cues: [ { at: 0, say: "Hands behind you, fingers pointing back. Lift your chest to the sky." } ] }
+      - { id: calves, type: hold, sides: 2, title: Calf Stretch, hint: "Long line, press one heel down.", pose: calf_stretch, duration_per_side: "0:25",
+          cues: [ { at: 0, say: "From hands and knees, step back into a long line. Press one heel down." }, { at: 25, say: "And the other heel." } ] }
+      - { id: downdog, type: guided, title: Downward Dog, hint: "Hips high, heels heavy.", pose: downward_dog, duration: "0:55",
+          cues: [ { at: 0, say: "Downward dog. Hips high, heels heavy. Pedal your feet." }, { at: 25, say: "Say hello to your knees from upside down.", mood: warm } ] }
+      - { id: forward_fold, type: guided, title: Forward Fold, hint: "Let your head hang heavy.", pose: forward_fold, duration: "0:30",
+          cues: [ { at: 0, say: "Walk your hands back to your feet. Let your head hang heavy." } ] }
+      - { id: roll_up, type: guided, title: Roll Up, hint: "One vertebra at a time.", pose: roll_up, duration: "0:25",
+          cues: [ { at: 0, say: "Slowly roll up, one vertebra at a time. Your head comes last." } ] }
+      - { id: hip_circles, type: guided, title: Hip Circles, hint: "Big slow circles, both ways.", pose: hip_circles, duration: "1:00",
+          cues: [ { at: 0, say: "Hands on your hips. Big, slow circles." }, { at: 30, say: "And change direction." } ] }
+      - { id: mountain, type: guided, title: Mountain, hint: "Stand tall, just breathe.", pose: stand_open_palms, duration: "0:20",
+          cues: [ { at: 0, say: "Stand tall, arms by your sides. Just breathe." } ] }
+      - { id: halfway_lift, type: guided, title: Halfway Lift, hint: "Fold, then lift with a flat back.", pose: halfway_lift, duration: "0:15",
+          cues: [ { at: 0, say: "Fold forward, then lift halfway with a long, flat back." } ] }
+      - { id: mini_flow, type: guided, title: Mini Flow, hint: "Up, fold, halfway, fold, rise.", pose: mini_flow, duration: "0:45",
+          cues: [ { at: 0, say: "Breathe in, arms up. Breathe out, fold. In, halfway. Out, fold. In, rise up." }, { at: 22, say: "Once more, at your own pace." } ] }
+      - { id: tabletop_twist, type: hold, sides: 2, title: Tabletop Twist, hint: "Thread under, then open up.", pose: tabletop_twist, duration_per_side: "0:30",
+          cues: [ { at: 0, say: "On hands and knees. Reach one arm under, then open it to the sky." }, { at: 30, pool: switch } ] }
+      - { id: childs_pose, type: guided, title: Child's Pose, hint: "Knees wide, forehead down.", pose: childs_pose, duration: "0:50",
+          cues: [ { at: 0, say: "Knees wide, arms forward, forehead down. Rest here." }, { at: 40, pool: praise } ] }
+
+  - id: stillness
+    title: Stillness
+    steps:
+      - id: kaya_sthairyam
+        type: stillness
+        title: Stillness
+        duration: "8:00"
+        cues:
+          - { at: 0, sound: gong }
+          - { at: 2, say: "Let's come to stillness. Sit up tall, in a way you can hold for a few minutes. Close your eyes." }
+          - { at: 12, say: "This isn't a breathing meditation. Breathe however you like. We're practising one thing: keeping the body completely still." }
+          - { at: 24, say: "I'll count down from ten. When we reach one, we're still." }
+          - { at: 30, part: [countdown, 0] }
+          - { at: 32.5, part: [countdown, 1] }
+          - { at: 35, part: [countdown, 2] }
+          - { at: 37.5, part: [countdown, 3] }
+          - { at: 40, part: [countdown, 4] }
+          - { at: 42.5, part: [countdown, 5] }
+          - { at: 45, part: [countdown, 6] }
+          - { at: 47.5, part: [countdown, 7] }
+          - { at: 50, part: [countdown, 8] }
+          - { at: 52.5, part: [countdown, 9] }
+          - { at: 55, say: "And now, we're still." }
+          - { at: 90, say: "Notice the signals your body sends. A tiny sway. A tingle. Stay still." }
+          - { at: 140, say: "Maybe an itch. A little discomfort. Notice it. Don't follow it." }
+          - { at: 190, say: "If it gets hard, the breath is your refuge. One slow breath... and back to stillness." }
+          - { at: 220, say: "No smiling.", mood: warm }
+          - { at: 270, say: "Notice what your mind does. Does it complain? Does it say this was supposed to be shorter? Notice it... and stay still." }
+          - { at: 370, say: "Notice how alive you feel with each breath. That's you, right here." }
+          - { at: 400, say: "In a moment I'll count down again. Watch how the urge to move grows as we get close to one." }
+          - { at: 410, part: [countdown, 0] }
+          - { at: 413, part: [countdown, 1] }
+          - { at: 416, part: [countdown, 2] }
+          - { at: 419, part: [countdown, 3] }
+          - { at: 424, say: "Yes, I'm counting slowly. On purpose.", mood: warm }
+          - { at: 431, part: [countdown, 4] }
+          - { at: 435, part: [countdown, 5] }
+          - { at: 439, say: "And stay still." }
+          - { at: 444, part: [countdown, 6] }
+          - { at: 449, part: [countdown, 7] }
+          - { at: 454, say: "Is it one yet? Not yet. It comes when it comes.", mood: warm }
+          - { at: 462, part: [countdown, 8] }
+          - { at: 467, part: [countdown, 9] }
+          - { at: 472, say: "And relax. Move however you like." }
+          - { at: 478, sound: gong }
+
+  - id: closing
+    title: Closing
+    steps:
+      - id: closing
+        type: transition
+        title: Closing
+        duration: "0:15"
+        cues:
+          - { at: 0, pool: closing }

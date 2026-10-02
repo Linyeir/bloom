@@ -1,0 +1,194 @@
+# Bloom · Concept
+
+Last updated 2 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes. Open work lives in `TODO.md`. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
+
+## 1. The idea
+
+Bloom is an Android app that guides you through a calm morning routine. It replaces four YouTube videos (Qigong, five stretches, morning yoga and the Kaya Sthairyam meditation) with its own guided sequence of timers, spoken cues and a gong. Three more modes were added later, so Bloom now has four programs: Wake, Move, Grow and Settle.
+
+Bloom is built for Linyeir first. The target device is a Fairphone 6 running /e/OS 4.2 (Android 16) with microG, so nothing may depend on Google services. The app is distributed through a self-hosted Forgejo instance and Obtainium, possibly F-Droid later. All data stays on the device.
+
+## 2. Tone and language
+
+Bloom invites and never expects. This is the most important rule for every text, from the notification to the last spoken line, and it deliberately takes people with Pathological Demand Avoidance (PDA) into account.
+
+- No demands or expectations such as "X is waiting", "don't forget", "time to …" or "you should".
+- No numbers about missed days and no loss framing. After a break of a few days you only see a gentle line like "Today is a lovely place to begin again."
+- Options sound optional ("if it feels good today", "whenever you like"). "Maybe later" is always an equal choice.
+- Humour is warm and takes its cue from the source videos, the Qigong teacher ("that's wonderful", sunshine on your face) and Dr. K ("no smiling", the mind that files a complaint). Nobody makes fun of their own effort, posture or shortcomings.
+- No typical AI phrasing. No puns on the app or mode names ("You're growing"), no pathos ("Every rep counts …"), no bullet-style summaries ("Three moves, taking turns.") and no fake enthusiasm ("Hello!"). Plain, warm lines are welcome: "Okay.", "That's wonderful.", "Let's begin slowly.", "You've got this."
+
+The guide has no name. App and voice are in English. UI strings live in `strings.xml`, a German translation can follow later. Short phrases from the videos are quoted as they are, longer passages are retold in our own words. Praise, transitions and asides come in three or four variants that rotate randomly without repeating the same line twice in a row. Exercise instructions stay fixed.
+
+## 3. The four modes
+
+A small menu at the top left of the start screen picks the program. Each entry has a short name and one line of description. Internally Wake and Settle are still called `morning` and `autogenic`, so settings and audio stay valid.
+
+### Wake (Qigong, stretching, stillness)
+
+Wake is the original morning routine. Movement comes first and stillness last. The only comparative study on this (Edwards & Loprinzi 2018) found no difference, but the yoga tradition and Kaya Sthairyam itself both favour this order.
+
+| Part | Content | Length |
+|------|---------|--------|
+| Arrive | Standing, palms open, three deep breaths | 0:45 |
+| Qigong | Warm-up, Stretching Palms, Circle Arms, Bending Lower Back, self-massage, cleansing breath, hands on heart and belly | about 11 min |
+| Stretches | Pancake, Figure Four, Hip Flexor, Chest Opener with a stick, Lat Stretch on a bench | about 6 min |
+| Yoga (Long only) | Spinal waves through child's pose from the morning yoga video | about 9:30 |
+| Stillness | Kaya Sthairyam | 8:00 |
+| Closing | Gong and one line | 0:15 |
+
+Standard takes about 25 minutes, Long about 35. A stick and a bench are needed for the stretches, the voice uses exactly these words and mentions them beforehand. Each stretch is held 30 seconds per side, adjustable from 20 to 60 seconds, and the cues move along with it. Qigong is time-based, the voice sets the breathing pace and announces the last round. Single steps can be switched off in the settings, and the minutes on the start screen take that into account.
+
+The meditation follows Kaya Sthairyam (stillness of the body). A countdown from ten to one leads into stillness, followed by a few asides about the body's signals and the breath as a refuge, and a slow second countdown at the end. The screen only shows a breathing circle, dimmed and without a clock. Tapping it reveals pause and "finish early".
+
+### Move (Classic 7)
+
+Move is the classic seven-minute workout after Klika & Jordan (2013), with exactly one variant. Twelve exercises of 30 seconds each with a 10-second breather: jumping jacks, wall sit, push-ups, crunches, step-ups and dips on a bench, squats, plank, high knees, lunges, push-up with rotation and side plank. The voice names each exercise with a short tip, says "halfway", and three soft tones count down the last seconds. During the breather a full sentence announces the next exercise ("Breathe. Next up, wall sit."), because short names generated on their own often came out as noise. The tone is a little more energetic, the language rules still apply.
+
+### Grow (six-week build-up)
+
+Grow builds up three bodyweight exercises over six weeks, one each for legs, core and arms. The choices are squats, lunges, glute bridges, step-ups and wall sit for legs, crunches, leg raises, dead bug and plank for core, and push-ups (also from the knees or on a bench), dips, pull-ups (only with a bar, starting with negatives at zero) and inverted rows under a table for arms. Wall sit and plank count seconds instead of reps.
+
+A session starts with a two-minute warm-up and then runs as a circuit of legs, core and arms over five rounds. There is no separate rest. One exercise recovers while the other two are done, with only a ten-second switch countdown in between. The plan is three sessions a week on any days, 18 in total.
+
+At the start you test your maximum for each exercise. Bloom derives the sets from that with a scheme based on the research (see appendix C). Sets one to four sit between 45 and 75 percent of the maximum, depending on the week, and end with two to four reps in reserve. Set five is "as many as feel clean, at least X" and measures progress. You retest after weeks two and four and at the end of week six. If set five clearly beats the target or you report "easy", the next session goes up by five percent. If you fall short or report "tough", the session is repeated. The exact values are in `content/programs/grow.yaml`.
+
+The screen shows the target number in large type, with subtle + and − buttons everywhere. On the last set the recommended number is prefilled. The voice only names the exercise, numbers appear only on screen. Progress stays minimal, "Week 3 · Day 2" on the start screen and "Squats: 18 → 26" on test days, without charts. After six weeks you see a before and after and can either continue with the new maximum or pick other exercises.
+
+### Settle (autogenic training)
+
+Settle is the basic course of autogenic training after J. H. Schultz, always complete and without a week-by-week learning path, about 13 minutes long. The formulas are in the first person. The voice says each one three times, you repeat it silently, and "I am completely calm." comes in between.
+
+The sequence is arrive, calm, heaviness (right arm, then left arm, then arms and legs), warmth in the same order, heartbeat ("My heartbeat is calm and steady."), breath, stomach ("My stomach is flowing warm."), forehead ("My forehead is pleasantly cool."), a minute of rest and finally coming back with fists, firm arms, a deep breath and open eyes. The heartbeat and forehead formulas can be switched off, without any explanatory text about medical conditions. The screen looks like the meditation and also shows the current formula to read along.
+
+## 4. During a session
+
+The screen stays on during a session (this can be turned off). Pause, next and back sit at the bottom. "Back" restarts the step after three seconds and otherwise jumps to the previous one. Switching sides is part of the hold steps.
+
+The session keeps running in a foreground service, also when the screen is locked. A media session shows the title and controls on the lock screen, in the notification and on headphone buttons. If another media app starts playing, Bloom pauses.
+
+While a session runs, Bloom turns on its own Do Not Disturb rule that only lets media through. Calls, repeat callers, messages and alarms wait. Afterwards Android restores the previous state by itself. Bloom also sets the media volume to the stored level and restores it afterwards. Voice and gong have separate sliders, the media channel follows the louder one and the other is lowered relative to it. If you adjust the volume during a session, Bloom remembers the new level. If the app crashes, it cleans up the rule and the volume on the next start.
+
+Ending a session after the halfway point still leads to the done screen and the day counts. Before that you go back to the start. Optionally the phone vibrates with the gong.
+
+## 5. Around the sessions
+
+**Start screen.** The program menu at the top left, the gear at the top right. Below that the weekday and "Good morning", the week dots, the variants as cards and a large, soft "Begin" button. It is narrower than the screen, has a light tinted background with the label in the strong colour, and shows no minutes.
+
+**Week dots.** One dot per day from Monday to Sunday, no matter which program. Done days are filled, today is dashed. The dots can be hidden, done days are still stored quietly. After a break of at least two days the gentle restart line appears.
+
+**Done screen.** Vertically centred, with the flower from the icon, "Lovely.", one line of confirmation and a fun fact that fits the program. "Back home" is a text link with an arrow, not a big button. Fun facts are short, friendly, make no health promises and each has a checked source (`content/drafts/funfacts.md`).
+
+**Reminder.** A quiet notification without sound at the chosen time on chosen weekdays. It shows a small single-colour flower and a rotating line such as "Good morning, sunshine." or "Hello, you. Bloom is here whenever you like." Tapping it opens the start screen, "Begin" starts Wake right away. If you have already practised that day there is no reminder, and there is never a second one.
+
+**Onboarding.** Seven steps, all changeable later and each with "Skip": welcome (how the morning can feel, not what the app does), colours with live preview, week dots yes or no ("I like dots" / "Keep it simple"), reminder with time and days, quiet mode with the Android permission, voice choice between Bella and Nicole with a short sample each, and volume with separate samples for voice and gong. Each step continues with a text link and arrow at the bottom right instead of large buttons.
+
+**Settings.** Groups without boxes, separated only by spacing and thin lines. Reminder, quiet mode, keep screen on, vibration, hold length, voice and volumes, colours, week dots, the single steps of Wake, and for Settle the whole sequence as a list with durations on the left, switches for heartbeat and forehead, and the total below.
+
+## 6. Visual design
+
+Bloom is light only, in soft pastels without pure white, like morning light. There are three palettes, picked during onboarding: Lavender (with peach and mint), Rosé (with sage and butter) and Sky (with lilac and apricot). Headings are set in Fraunces, body text in Nunito, both under the SIL Open Font License. The interface uses as few boxes as possible.
+
+The icon is flower E: big round petals cut by the horizon, three petals visible, one hue told apart only by tints. It follows the chosen palette, and there is a single-colour version for themed icons on Android 13 and later. The SVGs are in `design/icon/`.
+
+Every exercise gets a small animated figure in style I, based on the reference images in `sources/yoga-poses/`: profile view, soft gradients without outlines, long limbs, a bun, closed eyes, natural skin, outfit and mat in palette tints, a light backdrop shape and a plant. The arms still need some refinement. Technically it is a jointed puppet built from vector paths. Two to four poses per exercise describe the joint angles, and the app interpolates between them. The meditation and Settle show the breathing circle instead of a figure.
+
+Mockups of all screens live in the design canvas "Morning App Mockup".
+
+## 7. Voice and audio
+
+All spoken lines are generated ahead of time on a PC and shipped as audio files. The engine is Chatterbox (MIT) running on an RTX 5070 Ti. The voice references are short clips of the synthetic Kokoro voices af_bella and af_nicole (Apache-2.0), so no real person's voice is involved. Both voices are in the app and can be chosen in onboarding or settings, which adds roughly 5 to 8 MB to the APK. There are three moods (calm, neutral, warm), and the takes are used raw without post-processing. Kokoro on its own sounded slightly uncanny and Orpheus sounded worse, so both were dropped.
+
+The texts live in `content/programs/*.yaml`. The path to the finished app is:
+
+1. `run_generate.sh` creates three takes per line and voice, six for very short lines.
+2. `run_rank.sh` listens to every take with Whisper and suggests the best one per line.
+3. On the review page (`review_takes.sh`) you pick a take per line, trim its start or end, or mark it as "redo" with a note. The page works in small batches of about ten lines and shows progress per voice.
+4. `build_content.py` turns the YAML into JSON for the app and converts the chosen takes to Opus (mono, 32 kbit/s). Countdowns are generated as one sentence and cut into single numbers at their pauses at this point.
+
+The app synthesises the gong and countdown tones in code, so there are no sound files and no licensing questions.
+
+## 8. Technology
+
+- **Platform.** Kotlin, Jetpack Compose, a single activity. `minSdk` 31, `targetSdk` 36. Package `net.linyeir.bloom`, debug builds add `.debug`.
+- **Architecture.** Hand-wired dependencies in an `AppContainer`, state through coroutines and StateFlow. The session lives in `SessionController`, outside the UI.
+- **Content.** Programs consist of variants, sections and steps (`guided`, `hold`, `rest`, `stillness`, `transition`). Steps carry timed cues, pools and sounds. The format is described in `content/SCHEMA.md`.
+- **Engine.** `PlanBuilder` turns a program and the settings into a sequence, `SessionEngine` is a testable state machine without its own clock. Time comes in from a monotonic clock. After the process dies, no session restarts by itself.
+- **Storage.** Jetpack DataStore on the device, no cloud backup. Export and import are planned for later.
+- **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
+- **Tests.** Unit tests for the engine, the planner, week dots and reminder times. The UI is tested by hand on the Fairphone.
+- **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. The signing key stays on the PC. Forgejo Actions might take over later.
+- **Releases.** Tags `vX.Y.Z`, an upload script for Forgejo releases, installs and updates through Obtainium. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
+
+## 9. Where things stand
+
+Done and in the code: content and audio tools for all four modes, the engine with tests, start, session, meditation and done screens, the background session with media controls, quiet mode, volume handling, week dots, the reminder, seven-step onboarding and the settings. Wake, Move and Settle run on the engine. Grow has its content but no planner and no screens yet.
+
+Only the first milestone has been built so far (debug APK from 28 September). Everything after that is written but has never been compiled. Takes for Bella are fully chosen, about 118 lines are still open for Nicole.
+
+What comes next is in `TODO.md`.
+
+## Appendix A. Where the Wake exercises come from
+
+| # | Part | Exercise | Length | Source |
+|---|------|----------|--------|--------|
+| 1 | Arrive | Stand, open palms, three deep breaths | 0:45 | Qigong 1:20 |
+| 2 | Qigong | Warm-up: hip circles, opening the shoulders, swaying side to side | 2:00 | Qigong 1:20–3:35 |
+| 3 | Qigong | Stretching Palms: fingers laced overhead, then lean left and right | 1:45 | Qigong 3:35–5:30 |
+| 4 | Qigong | Circle Arms: a big arc from the floor up to the sky, then the other direction | 1:45 | Qigong 5:30–7:15 |
+| 5 | Qigong | Bending Lower Back: hands on the lower back, lean back gently, then fold forward | 1:15 | Qigong 7:15–8:37 |
+| 6 | Qigong | Self-massage: rub the hands, face, eyes, scalp, ears, tap arms and back | 2:30 | Qigong 8:37–11:00 |
+| 7 | Qigong | Cleansing breath: breathe in with arms up onto the toes, breathe out with a sigh | 1:00 | Qigong 10:40–11:50 |
+| 8 | Qigong | Closing: hands on heart and belly, belly breathing, a quiet thank you | 1:00 | Qigong 11:50–13:00 |
+| 9 | Transition | Onto the mat | 0:20 | |
+| 10 | Stretches | Pancake (wide-legged seated fold) | 1:00 | Stretches 0:54 |
+| 11 | Stretches | Figure Four (on the back, ankle on knee), each side | 2 × 0:30 | Stretches 2:50 |
+| 12 | Stretches | Hip Flexor (half kneeling, arm up), each side | 2 × 0:30 | Stretches 3:38 |
+| 13 | Stretches | Chest Opener with a stick | 0:30 | Stretches 5:17 |
+| 14 | Stretches | Lat Stretch with hands on a bench, each side | 2 × 0:30 | Stretches 6:08 |
+| 15 | Transition | Sitting up for the meditation | 0:20 | |
+| 16 | Stillness | Kaya Sthairyam: countdown, stillness, breath as refuge, second countdown | 8:00 | Meditation |
+| 17 | Closing | Gong, one line, done screen | 0:15 | |
+
+The Long variant adds the full morning yoga (spinal waves through child's pose, about 9:30) between 14 and 15.
+
+## Appendix B. Source videos
+
+| Video | Channel | Length | Chapters | Subtitles |
+|-------|---------|--------|----------|-----------|
+| [Qigong Daily Routine (Lower Back, Shoulders, Hips)](https://www.youtube.com/watch?v=O38rtX9Luds) | Qigong Meditation | 13:55 | Intro 0:00 · Warm-up 1:20 · Stretch 3:35 · Circle Arms 5:30 · Lower Back 7:15 · Massage 8:37 | yes |
+| [Literally 5 Stretches is all you Need](https://www.youtube.com/watch?v=QaKuVOhikaY) | MovementbyDavid | 8:34 | Intro 0:00 · Pancake 0:54 · Figure four 2:50 · Hip flexor 3:38 · Chest opening 5:17 · Lat 6:08 · Recap 6:52 | no, chapters and stills were enough |
+| [10 min Morning Yoga for Beginners](https://www.youtube.com/watch?v=VaoV1PrYft4) | SarahBethYoga | 10:00 | 15 chapters from spinal waves to child's pose | yes |
+| [Kaya Sthairyam (Stillness of the body)](https://www.youtube.com/watch?v=yv2or8jPfLg) | Dr. K / HealthyGamerGG (re-upload) | 7:57 | none | yes |
+
+Transcripts and metadata are in `sources/transcripts/`. The videos and stills are kept locally only. To fetch the videos again (in a normal terminal):
+
+```bash
+cd ~/Projects/health_app && mkdir -p sources/videos
+for id in O38rtX9Luds QaKuVOhikaY VaoV1PrYft4 yv2or8jPfLg; do
+  yt-dlp -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mp4 \
+         --sleep-requests 3 -o "sources/videos/%(id)s.%(ext)s" \
+         "https://www.youtube.com/watch?v=$id"
+  sleep 20
+done
+```
+
+## Appendix C. Why Grow progresses the way it does
+
+- The ACSM position stand "Progression Models in Resistance Training" (2009) recommends higher reps (about 10 to 25) with short rests for muscular endurance, and progressing once you beat the target by one or two reps.
+- Grgic et al. (2022, meta-analysis) found no advantage of training to failure for strength or muscle growth compared with leaving a few reps in reserve, but more fatigue.
+- Schoenfeld et al. (2017) and Pelland et al. (2025, meta-regressions) show that more weekly sets per muscle help, with diminishing returns. Five sets three times a week gives 15 sets per week and exercise, which is in a sensible range.
+- With short rests, reps drop from set to set, so descending sets are realistic.
+
+The well-known "Just 6 Weeks" pattern (for example 12-15-12-11-17+) fits this: set one eases in, set two is highest because you are warm and still fresh, sets three and four drop with fatigue, and set five ("as many as you can, at least X") measures progress. The pattern is plausible, but its exact numbers come from experience rather than studies.
+
+| Block | Weeks | Sets 1 to 4 (share of the last tested maximum) | Set 5 |
+|-------|-------|-----------------------------------------------|-------|
+| 1 | 1 to 2 | from 50 · 55 · 50 · 45 % rising to 60 · 65 · 60 · 55 % | at least 55 to 65 % |
+| Test | | new maximum | |
+| 2 | 3 to 4 | the same steps on the new maximum, up to 70 % | at least 60 to 70 % |
+| Test | | new maximum | |
+| 3 | 5 to 6 | from 60 up to 75 % | at least 70 to 80 % |
+| Final test | | before and after | |
+
+Open question: whether a pull-up bar is available decides if pull-ups are offered by default.
