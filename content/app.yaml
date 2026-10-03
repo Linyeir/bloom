@@ -1,4 +1,4 @@
-# Sätze außerhalb der Programme
+# Lines outside the programs
 default_mood: calm
 lines:
   voice_pick: "Good morning. Let's begin slowly."

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bewertet alle Takes mit Whisper (GPU) und schreibt Vorschläge nach content/audio/ranking.json.
-# Nutzt die Chatterbox-GPU-Umgebung, dort sind torch, transformers und librosa schon drin.
-# Beim ersten Lauf lädt es das Whisper-Modell (~500 MB) von Hugging Face.
+# Ranks every take with Whisper (GPU) and writes suggestions to content/audio/ranking.json.
+# Uses the Chatterbox GPU environment, which already has torch, transformers and librosa.
+# The first run downloads the Whisper model (~500 MB) from Hugging Face.
 set -euo pipefail
 cd "$(dirname "$0")"
 . .venv-chatterbox-gpu/bin/activate

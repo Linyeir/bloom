@@ -16,11 +16,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import net.linyeir.bloom.R
 
-/** Farbtöne einer Palette. t1 (hellste) … t3, strong (kräftig, für Text und Akzente). */
+/** The tones of a palette: t1 (lightest) to t3, and strong (for text and accents). */
 @Immutable
 data class BloomPalette(
     val id: String,
-    /** Anzeigename in Onboarding und Einstellungen. */
+    /** Display name in onboarding and settings. */
     val name: String,
     val bg: Color,
     val card: Color,
@@ -33,7 +33,7 @@ data class BloomPalette(
     val t3: Color,
     val strong: Color,
     val dim: Color,
-    /** Zweit- und Drittfarbe der Palette (Pfirsich/Minze usw.), für Vorschau und Illustrationen. */
+    /** Second and third colour of the palette (peach, mint and so on), for previews and illustrations. */
     val a2: Color,
     val a3: Color,
     val skin1: Color = Color(0xFFF6CDB8),

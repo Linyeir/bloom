@@ -2,13 +2,14 @@ package net.linyeir.bloom.engine
 
 import net.linyeir.bloom.content.Program
 import net.linyeir.bloom.content.Step
+import net.linyeir.bloom.grow.GrowStep
 import kotlin.random.Random
 
 sealed interface SessionEvent {
-    /** Eine Ansage, [key] ist der Audio-Schlüssel. */
+    /** A spoken line, [key] is its audio key. */
     data class Say(val key: String) : SessionEvent
 
-    /** Ein erzeugter Klang: "gong" oder "tick". */
+    /** A synthesised sound: "gong" or "tick". */
     data class Sound(val name: String) : SessionEvent
 }
 
@@ -25,6 +26,13 @@ data class PlannedStep(
     val showTimer: Boolean,
     val sectionTitle: String,
     val events: List<TimedEvent>,
+    /**
+     * The step only ends when the user moves on (Grow: a set ends with "Done"). [durationMs] is then
+     * only a nominal length for the progress and the halfway rule.
+     */
+    val waitsForUser: Boolean = false,
+    /** Extra data of a Grow step (target, round, next exercise). */
+    val grow: GrowStep? = null,
 )
 
 data class SessionPlan(
@@ -35,7 +43,7 @@ data class SessionPlan(
     val totalMs: Long = steps.sumOf { it.durationMs }
 }
 
-/** Wählt Sätze aus Pools zufällig, aber nie zweimal hintereinander denselben. */
+/** Picks lines from pools at random, never the same one twice in a row. */
 class PoolPicker(private val pools: Map<String, List<String>>, private val random: Random) {
     private val last = mutableMapOf<String, String>()
 
@@ -49,16 +57,16 @@ class PoolPicker(private val pools: Map<String, List<String>>, private val rando
     }
 }
 
-/** Nutzereinstellungen, die den Ablauf verändern. */
+/** User settings that change the sequence. */
 data class PlanOptions(
-    /** Haltedauer pro Seite für Dehnungen (Q46). Betrifft Halte-Schritte mit 30 s pro Seite. */
+    /** Hold length per side for stretches (Q46). Applies to hold steps of 30 s per side. */
     val holdSeconds: Int = 30,
-    /** Abgeschaltete Schritte als "programm/schritt". */
+    /** Steps switched off, as "program/step". */
     val skippedSteps: Set<String> = emptySet(),
 )
 
 object PlanBuilder {
-    /** Halte-Schritte mit genau dieser Dauer pro Seite folgen der Einstellung „Haltedauer“. */
+    /** Hold steps of exactly this length per side follow the "hold each stretch" setting. */
     const val ADJUSTABLE_HOLD_MS = 30_000L
 
     fun build(
@@ -79,8 +87,8 @@ object PlanBuilder {
     }
 
     /**
-     * Streckt oder staucht einen Halte-Schritt auf die gewünschte Dauer pro Seite. Ansagen bleiben
-     * auf ihrer Seite und behalten ihren relativen Zeitpunkt, der Seitenwechsel fällt genau auf die neue Grenze.
+     * Stretches or shrinks a hold step to the wanted length per side. Cues stay on their side and keep
+     * their relative time, and the side switch lands exactly on the new boundary.
      */
     internal fun Step.scaled(sideMs: Long): Step {
         if (type != "hold" || sides < 1) return this

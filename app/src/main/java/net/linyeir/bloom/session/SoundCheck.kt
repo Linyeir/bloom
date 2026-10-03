@@ -4,14 +4,14 @@ import net.linyeir.bloom.audio.ToneSynth
 import net.linyeir.bloom.audio.VoicePlayer
 
 /**
- * Hörproben für Onboarding und Einstellungen (Q57): Stimme und Gong getrennt, mit den Reglerwerten.
- * Setzt dafür vorübergehend die Medienlautstärke und stellt sie mit [finish] wieder her.
+ * Samples for onboarding and settings (Q57): voice and gong separately, at the slider values.
+ * Sets the media volume for that and restores it with [finish].
  */
 class SoundCheck(
     private val environment: SessionEnvironment,
     private val voice: VoicePlayer,
     private val tones: ToneSynth,
-    /** Audio-Schlüssel einer Zeile aus content/app.yaml, z. B. "voice_sample". */
+    /** Audio key of a line from content/app.yaml, for example "voice_sample". */
     private val sampleKey: (String) -> String?,
 ) {
     private var active = false
@@ -28,7 +28,7 @@ class SoundCheck(
 
     fun stopVoice() = voice.clear()
 
-    /** Reglerwert geändert, während eine Probe läuft: Lautstärke sofort nachziehen. */
+    /** A slider moved while a sample plays: follow with the volume right away. */
     fun adjust(voiceVolume: Float, gongVolume: Float) {
         if (active) apply(voiceVolume, gongVolume)
     }

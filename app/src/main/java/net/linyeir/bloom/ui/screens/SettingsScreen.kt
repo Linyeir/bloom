@@ -40,6 +40,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.runtime.remember
+import androidx.compose.material3.TextButton
+import net.linyeir.bloom.settings.Backup
+import net.linyeir.bloom.settings.Restored
+import java.time.LocalDate
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.linyeir.bloom.grow.GrowNext
+import net.linyeir.bloom.grow.Group as GrowGroup
 import net.linyeir.bloom.AppContainer
 import net.linyeir.bloom.R
 import net.linyeir.bloom.content.Program
@@ -47,9 +56,16 @@ import net.linyeir.bloom.settings.Settings
 import net.linyeir.bloom.ui.theme.BloomType
 import net.linyeir.bloom.ui.theme.LocalPalette
 
-/** Einstellungen: Gruppen ohne Kästen, nur Abstand und feine Linien (Q29). */
+/** Settings: groups without boxes, only spacing and thin lines (Q29). */
 @Composable
-fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack: () -> Unit) {
+fun SettingsScreen(
+    c: AppContainer,
+    s: Settings,
+    programs: List<Program>,
+    onBack: () -> Unit,
+    /** Opens Grow's "Pick your three", for new exercises in the middle of a cycle. */
+    onGrowPick: () -> Unit = {},
+) {
     val p = LocalPalette.current
     val context = LocalContext.current
     var waitingForQuiet by rememberSaveable { mutableStateOf(false) }
@@ -78,7 +94,7 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            // Erinnerung
+            // Reminder
             Group {
                 SwitchRow(stringResource(R.string.morning_reminder), s.reminderOn, { on ->
                     val needsAsk = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -95,7 +111,7 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
             }
             Line()
 
-            // Während der Session
+            // During a session
             Group {
                 SwitchRow(stringResource(R.string.quiet_mode), s.quietMode && c.session.environment.hasQuietAccess, { on ->
                     if (on && !c.session.environment.hasQuietAccess) {
@@ -114,19 +130,19 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
             }
             Line()
 
-            // Klang
+            // Sound
             Group { SoundControls(s, c) }
             Line()
 
-            // Aussehen
+            // Look
             Group {
                 Text(stringResource(R.string.colours), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.ink)
                 PaletteChoices(s.palette) { id -> c.settings.update { it.copy(palette = id) } }
                 SwitchRow(stringResource(R.string.week_dots), s.showDots, { on -> c.settings.update { it.copy(showDots = on) } })
             }
 
-            // Settle: der ganze Ablauf auf einen Blick. Schalter nur bei Herz und Stirn (Q95, Q98),
-            // alle anderen Formeln gehören fest zur Grundstufe.
+            // Settle: the whole sequence at a glance. Switches only for heartbeat and forehead (Q95, Q98),
+            // all other formulas are a fixed part of the basic course.
             programs.firstOrNull { it.id == "autogenic" }?.let { settle ->
                 Line()
                 Group {
@@ -138,7 +154,7 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
                             val optional = step.id in SETTLE_OPTIONAL
                             val on = key !in s.skippedSteps
                             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                                // Dauer links und zurückhaltend, der Name trägt die Zeile
+                                // The duration on the left and quiet, the name carries the row
                                 Text(
                                     formatDuration(step.durationMs),
                                     style = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f),
@@ -168,7 +184,7 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
                 }
             }
 
-            // Schritte ein- und ausschalten, je Abschnitt (nur Morning, Move bleibt der feste Klassiker)
+            // Switch steps on and off per section (Wake only, Move stays the fixed classic)
             programs.filter { it.id == "morning" }.forEach { program ->
                 program.sections.filter { it.id !in setOf("arrive", "closing") }.forEach { section ->
                     Line()
@@ -189,11 +205,121 @@ fun SettingsScreen(c: AppContainer, s: Settings, programs: List<Program>, onBack
                     }
                 }
             }
+
+            Line()
+            Group { GrowSettings(c, onGrowPick) }
+            Line()
+            Group { BackupSettings(c) }
+            Line()
+            Group { AboutBloom() }
         }
     }
 }
 
-/** Formeln, die man bei Settle weglassen kann: Herz (Q95) und Stirn, z. B. bei Migräne (Q98). */
+/** Grow: where the cycle stands, and new exercises in the middle of it. */
+@Composable
+private fun GrowSettings(c: AppContainer, onGrowPick: () -> Unit) {
+    val p = LocalPalette.current
+    val saved by c.grow.saved.collectAsStateWithLifecycle()
+    val state = saved?.state
+    val planner = c.grow.planner
+    Text(stringResource(R.string.settings_grow), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.ink)
+    if (state == null) {
+        Text(stringResource(R.string.grow_settings_none), style = BloomType.body, color = p.muted)
+    } else {
+        val where = when (val next = planner.next(state)) {
+            is GrowNext.Session -> stringResource(R.string.grow_week_day, next.week, next.day)
+            is GrowNext.CheckIn -> stringResource(R.string.grow_check_in)
+            GrowNext.Finished -> stringResource(R.string.grow_card_finished_title)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(where, style = BloomType.body, color = p.ink)
+            Text(
+                GrowGroup.entries.joinToString(" · ") { planner.exercise(state, it).title },
+                style = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f), color = p.muted,
+            )
+        }
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        ArrowTextButton(stringResource(if (state == null) R.string.grow_settings_start else R.string.grow_settings_pick), onGrowPick)
+    }
+    if (state != null) {
+        Text(stringResource(R.string.grow_settings_pick_hint), style = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f), color = p.muted)
+    }
+}
+
+/**
+ * Everything Bloom keeps in one file (settings, done days, the Grow cycle), for a new phone or a fresh
+ * install. Restoring asks first, because it replaces what is on the phone.
+ */
+@Composable
+private fun BackupSettings(c: AppContainer) {
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    var message by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pending by remember { mutableStateOf<Restored?>(null) }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = Backup.encode(c.settings.current, c.grow.current, LocalDate.now())
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } ?: error("no stream")
+        }.isSuccess
+        message = if (ok) R.string.backup_saved else R.string.backup_save_failed
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = runCatching { context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() } }.getOrNull()
+        val restored = text?.let { Backup.decode(it) }
+        pending = restored
+        message = if (restored == null) R.string.backup_not_bloom else null
+    }
+    val small = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f)
+    Text(stringResource(R.string.backup_title), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.ink)
+    Text(stringResource(R.string.backup_text), style = small, color = p.muted)
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        ArrowTextButton(stringResource(R.string.backup_save), { save.launch(Backup.fileName(LocalDate.now())) })
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        ArrowTextButton(stringResource(R.string.backup_restore), { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
+    }
+    pending?.let { restored ->
+        Text(stringResource(R.string.backup_confirm, restored.exported), style = BloomType.body, color = p.ink)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { pending = null }, modifier = Modifier.height(48.dp)) {
+                Text(stringResource(R.string.backup_keep), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.muted)
+            }
+            ArrowTextButton(stringResource(R.string.backup_replace), {
+                c.settings.update { restored.settings }
+                c.grow.save(restored.grow)
+                pending = null
+                message = R.string.backup_restored
+            })
+        }
+    }
+    message?.let { Text(stringResource(it), style = small, color = p.strong) }
+}
+
+/** Licences and credits (GPL-3.0, OFL fonts, where the voices and routines come from). */
+@Composable
+private fun AboutBloom() {
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    val uri = LocalUriHandler.current
+    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
+    val small = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f)
+    Text(stringResource(R.string.about_title), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.ink)
+    Text(stringResource(R.string.about_version, version), style = small, color = p.ink)
+    Text(stringResource(R.string.about_fonts), style = small, color = p.muted)
+    Text(stringResource(R.string.about_voices), style = small, color = p.muted)
+    Text(stringResource(R.string.about_routines), style = small, color = p.muted)
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        ArrowTextButton(stringResource(R.string.about_source_code), { uri.openUri(SOURCE_URL) })
+    }
+}
+
+private const val SOURCE_URL = "https://forge.linyeir.net/lukasdohn/Bloom"
+
+/** Settle formulas that can be left out: heartbeat (Q95) and forehead, for example with migraine (Q98). */
 private val SETTLE_OPTIONAL = setOf("heart", "forehead")
 
 @Composable
@@ -206,7 +332,7 @@ private fun Line() {
     HorizontalDivider(color = LocalPalette.current.line, thickness = 1.dp)
 }
 
-/** Haltedauer der Dehnungen (Q46), dezentes − / + wie bei Grow. */
+/** Hold length of the stretches (Q46), subtle − / + as in Grow. */
 @Composable
 private fun HoldStepper(seconds: Int, onChange: (Int) -> Unit) {
     val p = LocalPalette.current

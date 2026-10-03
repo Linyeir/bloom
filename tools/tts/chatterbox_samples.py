@@ -1,11 +1,11 @@
-"""Chatterbox-Hörproben für Bloom.
+"""Chatterbox samples for Bloom.
 
-Erzeugt dieselben Probesätze in drei Stimmungen:
-  calm    ruhig, langsamer (exaggeration 0.35, cfg 0.3)
-  neutral Standard        (exaggeration 0.5,  cfg 0.5)
-  warm    ausdrucksvoller (exaggeration 0.7,  cfg 0.3)
-Stimmen: die eingebaute Standardstimme und jede WAV-Datei in tools/tts/voices/
-(10–20 s saubere, ruhige Sprache; nur Stimmen, deren Sprecher:in einverstanden ist).
+Makes the same sample sentences in three moods:
+  calm    calm, slower     (exaggeration 0.35, cfg 0.3)
+  neutral default          (exaggeration 0.5,  cfg 0.5)
+  warm    more expressive  (exaggeration 0.7,  cfg 0.3)
+Voices: the built-in default voice and every WAV file in tools/tts/voices/
+(10 to 20 s of clean, calm speech; only voices whose speaker agreed to it).
 """
 import argparse
 import html
@@ -29,10 +29,10 @@ MOODS = {"calm": (0.35, 0.3), "neutral": (0.5, 0.5), "warm": (0.7, 0.3)}
 
 
 def soften(audio, sr):
-    """Leichte Nachbearbeitung (nur numpy/scipy): Höhen etwas dämpfen, sanfter Raumklang."""
+    """Light post-processing (numpy/scipy only): soften the highs a little, a gentle room sound."""
     from scipy.signal import butter, sosfilt, fftconvolve
     x = audio.astype(np.float32)
-    # Höhen: oberhalb ~6 kHz um ca. 3 dB absenken (Mischung mit Tiefpass), dann Tiefpass bei 11 kHz
+    # Highs: lower everything above ~6 kHz by about 3 dB (mixed with a low-pass), then a low-pass at 11 kHz
     lp6 = sosfilt(butter(2, 6000, "low", fs=sr, output="sos"), x)
     x = 0.7 * x + 0.3 * lp6
     x = sosfilt(butter(4, min(11000, sr / 2 - 100), "low", fs=sr, output="sos"), x)
@@ -54,19 +54,19 @@ def main():
     ap.add_argument("--takes", type=int, default=1)
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--voices", nargs="*", default=None,
-                    help="Namen aus tools/tts/voices/ (ohne .wav), 'default' = eingebaute Stimme")
+                    help="names from tools/tts/voices/ (without .wav), 'default' = the built-in voice")
     args = ap.parse_args()
 
     import perth
-    if perth.PerthImplicitWatermarker is None:  # Import-Problem der Wasserzeichen-Bibliothek
-        print("Hinweis: Wasserzeichen-Modul nicht verfügbar, nutze Platzhalter.")
+    if perth.PerthImplicitWatermarker is None:  # import problem of the watermark library
+        print("Note: watermark module not available, using a placeholder.")
         class _NoMark:
             def apply_watermark(self, wav, sample_rate=None, **kw):
                 return wav
         perth.PerthImplicitWatermarker = getattr(perth, "DummyWatermarker", None) or _NoMark
     from chatterbox.tts import ChatterboxTTS
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Rechne auf: {device} (CPU ist langsamer, reicht aber für Proben)")
+    print(f"Running on: {device} (the CPU is slower but fine for samples)")
     model = ChatterboxTTS.from_pretrained(device=device)
     sr = model.sr
 
@@ -102,7 +102,7 @@ def main():
         "<!doctype html><meta charset=utf-8><title>Bloom · Chatterbox</title>"
         "<body style='font-family:sans-serif;background:#FBF5EE;color:#3E3550;padding:24px'>"
         f"<h1>Bloom · Chatterbox samples</h1><ul style='line-height:2.4'>{items}</ul>", encoding="utf-8")
-    print(f"Fertig. Öffne {OUT / 'index.html'}")
+    print(f"Done. Open {OUT / 'index.html'}")
 
 
 if __name__ == "__main__":

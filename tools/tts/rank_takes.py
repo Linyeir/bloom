@@ -1,13 +1,13 @@
-"""Hört alle Takes mit Whisper nach und schlägt pro Satz den besten vor.
+"""Listens to every take with Whisper and suggests the best one per line.
 
-Für jeden Take: Was hat Whisper verstanden, wie nah ist das am Text (0..1), wie lang ist er,
-übersteuert er? Daraus eine Punktzahl. Ergebnis in content/audio/ranking.json, die Auswahlseite
-zeigt dann ★ am Vorschlag, das Gehörte unter jedem Take und kann eindeutige Fälle gesammelt übernehmen.
+For each take: what did Whisper hear, how close is that to the text (0..1), how long is it,
+does it clip? A score comes from that. The result goes to content/audio/ranking.json. The review page
+then shows ★ at the suggestion and what was heard under each take, and can accept all clear cases at once.
 
-Whisper erkennt, ob der Text stimmt und ob Geräusche oder Silbensalat drin sind. Wie schön
-ein Take klingt, beurteilt es nicht. Deshalb bleiben Stichproben sinnvoll.
+Whisper tells whether the text is right and whether there is noise or garbled speech. It does not judge
+how nice a take sounds, so listening to a sample of them stays worthwhile.
 
-  python rank_takes.py              alle noch nicht bewerteten Takes
+  python rank_takes.py              all takes not ranked yet
   python rank_takes.py --model openai/whisper-small.en
 """
 import argparse
@@ -25,7 +25,7 @@ RANK = AUDIO / "ranking.json"
 NUMS = {str(i): w for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
     "sixteen seventeen eighteen nineteen twenty".split())}
-# Ab dieser Ähnlichkeit gilt ein Take als „Text stimmt“, darunter ist er verdächtig
+# From this similarity on a take counts as "text is right", below it is suspicious
 CLEAR = 0.92
 BROKEN = 0.6
 
@@ -37,7 +37,7 @@ def words(s):
 
 
 def similarity(expected, heard):
-    # Zeichenweise ohne Leerzeichen, damit „push-ups“ und „pushups“ gleich zählen
+    # Character by character without spaces, so "push-ups" and "pushups" count the same
     a, b = "".join(words(expected)), "".join(words(heard))
     if not a:
         return 0.0
@@ -68,7 +68,7 @@ def main():
             if old and old.get("mtime") == int(f.stat().st_mtime):
                 continue
             todo.append((v, k, t, f))
-    print(f"{len(todo)} Takes zu bewerten.")
+    print(f"{len(todo)} takes to rank.")
 
     if todo:
         device = 0 if torch.cuda.is_available() else -1
@@ -88,10 +88,10 @@ def main():
                 "mtime": int(f.stat().st_mtime),
             }
             if i % 20 == 0 or i == len(todo):
-                print(f"[{i}/{len(todo)}] ~{(time.time() - t0) / i * (len(todo) - i) / 60:.0f} min übrig")
+                print(f"[{i}/{len(todo)}] ~{(time.time() - t0) / i * (len(todo) - i) / 60:.0f} min left")
                 RANK.write_text(json.dumps(rank, indent=1, ensure_ascii=False), encoding="utf-8")
 
-    # Sprechtempo je Stimme (Zeichen pro Sekunde), um zu schnelle oder zu lange Takes zu erkennen
+    # Speaking rate per voice (characters per second), to spot takes that are too fast or too long
     for v, per_key in rank.items():
         rates = [len(lines[k]["text"]) / tk["dur"] for k, e in per_key.items() if k in lines
                  for tk in e["takes"].values() if tk["dur"] > 0 and tk["sim"] >= CLEAR]
@@ -115,7 +115,7 @@ def main():
             if k in lines and "verdict" in e:
                 c[e["verdict"]] += 1
         print(f"{v}: {c['clear']} eindeutig, {c['unsure']} unsicher, {c['broken']} vermutlich kaputt")
-    print("Weiter auf der Auswahlseite: tools/tts/review_takes.sh")
+    print("Go on on the review page: tools/tts/review_takes.sh")
 
 
 if __name__ == "__main__":

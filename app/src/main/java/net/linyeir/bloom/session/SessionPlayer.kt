@@ -15,9 +15,9 @@ import com.google.common.util.concurrent.ListenableFuture
 import net.linyeir.bloom.engine.SessionPlan
 
 /**
- * Macht die Session für Media3 sichtbar, ohne selbst Audio abzuspielen: Jeder Schritt ist ein
- * Eintrag der Playlist. Play/Pause, Weiter und Zurück aus Benachrichtigung, Sperrbildschirm oder
- * Kopfhörer landen beim [SessionController].
+ * Makes the session visible to Media3 without playing audio itself: every step is an entry of the
+ * playlist. Play/pause, next and previous from the notification, the lock screen or headphones go to
+ * the [SessionController].
  */
 @OptIn(UnstableApi::class)
 class SessionPlayer(private val controller: SessionController) : SimpleBasePlayer(Looper.getMainLooper()) {
@@ -25,7 +25,7 @@ class SessionPlayer(private val controller: SessionController) : SimpleBasePlaye
     private var playlistFor: SessionPlan? = null
     private var playlist: List<MediaItemData> = emptyList()
 
-    /** Nach Schritt- oder Pausenwechsel aufrufen. */
+    /** Call after a change of step or pause. */
     fun refresh() = invalidateState()
 
     override fun getState(): State {

@@ -1,0 +1,113 @@
+# Fun facts for the done screen, one list per program (internal ids: morning = Wake, autogenic = Settle).
+# tools/build_content.py writes the texts to app/src/main/assets/content/funfacts.json. Sources and the
+# "checked" mark are for us only and never ship. Style rules: content/drafts/funfacts.md and PLAN.md, section 5.
+facts:
+  morning:
+  - text: Stretching makes you more flexible mostly by teaching your nervous system to accept a bigger range. The muscles themselves barely get longer.
+    source: Weppler & Magnusson (2010), Physical Therapy 90(3)
+    checked: false
+  - text: Holding a stretch for 30 seconds works as well as 60 seconds and better than 15. That's why Bloom holds each stretch for 30.
+    source: Bandy & Irion (1994), Physical Therapy 74(9), trial
+    checked: true
+  - text: Stretching for half an hour, five days a week, lowered blood pressure more than brisk walking did.
+    source: Ko et al. (2021), Journal of Physical Activity and Health 18(4), small trial (about 40 people)
+    checked: true
+  - text: You're one to two centimetres taller in the morning. Overnight the discs in your spine soak up fluid, and during the day they slowly give it back.
+    source: Tyrrell, Reilly & Troup (1985), Spine 10(2), about 1 % of height lost over the day
+    checked: false
+  - text: 'That big stretch-and-yawn when you wake up has a name: pandiculation. Cats, dogs and birds do it too.'
+    source: Walusinski (2006), reviews on yawning and pandiculation
+    checked: false
+  - text: Breathing slowly, about six breaths a minute, shifts your nervous system towards rest.
+    source: Zaccaro et al. (2018), Frontiers in Human Neuroscience, systematic review
+    checked: false
+  - text: Humming makes your nose release about fifteen times more nitric oxide than breathing out quietly.
+    source: Weitzberg & Lundberg (2002), American Journal of Respiratory and Critical Care Medicine 166(2)
+    checked: true
+  - text: 'Qigong means working with breath and energy: qi is breath or life energy, gong is skill or practice.'
+    source: Etymology, e.g. Jahnke et al. (2010), American Journal of Health Promotion 24(6)
+    checked: false
+  - text: Qigong and tai chi improve balance, everyday fitness and wellbeing. A large review of trials found that.
+    source: Jahnke et al. (2010), American Journal of Health Promotion 24(6)
+    checked: false
+  - text: 'Kaya sthairyam is Sanskrit. Kaya means body, sthairyam means steadiness: stillness of the body.'
+    source: Monier-Williams, Sanskrit dictionary
+    checked: false
+  - text: Morning daylight is one of the strongest signals for your inner clock. It helps you feel awake now and sleepy tonight.
+    source: Blume, Garbazza & Spitschan (2019), Somnologie 23(3)
+    checked: false
+  - text: The iliopsoas, the muscle you stretch in the hip flexor stretch, connects your spine to your legs.
+    source: Gray's Anatomy
+    checked: false
+  - text: Latissimus dorsi, the muscle in the lat stretch, is Latin for "broadest of the back".
+    source: Standard anatomy, etymology
+    checked: false
+  - text: Your body is never perfectly still. It makes tiny balance corrections all the time, and noticing them is the whole practice.
+    source: Winter (1995), Gait & Posture 3(4)
+    checked: false
+  - text: A quiet thank you lifts your mood a little. Gratitude exercises have a small but real effect on wellbeing.
+    source: Davis et al. (2016), Journal of Counseling Psychology 63(1), meta-analysis of trials
+    checked: false
+  - text: Your spine has 33 bones, and 24 of them can move. Rolling up slowly lets each one have its turn.
+    source: Gray's Anatomy (7 cervical, 12 thoracic, 5 lumbar vertebrae move; sacrum and coccyx are fused)
+    checked: false
+  - text: Yawns are catching, even between species. Dogs can catch a yawn from their humans.
+    source: Joly-Mascheroni, Senju & Shepherd (2008), Biology Letters 4(5)
+    checked: false
+  move:
+  - text: The 7-minute workout was published in 2013 by two exercise physiologists, Brett Klika and Chris Jordan.
+    source: Klika & Jordan (2013), ACSM's Health & Fitness Journal 17(3)
+    checked: false
+  - text: Short bursts count. Three bursts of brisk everyday activity a day, a minute or two each, clearly improve your health. Taking the stairs quickly is one.
+    source: Stamatakis et al. (2022), Nature Medicine 28, observational (lower mortality in 25,000 people who did no sport), worded loosely on purpose
+    checked: true
+  - text: The WHO recommends strength exercises on two or more days a week. A few minutes like these count.
+    source: WHO Guidelines on physical activity and sedentary behaviour (2020)
+    checked: false
+  - text: One session of exercise lifts your mood within minutes.
+    source: Basso & Suzuki (2017), Brain Plasticity 2(2), review
+    checked: false
+  - text: Holding still like in a wall sit lowers blood pressure more than any other kind of training. A review of 270 trials found it beats running, cycling and lifting.
+    source: Edwards et al. (2023), British Journal of Sports Medicine 57, network meta-analysis of 270 trials
+    checked: true
+  - text: Stair snacks work. Climbing three flights briskly, three times a day, made people fitter in six weeks.
+    source: Jenkins et al. (2019), Applied Physiology, Nutrition, and Metabolism 44(6)
+    checked: false
+  grow:
+  - text: In the first weeks you get stronger mostly because your nervous system learns to use your muscles better.
+    source: Moritani & deVries (1979), American Journal of Physical Medicine 58(3)
+    checked: false
+  - text: You don't need to go to failure. Stopping with a few reps left builds strength just as well.
+    source: Grgic et al. (2022), Journal of Sport and Health Science 11(2), meta-analysis
+    checked: true
+  - text: Your muscles keep building for a day or two after training. Rest days are part of the work.
+    source: MacDougall et al. (1995), Canadian Journal of Applied Physiology 20(4); Phillips et al. (1997), American Journal of Physiology
+    checked: false
+  - text: More sets a week build more muscle, though each extra set adds a little less. Five sets three times a week sits in the useful range.
+    source: Schoenfeld et al. (2017), Journal of Sports Sciences 35(11); Pelland et al. (2025), Sports Medicine
+    checked: true
+  - text: Your body does much of its repair while you sleep. A good night is part of the training.
+    source: Dattilo et al. (2011), Medical Hypotheses 77(2), theoretical paper
+    checked: false
+  - text: Push-ups can build as much strength as the bench press. In a trial, both groups gained about the same.
+    source: Kikuchi & Nakazato (2017), Journal of Exercise Science & Fitness 15(1)
+    checked: false
+  - text: Training one side makes the other side a little stronger too. Your nervous system shares what it learns.
+    source: Manca et al. (2017), Journal of Applied Physiology 122(5), meta-analysis on cross-education
+    checked: false
+  autogenic:
+  - text: Autogenic training comes from the Berlin psychiatrist Johannes Heinrich Schultz, who published it in 1932.
+    source: 'Schultz, J. H. (1932): Das autogene Training. Leipzig: Thieme'
+    checked: false
+  - text: Autogenic means self-made. The calm comes from your own quiet words, nobody else's.
+    source: Etymology (Greek autos, self, and genesis, origin); Schultz (1932)
+    checked: false
+  - text: The warmth is real. As you settle, the small blood vessels in your hands widen and your fingers really do get a little warmer.
+    source: Luthe & Schultz (1969), Autogenic Therapy, Vol. 1; studies on skin temperature during the warmth exercise
+    checked: false
+  - text: Schultz noticed that deeply relaxed people often felt heavy and warm all by themselves. Autogenic training starts from exactly these two feelings.
+    source: Schultz (1932); based on observations by Oskar Vogt
+    checked: false
+  - text: In Germany, autogenic training is one of the relaxation courses health insurers help pay for.
+    source: GKV-Leitfaden Prävention (section 20 SGB V), stress management courses
+    checked: false

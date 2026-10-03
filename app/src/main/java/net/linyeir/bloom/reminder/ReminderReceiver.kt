@@ -19,8 +19,8 @@ import java.time.LocalDate
 import kotlin.random.Random
 
 /**
- * Zeigt die Morgen-Erinnerung (Q55) und plant den nächsten Termin. Reagiert außerdem auf Neustart,
- * Zeit- und Zeitzonenwechsel sowie App-Updates, weil Android geplante Alarme dabei vergisst.
+ * Shows the morning reminder (Q55) and schedules the next one. Also reacts to a reboot, a change of
+ * time or time zone and app updates, because Android forgets scheduled alarms then.
  */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -30,7 +30,7 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val s = container.settings.settings.filterNotNull().first()
                 if (intent.action == ACTION_REMIND && s.reminderOn) {
-                    // Wer heute schon da war, bekommt keine Erinnerung mehr.
+                    // Whoever already practised today gets no reminder.
                     if (LocalDate.now().toEpochDay() !in s.doneDays) show(context)
                 }
                 container.reminders.schedule(s)
@@ -75,7 +75,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val CHANNEL_ID = "reminder"
         const val NOTIFICATION_ID = 7
 
-        /** Leiser Kanal: kein Ton, keine Vibration. Einstellbar in den Android-Einstellungen. */
+        /** Quiet channel: no sound, no vibration. Can be changed in the Android settings. */
         fun ensureChannel(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL_ID) != null) return

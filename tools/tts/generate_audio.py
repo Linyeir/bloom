@@ -1,17 +1,16 @@
-"""Erzeugt alle Ansagen von Bloom mit Chatterbox (GPU), für beide Stimmen, mit mehreren Takes.
+"""Makes every spoken line of Bloom with Chatterbox (GPU), for both voices, with several takes.
 
-Liest content/programs/*.yaml und content/app.yaml, sammelt jeden gesprochenen Satz,
-und legt ab:
-  content/audio/lines.json                     Katalog: Schlüssel -> Text, Stimmung, Fundstellen
-  content/audio/raw/<stimme>/<schlüssel>_t<n>.wav
-Schlüssel = sha1(stimmung|text)[:12]. Schon vorhandene Dateien werden übersprungen,
-d. h. das Skript kann jederzeit abgebrochen und neu gestartet werden.
+Reads content/programs/*.yaml and content/app.yaml, collects every spoken line and writes:
+  content/audio/lines.json                     catalogue: key -> text, mood, where it is used
+  content/audio/raw/<voice>/<key>_t<n>.wav
+Key = sha1(mood|text)[:12]. Files that exist already are skipped, so the script can be
+stopped and started again at any time.
 
-  --takes 3            Versionen pro Satz (Standard 3)
+  --takes 3            takes per line (default 3)
   --voices bella nicole
-  --only morning       nur ein Programm
-  --redo               Sätze neu erzeugen, die auf der Auswahlseite als "neu" markiert sind
-  --dry-run            nur zählen
+  --only morning       one program only
+  --redo               make new takes for lines marked "redo" on the review page
+  --dry-run            only count
 """
 import argparse
 import hashlib
@@ -128,9 +127,9 @@ def main():
             existing = sorted(int(p.stem.split("_t")[1]) for p in vdir.glob(f"{k}_t*.wav")) if vdir.exists() else []
             if (v, k) in redo:
                 start = (max(existing) if existing else 0) + 1
-                nums = range(start, start + args.takes)   # neue Takes zusätzlich zu den alten
+                nums = range(start, start + args.takes)   # new takes in addition to the old ones
             else:
-                # Sehr kurze Sätze (ein, zwei Wörter) geraten öfter daneben: mehr Takes, damit einer passt
+                # Very short lines (one or two words) go wrong more often: more takes, so one fits
                 # with --redo, --takes only counts for the redo lines, missing lines get the default 3
                 base = 3 if args.redo else args.takes
                 n = max(base, SHORT_TAKES) if len(lines[k]["text"].split()) <= 2 else base
@@ -138,7 +137,7 @@ def main():
             for t in nums:
                 jobs.append((v, k, t, vdir / f"{k}_t{t}.wav"))
     words = sum(len(lines[k]["text"].split()) for k in todo_keys)
-    print(f"{len(lines)} Sätze gesamt, {len(todo_keys)} ausgewählt (~{words} Wörter), {len(jobs)} Dateien zu erzeugen.")
+    print(f"{len(lines)} lines in total, {len(todo_keys)} selected (~{words} words), {len(jobs)} files to make.")
     if args.dry_run or not jobs:
         return
 
@@ -170,8 +169,8 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         sf.write(out, wav.squeeze().float().cpu().numpy(), sr)
         el = time.time() - t0
-        print(f"[{i}/{len(jobs)}] {v} {out.name}  ~{el / i * (len(jobs) - i) / 60:.0f} min übrig  {text[:50]}")
-    print("Fertig. Auswahl treffen mit: tools/tts/review_takes.sh")
+        print(f"[{i}/{len(jobs)}] {v} {out.name}  ~{el / i * (len(jobs) - i) / 60:.0f} min left  {text[:50]}")
+    print("Done. Pick takes with: tools/tts/review_takes.sh")
 
 
 if __name__ == "__main__":

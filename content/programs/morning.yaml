@@ -40,7 +40,7 @@ pools:
     - "That's it for today. Take this calm with you."
     - "Beautiful. Your body says thank you. Have a gentle day."
 
-# Ganzer Countdown als ein Satz, beim Bauen an den Pausen in zehn Stücke geschnitten (siehe build_content.py)
+# The whole countdown as one sentence, cut into ten pieces at its pauses when building (see build_content.py)
 segments:
   countdown: "Ten... nine... eight... seven... six... five... four... three... two... one."
 

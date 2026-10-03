@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Chatterbox auf der GPU (RTX 5070 Ti / Blackwell) in eigener Umgebung (.venv-chatterbox-gpu).
-# Chatterbox pinnt torch 2.6 (kennt Blackwell nicht). Deshalb: aktuelles PyTorch mit CUDA 12.8
-# und Chatterbox ohne dessen Versions-Pins, Abhängigkeiten in den bei dir getesteten Versionen.
-# Beispiele:
-#   ./run_chatterbox_gpu.sh                          alle Stimmungen, Stimmen bella + nicole
+# Chatterbox on the GPU (RTX 5070 Ti / Blackwell) in its own environment (.venv-chatterbox-gpu).
+# Chatterbox pins torch 2.6, which does not know Blackwell. So: a current PyTorch with CUDA 12.8 and
+# Chatterbox without its version pins, with the dependencies at the versions tested on this PC.
+# Examples:
+#   ./run_chatterbox_gpu.sh                          all moods, voices bella + nicole
 #   ./run_chatterbox_gpu.sh --moods calm warm --takes 3
-# Bricht ein großer Download ab: einfach erneut starten, fertige Pakete bleiben im Cache.
+# If a large download breaks off, just start again: finished packages stay in the cache.
 set -euo pipefail
 cd "$(dirname "$0")"
 export UV_HTTP_TIMEOUT=900 UV_HTTP_RETRIES=8
@@ -25,11 +25,11 @@ fi
 python - <<'PY'
 import torch
 if not torch.cuda.is_available():
-    raise SystemExit("CUDA nicht verfügbar – Treiber prüfen (nvidia-smi).")
+    raise SystemExit("CUDA not available, check the driver (nvidia-smi).")
 cap = torch.cuda.get_device_capability(0)
 arch = f"sm_{cap[0]}{cap[1]}"
 print(f"GPU: {torch.cuda.get_device_name(0)} ({arch}), torch {torch.__version__}")
 if arch not in torch.cuda.get_arch_list():
-    raise SystemExit(f"Dieses PyTorch unterstützt {arch} nicht: {torch.cuda.get_arch_list()}")
+    raise SystemExit(f"This PyTorch does not support {arch}: {torch.cuda.get_arch_list()}")
 PY
 python chatterbox_samples.py --voices kokoro_bella kokoro_nicole "$@"

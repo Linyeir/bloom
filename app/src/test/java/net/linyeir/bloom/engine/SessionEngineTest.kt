@@ -33,7 +33,7 @@ class SessionEngineTest {
         assertEquals(listOf("a0"), log)
         e.advanceBy(1)
         assertEquals(listOf("a0", "a5"), log)
-        e.advanceBy(5_000) // genau Schrittende: a10, dann Schritt b beginnt mit b0
+        e.advanceBy(5_000) // exactly the end of the step: a10, then step b starts with b0
         assertEquals(listOf("a0", "a5", "a10", "b0"), log)
         assertEquals(1, e.state.value.stepIndex)
     }
@@ -76,12 +76,24 @@ class SessionEngineTest {
         e.next()
         assertEquals(1, e.state.value.stepIndex)
         assertEquals(listOf("a0", "b0"), log)
-        e.previous() // weniger als 3 s im Schritt: zurück zu a
+        e.previous() // less than 3 s into the step: back to a
         assertEquals(0, e.state.value.stepIndex)
         e.advanceBy(4_000)
-        e.previous() // mehr als 3 s: Schritt a neu starten
+        e.previous() // more than 3 s: restart step a
         assertEquals(0, e.state.value.stepIndex)
         assertEquals(0, e.state.value.stepElapsedMs)
         assertFalse(e.state.value.finished)
+    }
+
+    @Test
+    fun goToJumpsAndFiresTheNewStepsStart() {
+        val log = mutableListOf<String>()
+        val e = engine(log)
+        e.start()
+        e.goTo(1)
+        assertEquals(1, e.state.value.stepIndex)
+        assertEquals(listOf("a0", "b0"), log)
+        e.goTo(5)
+        assertTrue(e.state.value.finished)
     }
 }

@@ -17,11 +17,11 @@ import net.linyeir.bloom.MainActivity
 import kotlin.math.roundToInt
 
 /**
- * Alles, was eine Session am Gerät verändert und danach zurückstellt:
- * Ruhemodus (Q32, Q37), Medienlautstärke (Q42), Audiofokus und ein Wake Lock für den gesperrten Bildschirm.
+ * Everything a session changes on the device and restores afterwards: quiet mode (Q32, Q37),
+ * media volume (Q42), audio focus and a wake lock for the locked screen.
  *
- * Der vorherige Zustand wird in SharedPreferences vermerkt. Stirbt der Prozess mitten in einer Session,
- * räumt [recover] beim nächsten App-Start auf.
+ * The previous state is noted in SharedPreferences. If the process dies in the middle of a session,
+ * [recover] cleans up on the next app start.
  */
 class SessionEnvironment(private val context: Context) {
     private val prefs = context.getSharedPreferences("session_env", Context.MODE_PRIVATE)
@@ -38,12 +38,12 @@ class SessionEnvironment(private val context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
-    /** Darf die App den Ruhemodus schalten? (Berechtigung „Bitte nicht stören“-Zugriff) */
+    /** May the app switch quiet mode? (Do Not Disturb access) */
     val hasQuietAccess: Boolean get() = notifications.isNotificationPolicyAccessGranted
 
-    // ---------- Lautstärke (Q42) ----------
+    // ---------- Volume (Q42) ----------
 
-    /** Setzt die Medienlautstärke auf [level] (0..1) und merkt sich die vorherige. */
+    /** Sets the media volume to [level] (0..1) and remembers the previous one. */
     fun applyVolume(level: Float) {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
@@ -54,8 +54,8 @@ class SessionEnvironment(private val context: Context) {
     }
 
     /**
-     * Stellt die vorherige Lautstärke wieder her. Hat die Nutzerin während der Session nachgeregelt,
-     * wird der neue Wert als Anteil zurückgegeben, damit er fürs nächste Mal gespeichert werden kann.
+     * Restores the previous volume. If the user changed the volume during the session, the new value is
+     * returned as a share, so it can be saved for next time.
      */
     fun restoreVolume(): Float? {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
@@ -68,20 +68,20 @@ class SessionEnvironment(private val context: Context) {
         return adjusted
     }
 
-    // ---------- Ruhemodus (Q37) ----------
+    // ---------- Quiet mode (Q37) ----------
 
     /**
-     * Schaltet eine eigene Zen-Regel „Bloom“ ein: Priority-Modus, der nur Medien durchlässt
-     * (keine Anrufe, auch keine Wiederholungsanrufer, keine Nachrichten, Wecker oder Systemtöne).
-     * Eine eigene Regel statt setInterruptionFilter: Android stellt beim Abschalten den vorherigen Zustand
-     * selbst wieder her, und ab Android 15 verhält sich setInterruptionFilter ohnehin so.
+     * Turns on Bloom's own Do Not Disturb rule: priority mode that only lets media through (no calls,
+     * not even repeat callers, no messages, alarms or system sounds). An own rule rather than
+     * setInterruptionFilter, because Android restores the previous state by itself when the rule ends,
+     * and from Android 15 on setInterruptionFilter behaves like that anyway.
      */
     fun quietOn() {
         if (!hasQuietAccess) return
         val id = ruleId() ?: return
         prefs.edit(commit = true) { putBoolean(KEY_QUIET, true) }
         runCatching { notifications.setAutomaticZenRuleState(id, Condition(CONDITION, "Bloom", Condition.STATE_TRUE)) }
-            .onFailure { Log.w(TAG, "Ruhemodus nicht eingeschaltet", it) }
+            .onFailure { Log.w(TAG, "Quiet mode not turned on", it) }
     }
 
     fun quietOff() {
@@ -90,7 +90,7 @@ class SessionEnvironment(private val context: Context) {
         if (!hasQuietAccess) return
         val id = prefs.getString(KEY_RULE, null) ?: return
         runCatching { notifications.setAutomaticZenRuleState(id, Condition(CONDITION, "Bloom", Condition.STATE_FALSE)) }
-            .onFailure { Log.w(TAG, "Ruhemodus nicht ausgeschaltet", it) }
+            .onFailure { Log.w(TAG, "Quiet mode not turned off", it) }
     }
 
     private fun ruleId(): String? {
@@ -111,14 +111,14 @@ class SessionEnvironment(private val context: Context) {
             true,
         )
         return runCatching { notifications.addAutomaticZenRule(rule) }
-            .onFailure { Log.w(TAG, "Zen-Regel nicht angelegt", it) }
+            .onFailure { Log.w(TAG, "Do Not Disturb rule not created", it) }
             .getOrNull()
             ?.also { prefs.edit(commit = true) { putString(KEY_RULE, it) } }
     }
 
-    // ---------- Audiofokus ----------
+    // ---------- Audio focus ----------
 
-    /** [onLoss] bei Verlust (z. B. andere Medien-App startet), [onGain] wenn der Fokus zurückkommt. */
+    /** [onLoss] when focus is lost (for example another media app starts), [onGain] when it comes back. */
     fun requestFocus(onLoss: (transient: Boolean) -> Unit, onGain: () -> Unit) {
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attributes)
@@ -142,7 +142,7 @@ class SessionEnvironment(private val context: Context) {
 
     // ---------- Wake Lock ----------
 
-    /** Hält die CPU wach, damit Ansagen auch bei gesperrtem Bildschirm pünktlich kommen. */
+    /** Keeps the CPU awake, so lines arrive on time with the screen locked. */
     fun holdAwake(forMs: Long) {
         releaseAwake()
         wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bloom:session").apply {
@@ -156,7 +156,7 @@ class SessionEnvironment(private val context: Context) {
         wakeLock = null
     }
 
-    /** Beim App-Start: Reste einer abgebrochenen Session aufräumen. */
+    /** At app start: clean up after a session that was cut off. */
     fun recover() {
         quietOff()
         if (prefs.contains(KEY_VOLUME)) restoreVolume()

@@ -4,10 +4,10 @@ subtitle: Autogenic training
 default_mood: calm
 source: "J. H. Schultz, Das autogene Training (Grundstufe); Stetter & Kupper (2002), Applied Psychophysiology and Biofeedback 27(1)"
 
-# Entscheidungen Q93–Q98: immer die volle Grundstufe, Ich-Form, Herz- und Stirnübung abschaltbar, ca. 13 min.
-# Schwere und Wärme: erst rechter Arm, dann linker Arm, dann Arme und Beine.
-# Jede Übung ist ein stiller Schritt (gedimmter Bildschirm, Titel = Übung). Formeln kommen dreimal mit
-# ruhigen Pausen, dazwischen die Ruhetönung „I am completely calm.“. Am Ende das Zurücknehmen.
+# Decisions Q93 to Q98: always the full basic course, first person, heartbeat and forehead can be switched off, about 13 min.
+# Heaviness and warmth: right arm first, then the left arm, then arms and legs.
+# Every formula is a stillness step (dimmed screen, title = the formula's name). Each formula comes three times
+# with calm pauses, "I am completely calm." in between. Coming back at the end.
 
 variants:
   - id: full
@@ -109,13 +109,13 @@ sections:
       - id: solar_plexus
         type: stillness
         title: Stomach
-        hint: My stomach is flowing warm.
+        hint: My belly is pleasantly warm.
         duration: "1:10"
         cues:
           - { at: 0, say: "Now bring your attention to your stomach." }
-          - { at: 7, say: "My stomach is flowing warm." }
-          - { at: 21, say: "My stomach is flowing warm." }
-          - { at: 35, say: "My stomach is flowing warm." }
+          - { at: 7, say: "My belly is pleasantly warm." }
+          - { at: 21, say: "My belly is pleasantly warm." }
+          - { at: 35, say: "My belly is pleasantly warm." }
           - { at: 54, say: "I am completely calm." }
       - id: forehead
         type: stillness

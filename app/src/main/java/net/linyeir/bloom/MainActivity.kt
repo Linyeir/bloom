@@ -18,6 +18,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.linyeir.bloom.grow.Group
+import net.linyeir.bloom.grow.GrowNext
+import net.linyeir.bloom.grow.GrowPlanBuilder
+import net.linyeir.bloom.grow.GrowPlanner
+import net.linyeir.bloom.grow.GrowSaved
+import net.linyeir.bloom.grow.GrowStepKind
+import net.linyeir.bloom.session.SessionUi
+import net.linyeir.bloom.ui.screens.GrowCard
+import net.linyeir.bloom.ui.screens.GrowCheckInScreen
+import net.linyeir.bloom.ui.screens.GrowFeedbackScreen
+import net.linyeir.bloom.ui.screens.GrowPickScreen
+import net.linyeir.bloom.ui.screens.GrowResultScreen
+import net.linyeir.bloom.ui.screens.GrowRow
+import net.linyeir.bloom.ui.screens.GrowSessionScreen
+import net.linyeir.bloom.ui.screens.GrowStartingPointScreen
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
 import net.linyeir.bloom.reminder.ReminderReceiver
 import net.linyeir.bloom.settings.Settings
 import net.linyeir.bloom.ui.screens.DoneScreen
@@ -43,7 +60,7 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** „Begin“ aus der Erinnerung startet direkt das Standardprogramm (Q55). */
+    /** "Begin" in the reminder starts the default program right away (Q55). */
     private fun handle(intent: Intent?) {
         if (intent?.action != ACTION_BEGIN) return
         getSystemService(NotificationManager::class.java).cancel(ReminderReceiver.NOTIFICATION_ID)
@@ -63,7 +80,7 @@ private fun BloomApp(c: AppContainer) {
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val current = settings
     BloomTheme(Palettes.byId(current?.palette ?: "lavender")) {
-        // Bis die Einstellungen geladen sind, nur der Hintergrund (kein Aufblitzen des Onboardings).
+        // Only the background until the settings are loaded, so onboarding never flashes up.
         if (current == null) {
             Box(Modifier.fillMaxSize().background(Palettes.byId("lavender").bg))
         } else {
@@ -76,10 +93,30 @@ private fun BloomApp(c: AppContainer) {
 private fun BloomContent(c: AppContainer, s: Settings) {
     val sessionUi by c.session.ui.collectAsStateWithLifecycle()
     val ui = sessionUi
+    val grow = ui?.programId == GrowPlanBuilder.PROGRAM_ID
     when {
         !s.onboarded -> OnboardingScreen(c, s)
         ui == null -> Home(c, s)
-        ui.finished -> DoneScreen(funFact = null) { c.session.stop() }
+        // Grow: "How did today feel?" (or the check-in result) already while the closing line plays
+        grow && (ui.finished || ui.step.grow?.kind == GrowStepKind.Closing) -> GrowFinish(c, ui)
+        ui.finished -> {
+            val fact = remember(ui.programId) { c.funFacts.pick(ui.programId) }
+            DoneScreen(funFact = fact) { c.session.stop() }
+        }
+        grow -> {
+            BackHandler { c.session.end() }
+            GrowSessionScreen(
+                ui = ui,
+                keepScreenOn = s.keepScreenOn,
+                onTogglePause = { c.session.togglePause() },
+                onNext = { c.session.next() },
+                onPrevious = { c.session.previous() },
+                onEnd = { c.session.end() },
+                onAdjust = { c.session.adjustReps(it) },
+                onSetReps = { c.session.setReps(it) },
+                onSound = { c.tones.play(it) },
+            )
+        }
         else -> {
             BackHandler { c.session.end() }
             SessionScreen(
@@ -89,24 +126,190 @@ private fun BloomContent(c: AppContainer, s: Settings) {
                 onNext = { c.session.next() },
                 onPrevious = { c.session.previous() },
                 onEnd = { c.session.end() },
+                onFinishEarly = { c.session.finishEarly() },
             )
         }
     }
 }
 
+/** Where the home screen is: the start screen, settings, or one of Grow's own screens. */
+private enum class HomeScreen { Start, Settings, GrowPick, GrowStartingPoint, GrowResult }
+
 @Composable
 private fun Home(c: AppContainer, s: Settings) {
-    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable {
+        val pick = c.growPickRequested
+        c.growPickRequested = false
+        mutableStateOf(if (pick) HomeScreen.GrowPick else HomeScreen.Start)
+    }
     val programs = remember { c.content.programIds.map { c.content.program(it) } }
-    if (showSettings) {
-        BackHandler { showSettings = false }
-        SettingsScreen(c, s, programs, onBack = { showSettings = false })
-    } else {
-        StartScreen(
+    val growSaved by c.grow.saved.collectAsStateWithLifecycle()
+    val growState = growSaved?.state
+    val planner = c.grow.planner
+    // Picks between "Pick your three" and "Your starting point", kept as text so they survive rotation
+    var pickText by rememberSaveable { mutableStateOf("") }
+    val picks = decodePicks(pickText) ?: growState?.let { st -> Group.entries.associateWith { st.pick(it) } } ?: emptyMap()
+
+    fun startGrow(state: net.linyeir.bloom.grow.GrowState) {
+        val title = c.content.grow().title
+        when (planner.next(state)) {
+            is GrowNext.Session -> c.session.startGrow(GrowPlanBuilder.session(planner, state), title)
+            is GrowNext.CheckIn -> c.session.startGrow(GrowPlanBuilder.checkIn(planner, state), title)
+            GrowNext.Finished -> screen = HomeScreen.GrowResult
+        }
+    }
+
+    when (screen) {
+        HomeScreen.Settings -> {
+            BackHandler { screen = HomeScreen.Start }
+            SettingsScreen(c, s, programs, onBack = { screen = HomeScreen.Start }, onGrowPick = { screen = HomeScreen.GrowPick })
+        }
+        HomeScreen.GrowPick -> GrowPickScreen(
+            planner = planner,
+            initial = picks,
+            onBack = { screen = HomeScreen.Start },
+            onNext = { chosen ->
+                pickText = encodePicks(chosen)
+                screen = HomeScreen.GrowStartingPoint
+            },
+        )
+        HomeScreen.GrowStartingPoint -> if (picks.size < Group.entries.size) {
+            LaunchedEffect(Unit) { screen = HomeScreen.GrowPick }
+        } else {
+            // Exercises that stay the same keep their last maximum as the starting value
+            val initial = growState?.let { st -> Group.entries.filter { st.picks[it.key] == picks[it] }.associateWith { st.max(it) } }.orEmpty()
+            GrowStartingPointScreen(
+                planner = planner,
+                picks = picks,
+                initial = initial,
+                onBack = { screen = HomeScreen.GrowPick },
+                onStart = { max ->
+                    val fresh = planner.start(picks, max)
+                    c.grow.save(fresh)
+                    screen = HomeScreen.Start
+                    startGrow(fresh)
+                },
+            )
+        }
+        HomeScreen.GrowResult -> {
+            val st = growState
+            if (st == null) {
+                LaunchedEffect(Unit) { screen = HomeScreen.Start }
+            } else {
+                BackHandler { screen = HomeScreen.Start }
+                GrowResultScreen(
+                    rows = beforeAfter(planner, st, st.startMax),
+                    onNewExercises = { screen = HomeScreen.GrowPick },
+                    onAnotherRound = {
+                        c.grow.save(planner.anotherRound(st))
+                        screen = HomeScreen.Start
+                    },
+                )
+            }
+        }
+        HomeScreen.Start -> StartScreen(
             programs = programs,
             settings = s,
-            onSettings = { showSettings = true },
+            onSettings = { screen = HomeScreen.Settings },
             onBegin = { programId, variantId -> c.session.start(programId, variantId) },
+            growCard = growCard(planner, growSaved, growState),
+            onBeginGrow = {
+                val st = growState
+                when {
+                    growSaved == null -> Unit // still loading
+                    st == null -> screen = HomeScreen.GrowPick
+                    else -> startGrow(st)
+                }
+            },
+            initialProgramId = c.lastProgramId,
+            onProgramChange = { c.lastProgramId = it },
         )
     }
 }
+
+@Composable
+private fun growCard(planner: GrowPlanner, saved: GrowSaved?, state: net.linyeir.bloom.grow.GrowState?): GrowCard? {
+    if (saved == null) return null
+    if (state == null) return GrowCard(stringResource(R.string.grow_card_pick_title), stringResource(R.string.grow_card_pick_text), null)
+    val names = Group.entries.joinToString(" · ") { planner.exercise(state, it).title }
+    return when (val next = planner.next(state)) {
+        is GrowNext.Session -> GrowCard(stringResource(R.string.grow_week_day, next.week, next.day), names, planner.sessionMinutes())
+        is GrowNext.CheckIn -> GrowCard(stringResource(R.string.grow_check_in), names, CHECK_IN_MINUTES)
+        GrowNext.Finished -> GrowCard(stringResource(R.string.grow_card_finished_title), stringResource(R.string.grow_card_finished_text), null)
+    }
+}
+
+/**
+ * After a Grow session: "How did today feel?" and the plan moves on. After a check-in: the new numbers,
+ * after the last one the six-week result. A session that was ended early leaves the plan as it is
+ * and goes straight to the done screen.
+ */
+@Composable
+private fun GrowFinish(c: AppContainer, ui: SessionUi) {
+    val planner = c.grow.planner
+    val outcome = remember { c.session.growOutcome() }
+    val state = remember { c.grow.current }
+    var phase by rememberSaveable { mutableStateOf(FinishPhase.Main) }
+    var finalState by remember { mutableStateOf<net.linyeir.bloom.grow.GrowState?>(null) }
+    // Continue during the closing line: let the session end now, so the day counts and everything is restored.
+    fun endIfRunning() {
+        if (!ui.finished) c.session.next()
+    }
+    val fact = remember { c.funFacts.pick(GrowPlanBuilder.PROGRAM_ID) }
+    val result = finalState
+    when {
+        phase == FinishPhase.Result && result != null -> GrowResultScreen(
+            rows = beforeAfter(planner, result, result.startMax),
+            onNewExercises = {
+                c.growPickRequested = true
+                c.session.stop()
+            },
+            onAnotherRound = {
+                c.grow.save(planner.anotherRound(result))
+                c.session.stop()
+            },
+        )
+        phase == FinishPhase.Done || outcome == null || !outcome.complete || state == null ->
+            DoneScreen(funFact = fact) { c.session.stop() }
+        !outcome.checkIn -> GrowFeedbackScreen(planner.program.feedback) { feeling ->
+            endIfRunning()
+            c.grow.save(planner.afterSession(state, outcome.lastSet, feeling))
+            phase = FinishPhase.Done
+        }
+        else -> {
+            val final = (planner.next(state) as? GrowNext.CheckIn)?.final == true
+            GrowCheckInScreen(rows = beforeAfter(planner, state, state.max, outcome.tested)) {
+                endIfRunning()
+                val updated = planner.afterCheckIn(state, outcome.tested)
+                c.grow.save(updated)
+                finalState = updated
+                phase = if (final) FinishPhase.Result else FinishPhase.Done
+            }
+        }
+    }
+}
+
+private enum class FinishPhase { Main, Done, Result }
+
+/** Rows "name  before → after" for the three chosen exercises. */
+private fun beforeAfter(
+    planner: GrowPlanner,
+    state: net.linyeir.bloom.grow.GrowState,
+    before: Map<String, Int>,
+    after: Map<Group, Int> = Group.entries.associateWith { state.max(it) },
+): List<GrowRow> = Group.entries.map { g ->
+    GrowRow(planner.exercise(state, g).title, before[g.key] ?: 0, after[g] ?: state.max(g))
+}
+
+private fun encodePicks(picks: Map<Group, String>) = picks.entries.joinToString(",") { "${it.key.key}=${it.value}" }
+
+private fun decodePicks(text: String): Map<Group, String>? {
+    if (text.isEmpty()) return null
+    val map = text.split(",").mapNotNull { part ->
+        val (k, v) = part.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
+        Group.of(k)?.let { it to v }
+    }.toMap()
+    return map.takeIf { it.size == Group.entries.size }
+}
+
+private const val CHECK_IN_MINUTES = 8

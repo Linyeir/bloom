@@ -7,7 +7,7 @@ enum class DotState { Done, Today, Open }
 
 data class Dot(val day: LocalDate, val state: DotState)
 
-/** Wochenpunkte Mo–So (Q24, Q73): ein Punkt pro Tag, egal welches Programm. */
+/** Week dots Monday to Sunday (Q24, Q73): one dot per day, whatever the program. */
 object WeekDots {
     fun week(today: LocalDate, doneDays: Set<Long>): List<Dot> {
         val monday = today.with(DayOfWeek.MONDAY)
@@ -23,8 +23,8 @@ object WeekDots {
     }
 
     /**
-     * Nach einer Pause (Q24, Q33): Es gab schon einmal eine Session, aber weder heute noch gestern.
-     * Dann zeigt der Startbildschirm einen freundlichen Neuanfang-Satz, ohne das Verpasste zu nennen.
+     * After a break (Q24, Q33): there was a session before, but neither today nor yesterday. The start
+     * screen then shows a kind line about beginning again, without naming what was missed.
      */
     fun isFreshStart(today: LocalDate, doneDays: Set<Long>): Boolean {
         if (doneDays.isEmpty()) return false

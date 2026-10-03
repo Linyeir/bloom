@@ -25,12 +25,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import net.linyeir.bloom.R
 import net.linyeir.bloom.session.SessionUi
 import net.linyeir.bloom.ui.theme.BloomType
@@ -44,16 +48,18 @@ fun SessionScreen(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onEnd: () -> Unit,
+    /** Meditation and Settle: end the stillness and go on to coming back or the closing. */
+    onFinishEarly: () -> Unit = onNext,
 ) {
     val p = LocalPalette.current
-    // Bildschirm bleibt während der Session an (Q10)
+    // The screen stays on during the session (Q10)
     val view = LocalView.current
     DisposableEffect(keepScreenOn) {
         view.keepScreenOn = keepScreenOn
         onDispose { view.keepScreenOn = false }
     }
     if (ui.step.type == "stillness") {
-        StillnessScreen(ui, onTogglePause, onNext)
+        StillnessScreen(ui, onTogglePause, onNext, onFinishEarly)
         return
     }
     val rest = ui.step.type == "rest"
@@ -67,14 +73,15 @@ fun SessionScreen(
                 Glyph(GlyphKind.Close, p.ink, 20.dp)
             }
             Text(ui.step.sectionTitle, style = BloomType.label, color = p.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-            Text("${ui.index + 1} / ${ui.count}", style = BloomType.label, color = p.muted, modifier = Modifier.padding(end = 8.dp))
+            // Grow counts sets on its own screens, the warm-up shows no step counter
+            if (ui.step.grow == null) Text("${ui.index + 1} / ${ui.count}", style = BloomType.label, color = p.muted, modifier = Modifier.padding(end = 8.dp))
         }
-        // Gesamtfortschritt
+        // Overall progress
         Box(Modifier.fillMaxWidth().height(6.dp).background(p.line, RoundedCornerShape(3.dp))) {
             Box(Modifier.fillMaxWidth(ui.totalProgress).height(6.dp).background(p.strong, RoundedCornerShape(3.dp)))
         }
 
-        // Platzhalter für die Figur (Gelenk-Puppe folgt)
+        // Placeholder for the figure (the jointed puppet comes later)
         Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
             BreathingCircles(220.dp)
             ui.step.pose?.let { Text(it.replace('_', ' '), style = BloomType.overline, color = p.muted) }
@@ -121,33 +128,92 @@ private fun Controls(paused: Boolean, onTogglePause: () -> Unit, onNext: () -> U
 @Composable
 private fun RoundControl(sizeDp: Int, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit, label: String, content: @Composable () -> Unit) {
     Box(
-        Modifier.size(sizeDp.dp).background(color, CircleShape).clickable(onClick = onClick).semantics { contentDescription = label },
+        Modifier.size(sizeDp.dp).clip(CircleShape).background(color).clickable(onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { content() }
 }
 
-/** Meditation (Q54): nur atmender Kreis, keine Uhr, gedimmt. Antippen blendet Steuerung ein. */
+/**
+ * Meditation (Q54): only a breathing circle, no clock, dimmed. Tapping shows the controls.
+ * Settle adds the step name, a mark per formula, the formula to read along and a tint per formula.
+ */
 @Composable
-private fun StillnessScreen(ui: SessionUi, onTogglePause: () -> Unit, onNext: () -> Unit) {
+private fun StillnessScreen(ui: SessionUi, onTogglePause: () -> Unit, onNext: () -> Unit, onFinishEarly: () -> Unit) {
     val p = LocalPalette.current
     var controls by remember { mutableStateOf(false) }
+    val settle = ui.programId == "autogenic"
+    val (glow, core) = if (settle) formulaTint(ui.step.id) else null to null
     Column(
         Modifier.fillMaxSize().background(p.dim).systemBarsPadding().clickable { controls = !controls },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(48.dp))
-        Text(stringResource(R.string.stillness).uppercase(), style = BloomType.overline, color = p.muted)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { BreathingCircles(300.dp) }
+        Text(
+            (if (settle) ui.step.title else stringResource(R.string.stillness)).uppercase(),
+            style = BloomType.overline, color = p.muted,
+        )
+        if (settle && ui.marks > 1) {
+            Spacer(Modifier.height(12.dp))
+            FormulaMarks(ui.marks, ui.mark)
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { BreathingCircles(300.dp, glow = glow, core = core) }
+        if (settle && ui.step.hint.isNotEmpty()) {
+            Text(
+                ui.step.hint,
+                style = BloomType.title.copy(fontWeight = FontWeight.Normal, fontSize = 28.sp, lineHeight = 36.sp),
+                color = p.ink.copy(alpha = 0.85f), textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp).padding(bottom = 48.dp),
+            )
+        }
         if (controls) {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.padding(bottom = 56.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.padding(bottom = if (settle) 14.dp else 56.dp)) {
                 RoundControl(56, p.card, onTogglePause, stringResource(if (ui.paused) R.string.resume else R.string.pause)) {
                     Glyph(if (ui.paused) GlyphKind.Play else GlyphKind.Pause, p.ink, 24.dp)
                 }
-                RoundControl(56, p.card, onNext, stringResource(R.string.finish_early)) { Glyph(GlyphKind.Next, p.ink, 24.dp) }
+                // Settle: skip to the next formula, as in the mockup
+                if (settle) RoundControl(56, p.card, onNext, stringResource(R.string.next_formula)) { Glyph(GlyphKind.Next, p.ink, 24.dp) }
+                RoundControl(56, p.card, onFinishEarly, stringResource(R.string.finish_early)) { Glyph(GlyphKind.Check, p.ink, 22.dp) }
+            }
+            if (settle) {
+                Text(
+                    stringResource(R.string.finish_early_settle), style = BloomType.body.copy(fontSize = 14.sp),
+                    color = p.muted, modifier = Modifier.padding(bottom = 40.dp),
+                )
             }
         } else {
             Text(stringResource(R.string.tap_for_controls), style = BloomType.body, color = p.muted.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 64.dp))
         }
+    }
+}
+
+/** Small marks under the step name: done ones as dots, the current one longer, the rest faint. */
+@Composable
+private fun FormulaMarks(count: Int, current: Int) {
+    val p = LocalPalette.current
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(count) { i ->
+            Box(
+                Modifier
+                    .size(width = if (i == current) 16.dp else 6.dp, height = 6.dp)
+                    .background(if (i <= current) p.muted.copy(alpha = 0.7f) else p.line, RoundedCornerShape(3.dp)),
+            )
+        }
+    }
+}
+
+/**
+ * Circle colours per Settle formula, as in the mockup: heaviness lilac, warmth and stomach peach,
+ * breath mint, forehead cool. Glow first, core second. null keeps the palette's default.
+ */
+@Composable
+private fun formulaTint(stepId: String): Pair<Color?, Color?> {
+    val p = LocalPalette.current
+    return when (stepId) {
+        "warmth", "solar_plexus" -> p.a2 to p.a2
+        "heart" -> p.a2 to p.t3
+        "breath" -> p.a3 to p.t3
+        "forehead" -> p.a3 to p.t2
+        else -> null to null
     }
 }
 

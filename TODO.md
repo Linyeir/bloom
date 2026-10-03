@@ -1,41 +1,52 @@
 # Bloom · To do
 
-Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first. Done items get ticked and removed at the next cleanup. The concept behind all of this is in `PLAN.md`.
+Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first, it also says where things stand. Done items are removed, so this list only shows what is open. The concept behind all of this is in `PLAN.md`.
+
+## User defined
+
+- [ ] Check if UI can be automatically tested with (Espresso)[https://developer.android.com/training/testing/espresso/]
 
 ## Next up
 
-- [ ] **Commit the current state.** The repository has a single `init` commit, and docs, figure, mockup export, take selections and tool changes since then are uncommitted.
-- [ ] **Build the app and test it on the Fairphone.** A lot of code has been added since the first debug APK (28 September) that has never been compiled: background session with media controls, quiet mode, volume handling, settings, onboarding, reminder, Settle. Run `tools/build_apk.sh --install` and fix the errors.
-- [ ] **Bring the audio into the app.** Takes are chosen for all 228 lines in both voices. `tools/build_apk.sh` calls `build_content.py`, which converts them to Opus in `app/src/main/assets/`. Watch for warnings about the countdown cuts, then commit the assets.
-- [ ] **Back up the raw takes.** `content/audio/raw/` (about 360 MB) exists only on Linyeir's PC and is not in git.
+- [ ] **Push.** Commit `e57091e` (audio, mockups and cleanup) is only on Linyeir's PC so far.
+- [ ] **Build and check the fixes from the first phone test.** Run `tools/build_apk.sh --install` and check:
+  - [ ] The reminder time opens Bloom's own time wheels instead of the old system dialog, in onboarding step 4 and in the settings.
+  - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, variant cards, switches, the time field and the session controls.
+  - [ ] The gong sounds like a gong and not like a piano. It rings longer than before, so listen to it against the first spoken line after it. To tune it, change `tools/gong.py`, listen to the WAV, then carry the values over to `ToneSynth.kt`.
+  - [ ] The settings gear matches the mockup.
+  - [ ] The program menu is a rounded panel with rounded rows, the current program tinted.
+- [ ] **Try Grow on the phone.**
+  - [ ] Grow is in the program menu. The first "Begin" opens "Pick your three", then "Your starting point", and "Start week 1" begins the session.
+  - [ ] Warm-up, then fifteen sets: the big number with + and −, "Done" (also from headphones or the lock screen), the switch countdown with three ticks, "Ready" to skip it.
+  - [ ] The voice names each exercise, says a start line before the first set and "Last round." before the last round.
+  - [ ] Plank or wall sit: the timer counts down in sets one to four and ends with the gong, counts up in the last set.
+  - [ ] "How did today feel?" appears while the closing line plays. Afterwards the start screen shows the next day.
+  - [ ] Ending a session early leaves the plan as it is.
+  - [ ] A check-in shows "Squats  18 → 26". After the last one, "Six weeks." with "Another round" and "New exercises".
+- [ ] **Check Settle and the done screen.** The formula in large type with marks at the top, the circle colour per formula, a fun fact after each session, and a line fading out when ending early. The check button ends Settle early and goes straight to coming back.
+- [ ] **Check the new settings.**
+  - [ ] Grow shows the current cycle and "Pick new exercises". Picking and backing out leaves the cycle as it was.
+  - [ ] "Save a backup" writes `bloom-backup-<date>.json`. "Restore a backup" asks first and brings back the settings, done days and Grow. Try it once with a file from another app too.
+  - [ ] About Bloom shows the version and opens the source code link.
+- [ ] **Back up the raw takes.** `content/audio/raw/` (about 360 MB) exists only on Linyeir's PC. The Opus files are in git now, so the app itself is safe, but trims and new picks need the raw takes.
 
-## Check on the phone during the first test
+## Still to check on the phone
 
-- [ ] The session keeps running with the screen locked and cues arrive on time.
 - [ ] Controls work from the lock screen, the notification and headphones.
-- [ ] Quiet mode turns on and back off, also after ending early.
-- [ ] Volume is set and restored, and a manual change is remembered.
 - [ ] The reminder arrives on time and "Begin" starts Wake.
 - [ ] The meditation countdowns sound cleanly cut.
-- [ ] Onboarding works end to end, including both permissions.
 
 ## Texts to review (Claude drafts, Linyeir reviews)
 
-- [ ] Settle: read draft 2 in `content/drafts/autogenic.md`.
-- [ ] Grow: finish reviewing the lines in `content/drafts/grow.md`.
-- [ ] Fun facts: go through the 25 entries in `content/drafts/funfacts.md`. Eight sources are already checked against the originals (Bandy & Irion, Ko et al., Stamatakis et al., Weitzberg & Lundberg, Grgic et al., Schoenfeld et al., Pelland et al., ACSM). Claude checks the rest before the first release. The goal is 30 to 50, plus some for Settle.
-- [ ] Nicole's "Your hips thank you." (key `393f1866305f`) is a shortened-pause take that works but is not great. Try again later with a different wording through `SPEAK_AS` in `generate_audio.py`, or rephrase the line for both voices.
-- [ ] Add more "begin again" lines for after a break. So far there is only "Today is a lovely place to begin again." (`strings.xml`, `fresh_start`).
+Lines with a chosen take count as approved. Claude only asks about lines it is unsure of.
+
+- [ ] Nicole's "Your hips thank you." (key `393f1866305f`) is a shortened-pause take that works but is not great. Linyeir picks a wording for Nicole, Claude puts it into `SPEAK_AS` in `generate_audio.py`, then Linyeir marks the line "redo" for Nicole on the review page and runs `tools/tts/run_generate.sh --redo`.
+- [ ] Add more "begin again" lines for after a break. So far there is only "Today is a lovely place to begin again." (`strings.xml`, `fresh_start`). Claude sent five candidates, Linyeir picks. On screen only, no takes needed.
+- [ ] Fun facts: 35 live in `content/funfacts.yaml`, 28 of them still `checked: false`. The study pages were blocked from Claude's side on 3 October, so the citations are confirmed but not the claims. Before the first release, check them against the papers (Claude again, or Linyeir with a library login). The goal is 30 to 50, so more are optional.
 
 ## App features
 
-- [ ] **Grow.** Exercise choice, starting test, planner with progression and adjustment, set screen with subtle + and −, switch countdown, last set, "How did today feel?", retests and the result after six weeks. Drafts and mockups exist.
-- [ ] **Pull-up bar?** Decide whether pull-ups are offered by default.
-- [ ] **Fun facts in the app.** Turn the draft into an asset file and show a fitting one on the done screen.
-- [ ] **Voice per program** (decision Q74). Right now one voice is used everywhere.
-- [ ] **Settle polish from the mockup.** The breathing circle takes the colour of the formula, small progress marks at the top.
-- [ ] Let running cues fade out when ending early instead of cutting them off.
-- [ ] Export and import of settings and done days.
+- [ ] A debug-only shortcut that jumps straight to a Grow check-in, to test it without waiting two weeks. Waiting for Linyeir's yes or no.
 
 ## Visual design
 
@@ -45,12 +56,12 @@ Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first. Done 
 ## Release
 
 - [ ] Create a signing key (`keystore.properties`, stays on the PC).
-- [ ] Upload script for Forgejo releases, tags `vX.Y.Z`.
+- [ ] Create a Forgejo token with repository read and write access and save it in `~/.config/bloom/forgejo-token`.
+- [ ] First release with `tools/release.sh 0.1.0` (try `--dry-run` first).
 - [ ] Set up Obtainium.
-- [ ] License notes inside the app (GPL-3.0, OFL for the fonts, where the voices come from).
-- [ ] Later: check whether F-Droid is an option.
 
 ## Later, maybe
 
+- [ ] F-Droid. Nothing to prepare now beyond the existing rules: no Google, only free software, and the audio committed so the app builds without a GPU. Worth knowing before the first release: F-Droid signs apps with its own key unless the build is reproducible, so people could not switch between the Obtainium and the F-Droid version without reinstalling.
 - [ ] German translation of the interface.
-- [ ] Translate the remaining German code comments, shell script comments and drafts to English.
+- [ ] The review page `tools/tts/review_takes.html` is still German. It is a local tool, so this only matters if someone else generates voice lines.

@@ -12,9 +12,9 @@ data class SessionState(
 )
 
 /**
- * Zeitgesteuerte Zustandsmaschine einer Session. Kennt keine Uhr: Der Aufrufer meldet
- * die vergangene Zeit über [advanceBy]. Dadurch ist die Engine vollständig testbar.
- * Ereignisse (Ansagen, Klänge) werden über [onEvent] ausgelöst, sobald ihr Zeitpunkt erreicht ist.
+ * Time-driven state machine of a session. It has no clock of its own: the caller reports the time
+ * that passed through [advanceBy], which makes the engine fully testable. Events (lines, sounds)
+ * go out through [onEvent] as soon as their time is reached.
  */
 class SessionEngine(
     val plan: SessionPlan,
@@ -40,7 +40,7 @@ class SessionEngine(
             if (s.paused || s.finished) return
             val step = plan.steps[s.stepIndex]
             val left = step.durationMs - s.stepElapsedMs
-            if (remaining < left) {
+            if (step.waitsForUser || remaining < left) {
                 val t = s.stepElapsedMs + remaining
                 _state.value = s.copy(stepElapsedMs = t)
                 fireDue(t)
@@ -68,11 +68,16 @@ class SessionEngine(
         if (!_state.value.finished) moveTo(_state.value.stepIndex + 1)
     }
 
-    /** Nach mehr als 3 s im Schritt: Schritt neu starten, sonst zum vorigen Schritt. */
+    /** After more than 3 s in a step: restart the step, otherwise go to the previous one. */
     fun previous() {
         val s = _state.value
         if (s.finished) return
         moveTo(if (s.stepElapsedMs > 3_000) s.stepIndex else maxOf(0, s.stepIndex - 1))
+    }
+
+    /** Jumps to step [index] (counting from 0). Past the last step the session finishes. */
+    fun goTo(index: Int) {
+        if (!_state.value.finished) moveTo(index.coerceAtLeast(0))
     }
 
     fun stop() {

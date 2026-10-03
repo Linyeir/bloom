@@ -13,7 +13,7 @@ interval:
   work: 30
   rest: 10
   halfway_at: 15
-  countdown_tones: 3        # sanfte Töne in den letzten 3 Sekunden jeder Übung
+  countdown_tones: 3        # soft tones in the last 3 seconds of each exercise
 
 pools:
   start:

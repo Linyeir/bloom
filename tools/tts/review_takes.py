@@ -1,10 +1,10 @@
-"""Auswahlseite für die erzeugten Takes: http://127.0.0.1:8765
+"""Review page for the generated takes: http://127.0.0.1:8765
 
-Ein Satz nach dem anderen, alle Takes mit Wellenform, Tastatursteuerung. Jede Wahl landet sofort
-in content/audio/selection.json, du kannst also jederzeit aufhören (Strg+C) und später weitermachen.
-"neu" markiert einen Satz für `run_generate.sh --redo`.
-Hat `run_rank.sh` die Takes vorher mit Whisper bewertet, zeigt die Seite ★ am Vorschlag und kann
-alle eindeutigen Sätze auf einmal übernehmen.
+One line after another, every take with its waveform, keyboard controls. Each choice is saved at once
+to content/audio/selection.json, so you can stop at any time (Ctrl+C) and go on later.
+"redo" marks a line for `run_generate.sh --redo`.
+If `run_rank.sh` ranked the takes with Whisper first, the page shows ★ at the suggestion and can
+accept all clear lines at once.
 """
 import http.server
 import json
@@ -16,8 +16,8 @@ AUDIO = ROOT / "content" / "audio"
 SEL = AUDIO / "selection.json"
 RANK = AUDIO / "ranking.json"
 AUTO = AUDIO / "auto_picks.json"
-TRIMS = AUDIO / "trims.json"   # Schnitt am Anfang/Ende eines gewählten Takes, in Sekunden
-NOTES = AUDIO / "notes.json"   # was an einem Satz nicht gut war (für die Neufassung)
+TRIMS = AUDIO / "trims.json"   # trim at the start and end of a chosen take, in seconds
+NOTES = AUDIO / "notes.json"   # what was wrong with a line (for the new version)
 FONTS = ROOT / "app" / "src" / "main" / "res" / "font"
 PAGE = pathlib.Path(__file__).with_name("review_takes.html")
 PORT = 8765
@@ -35,14 +35,14 @@ def load_sel():
 def save(p, data):
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(p)  # atomar, damit ein Abbruch nie eine halbe Datei hinterlässt
+    tmp.replace(p)  # atomic, so an interruption never leaves half a file
 
 
 def state():
     lines = json.loads((AUDIO / "lines.json").read_text(encoding="utf-8"))
     voices = sorted(p.name for p in (AUDIO / "raw").iterdir() if p.is_dir())
     out = []
-    # Reihenfolge wie in lines.json, also wie in der Session (Pools zuerst, dann die Schritte)
+    # Order as in lines.json, that is as in the session (pools first, then the steps)
     for k, e in lines.items():
         takes = {}
         for v in voices:
@@ -106,7 +106,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         sel, auto = load_sel(), load(AUTO)
         if path == "/accept":
-            # Vorschläge übernehmen, wo Whisper den Text eindeutig erkannt hat
+            # Accept the suggestions where Whisper clearly recognised the text
             rank = load(RANK).get(d["v"], {})
             keys = set(d.get("keys") or [])
             n = 0
@@ -124,7 +124,7 @@ class H(http.server.BaseHTTPRequestHandler):
             sel.get(d["v"], {}).pop(d["k"], None)
         else:
             sel.setdefault(d["v"], {})[d["k"]] = d["t"]
-        # Eine Wahl von Hand macht aus einem automatischen Vorschlag eine geprüfte Wahl
+        # A choice by hand turns an automatic suggestion into a checked choice
         if d["k"] in auto.get(d["v"], []):
             auto[d["v"]].remove(d["k"])
             save(AUTO, auto)
@@ -134,5 +134,5 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Auswahlseite: http://127.0.0.1:{PORT}  (Strg+C beendet, der Stand bleibt gespeichert)")
+    print(f"Review page: http://127.0.0.1:{PORT}  (Ctrl+C stops, everything chosen stays saved)")
     http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

@@ -6,20 +6,20 @@ default_mood: neutral
 schedule:
   weeks: 6
   sessions_per_week: 3
-  rounds: 5                  # je Runde: Bein → Core → Arm
-  switch_countdown: 10       # Sekunden Wechsel zwischen zwei Sätzen, nur Töne
+  rounds: 5                  # each round: legs → core → arms
+  switch_countdown: 10       # seconds to switch between two sets, tones only
   tests_after_weeks: [2, 4, 6]
 
-# Anteil vom zuletzt getesteten Maximum. Sätze 1–4, Satz 5 = Mindestziel ("so viele wie gut gehen").
-# Innerhalb eines Blocks steigen die Werte pro Einheit linear von start nach end.
+# Share of the last tested maximum. Sets 1 to 4, then set 5 = the minimum ("as many as feel good").
+# Within a block the values rise linearly per session from start to end.
 progression:
   - { block: 1, weeks: [1, 2], start: [0.50, 0.55, 0.50, 0.45], end: [0.60, 0.65, 0.60, 0.55], last_start: 0.55, last_end: 0.65 }
   - { block: 2, weeks: [3, 4], start: [0.55, 0.60, 0.55, 0.50], end: [0.65, 0.70, 0.65, 0.60], last_start: 0.60, last_end: 0.70 }
   - { block: 3, weeks: [5, 6], start: [0.60, 0.65, 0.60, 0.55], end: [0.70, 0.75, 0.70, 0.65], last_start: 0.70, last_end: 0.80 }
 adaptation:
-  easy_or_beat_by: 3         # Satz 5 >= Ziel + 3 oder „Easy“ → nächste Einheit +5 %
+  easy_or_beat_by: 3         # set 5 >= target + 3 or "Easy" → next session +5 %
   bump: 0.05
-  repeat_if_below_target: true   # Satz 5 unter Ziel oder „Tough“ → Einheit wiederholen
+  repeat_if_below_target: true   # set 5 below target or "Tough" → repeat the session
 
 pools:
   start:
@@ -55,7 +55,7 @@ warmup:
 tests:
   intro: "Today we check in with your strength. Do as many clean reps as feel good, then enter the number. A guess is fine too."
   outro_mid: "Lovely. The next weeks are tuned to your new numbers."
-  outro_final: "Six weeks. Look at what you've grown."
+  outro_final: "Six weeks. Look how far you've come."
 
 exercises:
   legs:
@@ -72,7 +72,7 @@ exercises:
   arms:
     - { id: push_ups, title: Push-ups, say: "Next up, push-ups.", hint: "Long body. Knees or hands on the bench make it lighter.", pose: push_up }
     - { id: dips, title: Dips, say: "Next up, dips.", hint: "Hands on the bench behind you, bend and press.", pose: bench_dip }
-    - { id: pull_ups, title: Pull-ups, say: "Next up, pull-ups.", hint: "Hang long, pull your chest to the bar. At zero: slow lowering.", pose: pull_up, needs: bar }
+    - { id: pull_ups, title: Pull-ups, say: "Next up, pull-ups.", hint: "Hang long, pull your chest to the bar. Can't pull up yet? Lower yourself slowly from the top.", pose: pull_up, needs: bar }
     - { id: inverted_rows, title: Inverted rows, say: "Next up, inverted rows.", hint: "Under a sturdy table, pull your chest up.", pose: inverted_row }
 
 feedback:

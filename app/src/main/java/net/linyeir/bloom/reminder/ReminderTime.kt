@@ -6,8 +6,8 @@ import java.time.LocalTime
 
 object ReminderTime {
     /**
-     * Nächster Erinnerungszeitpunkt nach [now] an einem der [days] um [minutes] nach Mitternacht,
-     * oder null, wenn kein Tag gewählt ist.
+     * The next reminder time after [now] on one of [days], [minutes] after midnight,
+     * or null when no day is chosen.
      */
     fun next(now: LocalDateTime, minutes: Int, days: Set<DayOfWeek>): LocalDateTime? {
         if (days.isEmpty()) return null

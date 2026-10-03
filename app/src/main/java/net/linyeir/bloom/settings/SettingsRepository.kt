@@ -21,16 +21,16 @@ import java.time.LocalDate
 
 private val Context.settingsStore by preferencesDataStore(name = "settings")
 
-/** Speichert [Settings] lokal mit DataStore (Q65, kein Cloud-Backup). */
+/** Stores [Settings] on the device with DataStore (Q65, no cloud backup). */
 class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     private val store = context.applicationContext.settingsStore
 
-    /** null, solange noch nichts geladen ist (so blitzt das Onboarding nicht kurz auf). */
+    /** null while nothing is loaded yet (so onboarding does not flash up). */
     val settings: StateFlow<Settings?> = store.data
         .map { it.toSettings() }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** Aktueller Stand oder Standardwerte. */
+    /** The current settings, or the defaults. */
     val current: Settings get() = settings.value ?: Settings()
 
     fun update(block: (Settings) -> Settings) {

@@ -1,6 +1,6 @@
 # Bloom · Handover
 
-Start here if you are picking up Bloom. This page says where things stand on 3 October 2026, what to do first, and where everything lives. The concept is in [`PLAN.md`](PLAN.md), open work in [`TODO.md`](TODO.md), and how to build in [`README.md`](README.md).
+Start here if you are picking up Bloom. This page says where things stand on 3 October 2026, what to do first, and where everything lives. It is the only place that tracks progress. The concept is in [`PLAN.md`](PLAN.md), open work in [`TODO.md`](TODO.md), and how to build in [`README.md`](README.md).
 
 ## In one paragraph
 
@@ -11,24 +11,24 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | Area | State |
 |------|-------|
 | Concept | Complete and current in `PLAN.md` |
-| Texts and programs | All four programs are in `content/programs/*.yaml`. Wake and Move are final. Linyeir still reads the second Settle draft (`content/drafts/autogenic.md`) and the Grow lines (`content/drafts/grow.md`) |
-| Voice takes | **Done for now.** A take is chosen for all 228 lines of all four programs in both voices (Bella and Nicole). Any text that still changes in the Settle or Grow review needs new takes |
-| Audio in the app | **Stale.** `app/src/main/assets/` still holds the build from 28 September. The next `tools/build_apk.sh` converts the current choices |
-| App code | About 3,400 lines of Kotlin. Wake, Move and Settle run on the engine, and there is a background session, quiet mode, volume handling, reminder, onboarding and settings |
-| Builds | **Only milestone 1 was ever compiled.** That was the first debug APK on 28 September: the content pipeline, the session engine, and the start, session, meditation and done screens, running through Wake and Move. Everything written since then has not been compiled or run |
-| Tests | Unit tests for the engine, the planner, week dots and reminder times in `app/src/test/` |
-| Grow in the app | Content and progression values are in `grow.yaml`. The planner and all screens are missing |
+| Texts and programs | All four programs are in `content/programs/*.yaml`, and all texts are approved. A line with a chosen take counts as approved, so only ask Linyeir about lines you are unsure of |
+| Voice takes | **Done.** A take is chosen for every line of all four programs in both voices (Bella and Nicole), including the two lines reworded on 3 October. The next build converts them |
+| Audio in the app | **Current.** All 488 Opus files were converted from the chosen takes on 3 October and are committed |
+| App code | About 5,200 lines of Kotlin. All four programs run on the engine, and there is a background session, quiet mode, volume handling, reminder, onboarding, settings (with Grow, backup and About), fun facts on the done screen and the Settle look from the mockup |
+| Builds | The debug APK of 3 October built cleanly with everything up to Settle. Since then, written without the Android build: the fixes from the first phone test, **Grow**, fun facts, the Settle look and its "finish early", the fade-out, backup and restore, and the Grow and About groups in the settings. All of it was type-checked against stand-ins for the Android and Compose APIs and the logic is unit-tested, so few compile errors are expected, but none of it has run on a phone |
+| Phone test | First test on the Fairphone on 3 October. Works: the session with a locked screen, quiet mode, volume set and restore, onboarding with both permissions. Not checked yet: lock screen and headphone controls, the reminder, the countdown cuts |
+| Tests | 47 unit tests in `app/src/test/`: engine, planner, week dots, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup |
+| Grow in the app | **Built, not yet tried on the phone.** Pick your three, starting point, sessions with sets, switch countdown and plank timer, "How did today feel?", check-ins and the six-week result. Code in `grow/` and `ui/screens/GrowScreens.kt` |
 | Design | Mockups for every screen, including Grow, in `design/mockup/` |
 | Figures | Style and two reference poses are drawn in `design/figure/`. The puppet is not in the app yet, which shows a breathing circle instead |
-| Release | Nothing set up yet: no signing key, no upload script, no Obtainium entry |
-| Git | One commit (`init`) on `forge.linyeir.net/lukasdohn/Bloom`. Most of the work is uncommitted, see "First steps" |
+| Release | `tools/release.sh` is written and was tried against a stand-in server. Missing: the signing key, a Forgejo token, the Obtainium entry |
+| Git | Two commits on `forge.linyeir.net/lukasdohn/Bloom`. The second (`e57091e`, audio, mockups and cleanup) is not pushed yet. The fixes from the phone test are uncommitted |
 
 ## First steps for a new team
 
-1. **Commit the current state.** Almost everything since the first commit is uncommitted, including the docs, the figure and mockup export, the take selections and the TTS tool changes.
-2. **Build and fix.** On a Linux PC run `tools/setup_android.sh` once, then `tools/build_apk.sh`. Expect compile errors, because the code since 28 September has never been compiled. The build also converts the chosen takes to Opus and warns about countdown cuts. Commit the regenerated `app/src/main/assets/` afterwards, so the audio is safe in git.
-3. **Test on the phone.** Install with `tools/build_apk.sh --install` and work through the phone checklist in `TODO.md`. The risky parts are the foreground session with a locked screen, the Do Not Disturb rule, and volume restore after a crash.
-4. **Then build features, in this order.** Settle polish (small), fun facts on the done screen (small in code, but the remaining sources need checking first), Grow (large), figures (large). Details are in `TODO.md`.
+1. **Push, then build.** Push `e57091e`, run `tools/build_apk.sh --install` and fix whatever the compiler finds. Then work through "Next up" and "Still to check on the phone" in `TODO.md`. Commit once it all works.
+2. **Try Grow for real.** A first session, a check-in (set `done` to 6 in a test build, or just wait two weeks) and the end of a cycle. The checklist is in `TODO.md`.
+3. **Then the figures** (large), and the release setup. Details are in `TODO.md`.
 
 ## Where things live
 
@@ -37,22 +37,24 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | Path | Tracked | Contents |
 |------|:------:|----------|
 | `PLAN.md`, `TODO.md`, `README.md`, `HANDOVER.md` | yes | Concept, open work, public intro, this page |
-| `app/` | yes | The Android app. Code is under `app/src/main/java/net/linyeir/bloom/` in the packages `content`, `engine`, `session`, `audio`, `settings`, `reminder` and `ui` |
+| `app/` | yes | The Android app. Code is under `app/src/main/java/net/linyeir/bloom/` in the packages `content`, `engine`, `grow`, `session`, `audio`, `settings`, `reminder` and `ui` |
 | `app/src/main/assets/` | yes | **Generated** by `tools/build_content.py`, never edit by hand |
 | `content/programs/*.yaml`, `content/app.yaml` | yes | The single source for every program, step and spoken line. The format is in `content/SCHEMA.md` |
-| `content/drafts/` | yes | Text drafts that Linyeir reviews before they move into the YAML. Partly German |
+| `content/funfacts.yaml` | yes | Fun facts for the done screen, one list per program, with their sources |
+| `content/drafts/` | yes | Short notes per program: what changed after the takes were chosen and why some lines are worded as they are. New lines are drafted here first |
 | `content/audio/lines.json` | yes | Catalogue of every spoken line (key, text, mood, where it is used), written by the generator |
 | `content/audio/selection.json`, `trims.json`, `notes.json` | yes | Linyeir's choices from the review page: chosen take per line and voice, trims, notes |
-| `content/audio/raw/` | **no** | All raw takes (about 360 MB, WAV) on Linyeir's PC. `build_content.py` needs them to make new Opus files. Without them it skips the audio step and the app uses the Opus files already in `assets/`, so anyone can build once those are committed |
-| `tools/` | yes | `setup_android.sh`, `build_apk.sh`, `build_content.py`, and the voice pipeline in `tools/tts/` |
+| `content/audio/raw/` | **no** | All raw takes (about 360 MB, WAV) on Linyeir's PC. `build_content.py` needs them to make new Opus files. Without them it skips the audio step and the app uses the committed Opus files in `assets/`, so anyone can build |
+| `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `release.sh` (version, signed APK, tag, Forgejo release), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
 | `design/icon/` | yes | App icon in three palettes |
 | `design/figure/` | yes | Figure style I, two reference poses as SVG |
 | `design/mockup/` | yes | Export of the design canvas: PNG of every screen plus sources. See its README |
 | `docs/decisions.md` | **no** | Archive of the original questions Q1 to Q100. Code comments cite these numbers |
 | `CLAUDE.md` | **no** | Working notes for the AI assistant |
+| `tools/offline-check/` | **no** | Type check and unit tests without Gradle, for environments that cannot reach Maven (see its README) |
 | `sources/` | **no** | Source video transcripts, videos, stills, and the third-party stock images the figure style is based on. Never commit the stock images |
 
-The paths marked "no" are deliberately left out of git and exist only on Linyeir's PC. Code comments and `TODO.md` cite question numbers such as "Q74". They refer to `docs/decisions.md`, so ask her for a copy of it, and of `sources/transcripts/` if you need them. Her local folder is called `health_app`, the repository is `Bloom`.
+The paths marked "no" are deliberately left out of git and exist only on Linyeir's PC. Code comments cite question numbers such as "Q74". They refer to `docs/decisions.md`, so ask her for a copy of it, and of `sources/transcripts/` if you need them. Her local folder is called `health_app`, the repository is `Bloom`.
 
 ## What you need
 
@@ -76,20 +78,13 @@ Two tools exist for lines that keep coming out wrong:
 
 - **Tone.** Bloom invites and never expects, with people with demand avoidance (PDA) in mind. No "don't forget", no streaks or missed-day counts, no AI-style phrasing, warm humour only. Read section 2 of `PLAN.md` before writing any text. New lines go to `content/drafts/` for Linyeir's review first.
 - **No Google.** Nothing may need Google Play Services. The target runs microG.
-- **Language.** Docs, UI and voice are in English. Older code comments, shell scripts and some drafts are still German and are translated over time.
+- **Language.** Docs, UI, voice, code comments, scripts and drafts are in English. Only the page of the local review tool (`tools/tts/review_takes.html`) is still German.
 - **Generated files.** Do not edit `app/src/main/assets/` or `content/audio/lines.json` by hand.
 - **Licences.** Code is GPL-3.0, fonts are OFL, the voices are based on synthetic Kokoro voices (Apache-2.0). Texts are our own wording, never quotes beyond short phrases from the source videos.
 
 ## Known weak spots
 
-- **Uncompiled code.** Everything after milestone 1 is unverified. Plan for a round of fixes.
+- **Not yet built with Gradle.** Everything since the APK of 3 October was type-checked here against stand-ins, not against the real libraries. Where the stand-ins could be wrong is whether an API exists in this Compose version: the styled `DropdownMenu` (`shape`, `containerColor`, `shadowElevation`, Material 3 1.3) and `rememberSnapFlingBehavior(lazyListState)` for the time wheels. If either fails, the fix is local to `StartScreen.kt` or `Components.kt`.
 - **One weak voice take.** Nicole's "Your hips thank you." (Wake, Figure Four, key `393f1866305f`) kept splitting into two sentences. The chosen take is a shortened-pause version that Linyeir accepted but is not happy with. Worth another try with a different wording later.
-- **Raw takes exist once.** They are only on Linyeir's PC. Until the Opus files are committed, losing that folder means regenerating and re-reviewing everything.
-- **Grow is the biggest open block.** It needs the planner, the progression logic and eight screens. The mockups and `grow.yaml` define the behaviour. Still open are the review of its lines and whether pull-ups are offered by default (see appendix C in `PLAN.md`).
-
-## Open decisions for Linyeir
-
-- Pull-ups in Grow by default, or only if she has a bar.
-- One voice everywhere, or a voice per program (Q74 in the archive).
-- More "begin again" lines after a break, and the remaining fun facts.
-- F-Droid later or not.
+- **Raw takes exist once.** They are only on Linyeir's PC. The app is safe because the Opus files are committed, but losing the raw takes means no more trims or new picks without regenerating.
+- **Grow has only run in tests.** The planner and the session flow are tested here, including a full session through the session controller, but the screens have not been seen on a phone. Grow's state is stored in its own DataStore (`grow`), so clearing app data resets it.

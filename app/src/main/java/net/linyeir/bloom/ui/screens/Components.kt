@@ -1,7 +1,34 @@
 package net.linyeir.bloom.ui.screens
 
-import android.app.TimePickerDialog
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.launch
+import net.linyeir.bloom.R
+import kotlin.math.abs
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,10 +39,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import java.time.DayOfWeek
 import java.util.Locale
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -49,12 +76,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.linyeir.bloom.ui.theme.BloomType
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 import net.linyeir.bloom.ui.theme.LocalPalette
 
-/** Blume E (Icon): große runde Blätter, vom Horizont angeschnitten, nur Tönungen. */
+/** Flower E (the icon): big round petals cut by the horizon, tints of one hue only. */
 @Composable
 fun BloomFlower(size: Dp, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
@@ -72,10 +96,15 @@ fun BloomFlower(size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Langsam atmende Kreise (Meditation, Platzhalter für Figuren). 4 s ein, 6 s aus. */
+/**
+ * Slowly breathing circles (meditation, Settle, placeholder for figures). [glow] colours the two outer
+ * rings, [core] the inner circle. Settle tints them per formula, and a change fades over a second.
+ */
 @Composable
-fun BreathingCircles(size: Dp, modifier: Modifier = Modifier) {
+fun BreathingCircles(size: Dp, modifier: Modifier = Modifier, glow: Color? = null, core: Color? = null) {
     val p = LocalPalette.current
+    val glowColor by animateColorAsState(glow ?: p.t2, tween(1_000), label = "glow")
+    val coreColor by animateColorAsState(core ?: p.t3, tween(1_000), label = "core")
     val t = rememberInfiniteTransition(label = "breath")
     val k by t.animateFloat(
         initialValue = 0f, targetValue = 1f,
@@ -84,9 +113,9 @@ fun BreathingCircles(size: Dp, modifier: Modifier = Modifier) {
     )
     Canvas(modifier.size(size).semantics { contentDescription = "Breathing circle" }) {
         val r = this.size.minDimension / 2
-        drawCircle(p.t2.copy(alpha = 0.35f), r * (0.72f + 0.26f * k))
-        drawCircle(p.t2.copy(alpha = 0.6f), r * (0.52f + 0.22f * k))
-        drawCircle(p.t3.copy(alpha = 0.85f), r * (0.32f + 0.16f * k))
+        drawCircle(glowColor.copy(alpha = 0.35f), r * (0.72f + 0.26f * k))
+        drawCircle(glowColor.copy(alpha = 0.6f), r * (0.52f + 0.22f * k))
+        drawCircle(coreColor.copy(alpha = 0.85f), r * (0.32f + 0.16f * k))
     }
 }
 
@@ -114,7 +143,7 @@ fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
     ) { Text(text, style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.2f)) }
 }
 
-/** Ruhiger Text mit Pfeil (statt großer Buttons, Q57). */
+/** Quiet text with an arrow (instead of big buttons, Q57). */
 @Composable
 fun ArrowTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
@@ -126,9 +155,20 @@ fun ArrowTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
     }
 }
 
-enum class GlyphKind { Play, Pause, Next, Previous, Close, Arrow, Chevron, Back, Gear, Minus, Plus }
+enum class GlyphKind { Play, Pause, Next, Previous, Close, Arrow, Chevron, Back, Gear, Clock, Check, Minus, Plus }
 
-/** Kleine selbst gezeichnete Symbole (kein Icon-Paket nötig). */
+/** The settings gear from the mockup (Feather "settings", 24 × 24 units). */
+private val gearPath by lazy {
+    PathParser().parsePathString(
+        "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1" +
+            "a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3" +
+            "a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9" +
+            "a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1" +
+            "a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+    ).toPath()
+}
+
+/** Small hand-drawn symbols (no icon package needed). */
 @Composable
 fun Glyph(kind: GlyphKind, color: Color, size: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size)) { drawGlyph(kind, color) }
@@ -164,16 +204,18 @@ private fun DrawScope.drawGlyph(kind: GlyphKind, color: Color) {
             drawPath(Path().apply { moveTo(w * 0.25f, h * 0.38f); lineTo(w * 0.5f, h * 0.63f); lineTo(w * 0.75f, h * 0.38f) }, color, style = stroke)
         GlyphKind.Back ->
             drawPath(Path().apply { moveTo(w * 0.62f, h * 0.2f); lineTo(w * 0.32f, h * 0.5f); lineTo(w * 0.62f, h * 0.8f) }, color, style = stroke)
-        GlyphKind.Gear -> {
-            // Weiches Zahnrad: Ring mit acht kurzen, runden Zähnen
-            val c = Offset(w / 2, h / 2)
-            drawCircle(color, w * 0.24f, c, style = Stroke(w * 0.09f))
-            repeat(8) { i ->
-                val a = i * PI.toFloat() / 4
-                val dx = cos(a); val dy = sin(a)
-                drawLine(color, Offset(c.x + dx * w * 0.32f, c.y + dy * h * 0.32f), Offset(c.x + dx * w * 0.42f, c.y + dy * h * 0.42f), w * 0.1f, StrokeCap.Round)
-            }
+        GlyphKind.Gear -> scale(w / 24f, h / 24f, pivot = Offset.Zero) {
+            val line = Stroke(width = 1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            drawCircle(color, 3f, Offset(12f, 12f), style = line)
+            drawPath(gearPath, color, style = line)
         }
+        GlyphKind.Clock -> scale(w / 24f, h / 24f, pivot = Offset.Zero) {
+            val line = Stroke(width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            drawCircle(color, 9f, Offset(12f, 12f), style = line)
+            drawPath(Path().apply { moveTo(12f, 7f); lineTo(12f, 12f); lineTo(15.5f, 14f) }, color, style = line)
+        }
+        GlyphKind.Check ->
+            drawPath(Path().apply { moveTo(w * 0.21f, h * 0.5f); lineTo(w * 0.42f, h * 0.71f); lineTo(w * 0.79f, h * 0.29f) }, color, style = stroke)
         GlyphKind.Minus -> drawLine(color, Offset(w * 0.25f, h * 0.5f), Offset(w * 0.75f, h * 0.5f), w * 0.09f, StrokeCap.Round)
         GlyphKind.Plus -> {
             drawLine(color, Offset(w * 0.25f, h * 0.5f), Offset(w * 0.75f, h * 0.5f), w * 0.09f, StrokeCap.Round)
@@ -182,14 +224,15 @@ private fun DrawScope.drawGlyph(kind: GlyphKind, color: Color) {
     }
 }
 
-/** Schalter im Stil der Mockups: runde Spur, weißer Knopf, kräftige Farbe wenn an. */
+/** Switch in the style of the mockups: round track, white knob, strong colour when on. */
 @Composable
 fun BloomSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
-            .background(if (checked) p.strong else p.line, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (checked) p.strong else p.line)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .semantics { contentDescription = label }
             .padding(3.dp),
@@ -199,7 +242,7 @@ fun BloomSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, mo
     }
 }
 
-/** Zeile mit Beschriftung links und Schalter rechts, ohne Kasten (Q29). */
+/** A row with the label on the left and the switch on the right, no box (Q29). */
 @Composable
 fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, bold: Boolean = true) {
     val p = LocalPalette.current
@@ -221,7 +264,7 @@ fun BloomSlider(value: Float, onChange: (Float) -> Unit, label: String, modifier
     )
 }
 
-/** Wochentage M T W T F S S als runde Knöpfe (Erinnerung). */
+/** Weekdays M T W T F S S as round buttons (reminder). */
 @Composable
 fun DayPicker(days: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
@@ -232,7 +275,8 @@ fun DayPicker(days: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit, modifier
             Box(
                 Modifier
                     .size(40.dp)
-                    .background(if (on) p.strong else Color.Transparent, CircleShape)
+                    .clip(CircleShape)
+                    .background(if (on) p.strong else Color.Transparent)
                     .border(2.dp, if (on) p.strong else p.line, CircleShape)
                     .toggleable(value = on, role = Role.Checkbox) { onChange(if (it) days + d else days - d) }
                     .semantics { contentDescription = full },
@@ -247,32 +291,137 @@ fun DayPicker(days: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit, modifier
     }
 }
 
-/** Uhrzeit als kleines Feld, Antippen öffnet den System-Zeitdialog. */
+/**
+ * Time as a small field with a clock, as in the mockup. Tapping opens Bloom's own time wheels
+ * instead of the system dialog, which only knows the old platform theme.
+ */
 @Composable
 fun TimeField(minutes: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
-    val context = LocalContext.current
-    Box(
+    var open by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(14.dp)
+    Row(
         modifier
-            .background(p.card, RoundedCornerShape(12.dp))
-            .border(1.dp, p.line, RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button) {
-                TimePickerDialog(context, { _, h, m -> onChange(h * 60 + m) }, minutes / 60, minutes % 60, true).show()
-            }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .clip(shape)
+            .background(p.card)
+            .border(1.dp, p.line, shape)
+            .clickable(role = Role.Button) { open = true }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("%d:%02d".format(minutes / 60, minutes % 60), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.ink)
+        Glyph(GlyphKind.Clock, p.ink, 20.dp)
+    }
+    if (open) {
+        TimeDialog(minutes, onDismiss = { open = false }, onConfirm = { onChange(it); open = false })
     }
 }
 
-/** Runder Abspielknopf für Hörproben. */
+private val WheelItem = 48.dp
+private const val WHEEL_VISIBLE = 5
+
+/** Two soft wheels for hours and minutes (5-minute steps, the reminder has a 10-minute window anyway). */
+@Composable
+private fun TimeDialog(minutes: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    val p = LocalPalette.current
+    val rounded = ((minutes + 2) / 5 * 5) % (24 * 60)
+    var hour by remember { mutableIntStateOf(rounded / 60) }
+    var minute by remember { mutableIntStateOf(rounded % 60) }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .width(300.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(p.card)
+                .padding(start = 20.dp, end = 12.dp, top = 22.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                stringResource(R.string.time), style = BloomType.cardTitle, color = p.ink,
+                modifier = Modifier.align(Alignment.Start).padding(start = 4.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.padding(end = 8.dp), contentAlignment = Alignment.Center) {
+                // The soft band behind the chosen time
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(WheelItem).clip(RoundedCornerShape(WheelItem / 2)).background(p.t1))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Wheel((0..23).toList(), hour, { hour = it }, { "$it" }, stringResource(R.string.hours))
+                    Text(":", style = BloomType.cardTitle.copy(fontSize = 28.sp), color = p.strong)
+                    Wheel((0..55 step 5).toList(), minute, { minute = it }, { "%02d".format(it) }, stringResource(R.string.minutes))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
+                    Text(stringResource(R.string.cancel), style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.muted)
+                }
+                ArrowTextButton(stringResource(R.string.done), onClick = { onConfirm(hour * 60 + minute) })
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Wheel(values: List<Int>, value: Int, onValue: (Int) -> Unit, label: (Int) -> String, description: String) {
+    val p = LocalPalette.current
+    val pad = WHEEL_VISIBLE / 2
+    // Item i of the list sits in the middle when the list starts at i, because of the empty rows on top.
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = values.indexOf(value).coerceAtLeast(0))
+    val fling = rememberSnapFlingBehavior(lazyListState = state)
+    val itemPx = with(LocalDensity.current) { WheelItem.toPx() }
+    val center by remember {
+        derivedStateOf {
+            (state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > itemPx / 2) 1 else 0).coerceIn(0, values.lastIndex)
+        }
+    }
+    val latest by rememberUpdatedState(onValue)
+    LaunchedEffect(state) { snapshotFlow { center }.collect { latest(values[it]) } }
+    val scope = rememberCoroutineScope()
+    LazyColumn(
+        state = state,
+        flingBehavior = fling,
+        modifier = Modifier.height(WheelItem * WHEEL_VISIBLE).width(84.dp).semantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        items(pad) { Spacer(Modifier.height(WheelItem)) }
+        itemsIndexed(values) { i, v ->
+            val distance = abs(i - center)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(WheelItem)
+                    .clip(RoundedCornerShape(WheelItem / 2))
+                    .clickable { scope.launch { state.animateScrollToItem(i) } },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label(v),
+                    style = BloomType.cardTitle.copy(fontSize = if (distance == 0) 30.sp else 24.sp),
+                    color = when (distance) {
+                        0 -> p.strong
+                        1 -> p.muted.copy(alpha = 0.6f)
+                        else -> p.muted.copy(alpha = 0.3f)
+                    },
+                )
+            }
+        }
+        items(pad) { Spacer(Modifier.height(WheelItem)) }
+    }
+}
+
+/** Round play button for samples. */
 @Composable
 fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     Box(
         modifier
             .size(52.dp)
-            .background(if (playing) p.strong else p.t1, CircleShape)
+            .clip(CircleShape)
+            .background(if (playing) p.strong else p.t1)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -281,7 +430,7 @@ fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit, modifier: M
     }
 }
 
-/** Große Auswahlfläche (Onboarding „I like dots“ / „Keep it simple“, Stimmen). */
+/** Large choice button (onboarding "I like dots" / "Keep it simple", voices). */
 @Composable
 fun ChoiceButton(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, height: Int = 56) {
     val p = LocalPalette.current
@@ -289,7 +438,8 @@ fun ChoiceButton(text: String, selected: Boolean, onClick: () -> Unit, modifier:
         modifier
             .fillMaxWidth()
             .height(height.dp)
-            .background(if (selected) p.t2 else Color.Transparent, RoundedCornerShape((height / 2).dp))
+            .clip(RoundedCornerShape((height / 2).dp))
+            .background(if (selected) p.t2 else Color.Transparent)
             .border(2.dp, if (selected) p.strong else p.line, RoundedCornerShape((height / 2).dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,

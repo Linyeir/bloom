@@ -3,8 +3,8 @@ package net.linyeir.bloom.settings
 import java.time.DayOfWeek
 
 /**
- * Alle Einstellungen der App (Q39, Q42, Q46, Q56, Q65). Standardwerte gelten, bis das Onboarding
- * oder die Einstellungen etwas anderes speichern.
+ * All settings of the app (Q39, Q42, Q46, Q56, Q65). The defaults apply until onboarding or the
+ * settings save something else.
  */
 data class Settings(
     val onboarded: Boolean = false,
@@ -17,14 +17,14 @@ data class Settings(
     val reminderDays: Set<DayOfWeek> = DayOfWeek.entries.filter { it.value <= 5 }.toSet(),
     val quietMode: Boolean = true,
     val keepScreenOn: Boolean = true,
-    /** Anteil der maximalen Medienlautstärke, 0..1. */
+    /** Share of the maximum media volume, 0..1. */
     val voiceVolume: Float = 0.7f,
     val gongVolume: Float = 0.55f,
     val holdSeconds: Int = 30,
     val vibration: Boolean = false,
-    /** Schritte, die in den Einstellungen abgeschaltet wurden, als "programm/schritt". */
+    /** Steps switched off in the settings, as "program/step". */
     val skippedSteps: Set<String> = emptySet(),
-    /** Erledigte Tage als Epochentag (LocalDate.toEpochDay), bleibt auch ohne Wochenpunkte erhalten (Q40). */
+    /** Done days as epoch days (LocalDate.toEpochDay), kept even with the week dots hidden (Q40). */
     val doneDays: Set<Long> = emptySet(),
 ) {
     companion object {

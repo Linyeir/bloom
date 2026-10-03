@@ -9,8 +9,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
- * Plant die Morgen-Erinnerung (Q5, Q66): AlarmManager.setWindow mit 10-Minuten-Fenster,
- * ohne Berechtigung für exakte Alarme. Es gibt immer nur den nächsten Termin, keine Wiederholungen.
+ * Schedules the morning reminder (Q5, Q66): AlarmManager.setWindow with a ten-minute window, no
+ * exact-alarm permission. Only the next reminder is ever scheduled, never a repeating one.
  */
 class ReminderScheduler(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)

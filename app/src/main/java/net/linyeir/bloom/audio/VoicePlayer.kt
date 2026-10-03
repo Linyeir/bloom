@@ -6,6 +6,8 @@ import android.media.MediaPlayer
 import android.util.Log
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -14,14 +16,14 @@ import java.io.IOException
 import kotlin.coroutines.resume
 
 /**
- * Spielt Ansagen aus den Assets (audio/<stimme>/<schlüssel>.ogg) nacheinander ab.
- * Fehlt eine Datei (z. B. weil die Audios noch nicht erzeugt sind), wird sie still übersprungen.
+ * Plays spoken lines from the assets (audio/<voice>/<key>.ogg) one after another.
+ * A missing file (for example while a line has no take yet) is skipped silently.
  */
-class VoicePlayer(private val context: Context, scope: CoroutineScope) {
-    /** "bella" oder "nicole" (Q91). */
+class VoicePlayer(private val context: Context, private val scope: CoroutineScope) {
+    /** "bella" or "nicole" (Q91). */
     var voice: String = "bella"
 
-    /** Lautstärke relativ zum Medienkanal, 0..1. */
+    /** Volume relative to the media channel, 0..1. */
     var gain: Float = 1f
         set(value) {
             field = value.coerceIn(0f, 1f)
@@ -31,6 +33,7 @@ class VoicePlayer(private val context: Context, scope: CoroutineScope) {
     private val queue = Channel<String>(Channel.UNLIMITED)
     private var current: MediaPlayer? = null
     private var waiting: CancellableContinuation<Unit>? = null
+    private var fade: Job? = null
 
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -55,14 +58,36 @@ class VoicePlayer(private val context: Context, scope: CoroutineScope) {
         current?.takeIf { !it.isPlaying }?.start()
     }
 
-    /** Bricht die laufende Ansage ab und leert die Warteschlange (z. B. beim Überspringen). */
+    /** Stops the current line and empties the queue (for example when skipping a step). */
     fun clear() {
         while (queue.tryReceive().isSuccess) Unit
         current?.let { runCatching { it.stop() } }
         waiting?.takeIf { it.isActive }?.resume(Unit)
     }
 
-    /** Hörprobe (Onboarding, Einstellungen): bricht alles andere ab und spielt [key] in [voiceId]. */
+    /**
+     * Lets the line that is playing fade out over [ms] instead of cutting it off (ending a session early),
+     * and drops the lines still waiting. A line that starts later is not touched.
+     */
+    fun fadeOut(ms: Long = FADE_MS) {
+        while (queue.tryReceive().isSuccess) Unit
+        val player = current ?: return
+        fade?.cancel()
+        fade = scope.launch(Dispatchers.Main) {
+            for (i in FADE_STEPS - 1 downTo 0) {
+                delay(ms / FADE_STEPS)
+                if (current !== player) return@launch
+                val v = gain * i / FADE_STEPS
+                runCatching { player.setVolume(v, v) }
+            }
+            if (current === player) {
+                runCatching { player.stop() }
+                waiting?.takeIf { it.isActive }?.resume(Unit)
+            }
+        }
+    }
+
+    /** Sample (onboarding, settings): stops everything else and plays [key] in [voiceId]. */
     fun preview(key: String, voiceId: String) {
         clear()
         voice = voiceId
@@ -80,7 +105,7 @@ class VoicePlayer(private val context: Context, scope: CoroutineScope) {
             player.setVolume(gain, gain)
             player.prepare()
         } catch (e: IOException) {
-            Log.d(TAG, "Audio fehlt: $path")
+            Log.d(TAG, "Audio missing: $path")
             player.release()
             return
         }
@@ -98,5 +123,7 @@ class VoicePlayer(private val context: Context, scope: CoroutineScope) {
 
     private companion object {
         const val TAG = "VoicePlayer"
+        const val FADE_MS = 700L
+        const val FADE_STEPS = 14
     }
 }

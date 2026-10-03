@@ -10,19 +10,19 @@ class ReminderTimeTest {
 
     @Test
     fun laterTodayIfStillAhead() {
-        val now = LocalDateTime.of(2026, 9, 28, 6, 0) // Montag
+        val now = LocalDateTime.of(2026, 9, 28, 6, 0) // Monday
         assertEquals(LocalDateTime.of(2026, 9, 28, 6, 45), ReminderTime.next(now, 6 * 60 + 45, weekdays))
     }
 
     @Test
     fun skipsToNextChosenDay() {
-        val now = LocalDateTime.of(2026, 10, 2, 7, 0) // Freitag, nach der Zeit
+        val now = LocalDateTime.of(2026, 10, 2, 7, 0) // Friday, after the time
         assertEquals(LocalDateTime.of(2026, 10, 5, 6, 45), ReminderTime.next(now, 6 * 60 + 45, weekdays))
     }
 
     @Test
     fun sameDayNextWeekIfOnlyDay() {
-        val now = LocalDateTime.of(2026, 9, 28, 6, 45) // genau zur Zeit: nicht noch einmal
+        val now = LocalDateTime.of(2026, 9, 28, 6, 45) // exactly at the time: not again
         assertEquals(LocalDateTime.of(2026, 10, 5, 6, 45), ReminderTime.next(now, 6 * 60 + 45, setOf(DayOfWeek.MONDAY)))
     }
 

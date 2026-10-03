@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Baut Bloom: Inhalte übersetzen, Tests, Debug-APK. Mit --install direkt aufs Handy (USB-Debugging).
-#   tools/build_apk.sh               Debug-APK
-#   tools/build_apk.sh --install     Debug-APK bauen und per adb installieren
-#   tools/build_apk.sh --release     signierte Release-APK (braucht keystore.properties)
+# Builds Bloom: compiles the content, runs the tests, builds a debug APK. With --install straight onto the phone (USB debugging).
+#   tools/build_apk.sh               debug APK
+#   tools/build_apk.sh --install     build the debug APK and install it with adb
+#   tools/build_apk.sh --release     signed release APK (needs keystore.properties)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-[ -f tools/android-env.sh ] || { echo "Zuerst tools/setup_android.sh ausführen."; exit 1; }
+[ -f tools/android-env.sh ] || { echo "Run tools/setup_android.sh first."; exit 1; }
 source tools/android-env.sh
 
-echo "== Inhalte (YAML -> JSON, Audio)"
+echo "== Content (YAML -> JSON, audio)"
 if command -v uv >/dev/null; then uv run --quiet --with pyyaml python tools/build_content.py
-else python3 -c "import yaml" 2>/dev/null || { echo "pyyaml fehlt: pip install --user pyyaml"; exit 1; }; python3 tools/build_content.py; fi
+else python3 -c "import yaml" 2>/dev/null || { echo "pyyaml is missing: pip install --user pyyaml"; exit 1; }; python3 tools/build_content.py; fi
 
 MODE=debug; INSTALL=0
 for a in "$@"; do case "$a" in --install) INSTALL=1 ;; --release) MODE=release ;; esac; done

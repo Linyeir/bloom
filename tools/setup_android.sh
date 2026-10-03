@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Einmalige Einrichtung zum Bauen von Bloom, ohne Android Studio und ohne root.
-# Installiert nach ~/.local/share/bloom-toolchain: JDK 21, Android-SDK (Plattform 36), Gradle.
-# Lädt außerdem die Schriften (Fraunces, Nunito; OFL) und erzeugt den Gradle-Wrapper.
+# One-time setup for building Bloom, without Android Studio and without root.
+# Installs into ~/.local/share/bloom-toolchain: JDK 21, the Android SDK (platform 36) and Gradle.
+# Also downloads the fonts (Fraunces, Nunito; OFL) and creates the Gradle wrapper.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TC="${BLOOM_TOOLCHAIN:-$HOME/.local/share/bloom-toolchain}"
 GRADLE_VERSION=8.14.3
 CMDLINE_ZIP=commandlinetools-linux-11076708_latest.zip
 mkdir -p "$TC"
-case "$(uname -m)" in x86_64) ARCH=x64 ;; aarch64|arm64) ARCH=aarch64 ;; *) echo "Unbekannte Architektur"; exit 1 ;; esac
+case "$(uname -m)" in x86_64) ARCH=x64 ;; aarch64|arm64) ARCH=aarch64 ;; *) echo "Unknown architecture"; exit 1 ;; esac
 
 fetch() { curl -fL --retry 5 --retry-delay 3 -o "$2" "$1"; }
 
@@ -20,7 +20,7 @@ if [ ! -x "$TC/jdk/bin/java" ]; then
 fi
 export JAVA_HOME="$TC/jdk"
 
-# 2. Android-SDK
+# 2. Android SDK
 export ANDROID_HOME="$TC/android-sdk"
 if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
   echo "== Android cmdline-tools"
@@ -30,34 +30,34 @@ if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
   rm "$TC/cmdline.zip"
 fi
 SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-echo "== SDK-Pakete (Lizenzen werden automatisch akzeptiert)"
+echo "== SDK packages (licences are accepted automatically)"
 yes | "$SDKM" --licenses >/dev/null || true
 "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0"
 
-# 3. Gradle (nur für den Wrapper)
+# 3. Gradle (only for the wrapper)
 if [ ! -x "$TC/gradle/bin/gradle" ]; then
   echo "== Gradle $GRADLE_VERSION"
   fetch "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" "$TC/gradle.zip"
   unzip -q "$TC/gradle.zip" -d "$TC" && rm -rf "$TC/gradle" && mv "$TC/gradle-$GRADLE_VERSION" "$TC/gradle" && rm "$TC/gradle.zip"
 fi
 
-# 4. Schriften (Google Fonts, SIL Open Font License)
+# 4. Fonts (Google Fonts, SIL Open Font License)
 FONTS="$ROOT/app/src/main/res/font"
 mkdir -p "$FONTS"
 [ -f "$FONTS/fraunces.ttf" ] || fetch "https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf" "$FONTS/fraunces.ttf"
 [ -f "$FONTS/nunito.ttf" ] || fetch "https://github.com/google/fonts/raw/main/ofl/nunito/Nunito%5Bwght%5D.ttf" "$FONTS/nunito.ttf"
 
-# 5. Projekt-Konfiguration
+# 5. Project configuration
 echo "sdk.dir=$ANDROID_HOME" > "$ROOT/local.properties"
 cat > "$ROOT/tools/android-env.sh" <<ENV
-# Mit 'source tools/android-env.sh' laden
+# Load with 'source tools/android-env.sh'
 export JAVA_HOME="$TC/jdk"
 export ANDROID_HOME="$ANDROID_HOME"
 export PATH="\$JAVA_HOME/bin:\$ANDROID_HOME/platform-tools:\$PATH"
 ENV
 if [ ! -x "$ROOT/gradlew" ]; then
-  echo "== Gradle-Wrapper"
+  echo "== Gradle wrapper"
   (cd "$ROOT" && "$TC/gradle/bin/gradle" wrapper --gradle-version "$GRADLE_VERSION" --distribution-type bin)
 fi
 echo
-echo "Fertig. Bauen mit: tools/build_apk.sh"
+echo "Done. Build with: tools/build_apk.sh"

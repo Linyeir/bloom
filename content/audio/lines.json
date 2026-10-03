@@ -184,8 +184,8 @@
    "autogenic.solar_plexus"
   ]
  },
- "07e53a218beb": {
-  "text": "My stomach is flowing warm.",
+ "962f507ffc47": {
+  "text": "My belly is pleasantly warm.",
   "mood": "calm",
   "where": [
    "autogenic.solar_plexus",
@@ -377,8 +377,8 @@
    "grow.tests.outro_mid"
   ]
  },
- "28130aa50e28": {
-  "text": "Six weeks. Look at what you've grown.",
+ "5df63889dbc1": {
+  "text": "Six weeks. Look how far you've come.",
   "mood": "neutral",
   "where": [
    "grow.tests.outro_final"

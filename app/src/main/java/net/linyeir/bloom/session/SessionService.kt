@@ -16,9 +16,9 @@ import net.linyeir.bloom.MainActivity
 import net.linyeir.bloom.R
 
 /**
- * Foreground Service (mediaPlayback) für die laufende Session (Q10, Q63). Hält die App am Leben,
- * wenn der Bildschirm gesperrt wird, und zeigt Schritt und Steuerung in der Medien-Benachrichtigung.
- * Media3 schaltet den Vordergrund-Status selbst, solange der [SessionPlayer] „spielt“.
+ * Foreground service (mediaPlayback) for the running session (Q10, Q63). Keeps the app alive when the
+ * screen is locked and shows the step and controls in the media notification. Media3 switches the
+ * foreground state itself for as long as the [SessionPlayer] is "playing".
  */
 @OptIn(UnstableApi::class)
 class SessionService : MediaSessionService() {
@@ -50,7 +50,7 @@ class SessionService : MediaSessionService() {
         )
         addSession(s)
 
-        // Nur bei Schritt-, Pausen- oder Endwechsel neu melden, nicht bei jedem Uhr-Tick.
+        // Only report a change of step, pause or end, not every clock tick.
         watch = container.scope.launch {
             controller.ui
                 .map { u -> u?.let { Triple(it.index, it.paused, it.finished) } }

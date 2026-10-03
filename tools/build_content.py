@@ -1,17 +1,18 @@
-"""Übersetzt content/programs/*.yaml in das kompakte JSON der App und kopiert die ausgewählten Audios.
+"""Compiles content/programs/*.yaml into the app's compact JSON and copies the chosen audio takes.
 
-  app/src/main/assets/content/<programm>.json
-  app/src/main/assets/audio/<stimme>/<schlüssel>.ogg   (Opus, mono, 32 kbit/s; braucht ffmpeg)
+  app/src/main/assets/content/<program>.json
+  app/src/main/assets/content/funfacts.json            (from content/funfacts.yaml)
+  app/src/main/assets/audio/<voice>/<key>.ogg          (Opus, mono, 32 kbit/s; needs ffmpeg)
 
-Aufruf:  python3 tools/build_content.py            JSON + Audio
-         python3 tools/build_content.py --no-audio nur JSON
-Audio-Auswahl: content/audio/selection.json (von review_takes.py). Ohne Auswahl wird Take 1 genommen.
-Schnitt: content/audio/trims.json (Anfang/Ende in Sekunden, gilt nur für den dort genannten Take).
+Usage:   python3 tools/build_content.py            JSON + audio
+         python3 tools/build_content.py --no-audio JSON only
+Takes:   content/audio/selection.json (from review_takes.py). Without a choice, take 1 is used.
+Trims:   content/audio/trims.json (start and end in seconds, only for the take named there).
 
-Segmente: Sehr kurze Ansagen wie ein Countdown klingen einzeln erzeugt oft nur nach Geräusch.
-Deshalb steht der ganze Countdown als ein Satz unter `segments:` im YAML, und Cues verweisen mit
-`part: [name, index]` auf ein Stück daraus. Beim Bauen wird der gewählte Take an seinen längsten
-Pausen in so viele Stücke geschnitten, wie der Text durch „...“ getrennte Teile hat.
+Segments: very short lines such as a countdown often come out as noise when generated alone.
+So the whole countdown is one sentence under `segments:` in the YAML, and cues point to a piece of it
+with `part: [name, index]`. When building, the chosen take is cut at its longest pauses into as many
+pieces as the text has parts separated by "...".
 """
 import re
 import argparse
@@ -27,7 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
 sys.path.insert(0, str(ROOT / "tools" / "tts"))
-from generate_audio import key_for  # noqa: E402  (gleiche Schlüssel wie bei der Erzeugung)
+from generate_audio import key_for  # noqa: E402  (the same keys as when generating)
 
 
 def ms(v):
@@ -38,7 +39,7 @@ def ms(v):
 
 
 def split_parts(text):
-    """„Ten... nine... eight.“ -> ["Ten", "nine", "eight"]"""
+    """"Ten... nine... eight." -> ["Ten", "nine", "eight"]"""
     return [p for p in (x.strip(" .") for x in re.split(r"\.\.\.", text)) if p]
 
 
@@ -47,7 +48,7 @@ class Compiler:
         self.d = d
         self.dm = d.get("default_mood", "calm")
         self.texts = {}
-        self.segments = {}   # Schlüssel des ganzen Satzes -> Anzahl Stücke
+        self.segments = {}   # key of the whole sentence -> number of pieces
 
     def key(self, text, mood=None):
         text = " ".join(str(text).split())
@@ -64,7 +65,7 @@ class Compiler:
             full = self.d["segments"][name]
             n = len(split_parts(full))
             if not 0 <= i < n:
-                raise SystemExit(f"part [{name}, {i}]: der Satz hat nur {n} Teile")
+                raise SystemExit(f"part [{name}, {i}]: the sentence has only {n} parts")
             k = self.key(full, c.get("mood"))
             self.segments[k] = n
             out["say"] = f"{k}_s{i}"
@@ -143,7 +144,7 @@ class Compiler:
 
 
 def silences(ffmpeg, src):
-    """Pausen im Take als Liste (anfang, ende) in Sekunden, über ffmpeg silencedetect."""
+    """Pauses in a take as a list of (start, end) in seconds, using ffmpeg silencedetect."""
     res = subprocess.run([ffmpeg, "-hide_banner", "-i", str(src), "-af", "silencedetect=noise=-38dB:d=0.12", "-f", "null", "-"],
                          capture_output=True, text=True)
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", res.stderr)]
@@ -159,13 +160,13 @@ def duration(src):
 
 
 def encode(ffmpeg, src, dst, start=None, end=None):
-    """Take nach Opus, optional nur der Ausschnitt start..end (Sekunden)."""
+    """A take to Opus, optionally only the part start..end (seconds)."""
     cmd = [ffmpeg, "-loglevel", "error", "-y"]
     if start:
         cmd += ["-ss", f"{start:.3f}"]
     if end:
         cmd += ["-t", f"{end - (start or 0):.3f}"]
-    # kurzes Ein- und Ausblenden, damit ein Schnitt nicht knackt
+    # a short fade in and out, so a cut does not click
     cmd += ["-i", str(src), "-af", "afade=t=in:d=0.015,areverse,afade=t=in:d=0.03,areverse",
             "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", "-application", "voip", str(dst)]
     subprocess.run(cmd, check=True)
@@ -174,7 +175,7 @@ def encode(ffmpeg, src, dst, start=None, end=None):
 def build_audio(all_keys, segments):
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        print("ffmpeg nicht gefunden: Audio wird übersprungen (z. B. sudo apt install ffmpeg).")
+        print("ffmpeg not found: skipping audio (for example sudo apt install ffmpeg).")
         return
     audio = CONTENT / "audio"
     raw = audio / "raw"
@@ -183,7 +184,7 @@ def build_audio(all_keys, segments):
     trims = json.loads(trim_file.read_text(encoding="utf-8")) if trim_file.exists() else {}
     newest_meta = max((p.stat().st_mtime for p in (sel_file, trim_file) if p.exists()), default=0)
     if not raw.exists():
-        print("Noch keine Audios in content/audio/raw.")
+        print("No audio in content/audio/raw yet.")
         return
     for vdir in sorted(p for p in raw.iterdir() if p.is_dir()):
         v = vdir.name
@@ -210,23 +211,34 @@ def build_audio(all_keys, segments):
                 encode(ffmpeg, src, outs[0], start, end)
                 done += 1
                 continue
-            # Segmente: an den n-1 längsten Pausen schneiden (innerhalb des gewählten Ausschnitts)
+            # Segments: cut at the n-1 longest pauses (inside the chosen trim)
             lo, hi = (start or 0.0) + 0.05, (end or duration(src)) - 0.05
             gaps = sorted(((e - a, (a + e) / 2) for a, e in silences(ffmpeg, src) if a > lo and e < hi), reverse=True)
             inner = gaps[: n - 1]
             if len(inner) < n - 1:
-                problems.append(f"{k} ({v}): nur {len(inner) + 1} von {n} Stücken erkannt, anderen Take wählen")
+                problems.append(f"{k} ({v}): found only {len(inner) + 1} of {n} pieces, pick another take")
                 continue
             if len(gaps) >= n and gaps[n - 1][0] > inner[-1][0] - 0.04:
-                problems.append(f"{k} ({v}): Schnitt knapp, in der App einmal anhören (oder anderen Take)")
+                problems.append(f"{k} ({v}): tight cut, listen once in the app (or pick another take)")
             cuts = sorted(mid for _, mid in inner)
             bounds = [start or 0.0] + cuts + [end]
             for i, o in enumerate(outs):
                 encode(ffmpeg, src, o, bounds[i], bounds[i + 1])
             done += 1
-        print(f"Audio {v}: {done} Dateien, {missing} fehlen noch")
+        print(f"Audio {v}: {done} files, {missing} still missing")
         for p in problems:
             print("  ! " + p)
+
+
+def build_fun_facts(out_dir):
+    """content/funfacts.yaml → funfacts.json: only the texts per program, sources stay in the YAML."""
+    src = CONTENT / "funfacts.yaml"
+    if not src.exists():
+        return
+    d = yaml.safe_load(src.read_text(encoding="utf-8")) or {}
+    facts = {prog: [" ".join(f["text"].split()) for f in (items or [])] for prog, items in (d.get("facts") or {}).items()}
+    (out_dir / "funfacts.json").write_text(json.dumps({"facts": facts}, ensure_ascii=False), encoding="utf-8")
+    print("Fun facts: " + ", ".join(f"{k} {len(v)}" for k, v in facts.items()))
 
 
 def main():
@@ -241,7 +253,7 @@ def main():
         segments.update(prog.pop("segments"))
         keys |= set(prog["texts"]) - set(segments)
         (out_dir / f"{prog['id']}.json").write_text(json.dumps(prog, ensure_ascii=False), encoding="utf-8")
-        print(f"{prog['id']}: {len(prog['texts'])} Sätze, Varianten: " +
+        print(f"{prog['id']}: {len(prog['texts'])} lines, variants: " +
               ", ".join(f"{v['id']} ~{v['durationMin']} min" for v in prog["variants"]))
     app = yaml.safe_load((CONTENT / "app.yaml").read_text(encoding="utf-8"))
     app_keys = {}
@@ -250,6 +262,7 @@ def main():
         app_keys[k] = kk
         keys.add(kk)
     (out_dir / "app.json").write_text(json.dumps({"lines": app_keys}), encoding="utf-8")
+    build_fun_facts(out_dir)
     if not args.no_audio:
         build_audio(keys, segments)
 

@@ -18,10 +18,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +48,7 @@ import net.linyeir.bloom.R
 import net.linyeir.bloom.content.Program
 import net.linyeir.bloom.engine.PlanBuilder
 import net.linyeir.bloom.engine.PlanOptions
+import net.linyeir.bloom.grow.GrowPlanBuilder
 import kotlin.random.Random
 import net.linyeir.bloom.settings.Dot
 import net.linyeir.bloom.settings.DotState
@@ -62,11 +67,18 @@ fun StartScreen(
     settings: Settings,
     onSettings: () -> Unit,
     onBegin: (programId: String, variantId: String) -> Unit,
+    /** The card Grow shows instead of variants (week and day, or the first pick). */
+    growCard: GrowCard? = null,
+    onBeginGrow: () -> Unit = {},
+    /** The program the menu starts on, for example after returning from Grow's setup. */
+    initialProgramId: String? = null,
+    onProgramChange: (String) -> Unit = {},
 ) {
     val p = LocalPalette.current
-    var programId by rememberSaveable { mutableStateOf(programs.first().id) }
-    val program = programs.first { it.id == programId }
-    var variantId by rememberSaveable(programId) { mutableStateOf(program.variants.first().id) }
+    var programId by rememberSaveable { mutableStateOf(initialProgramId ?: programs.first().id) }
+    val program = programs.firstOrNull { it.id == programId } ?: programs.first()
+    val isGrow = program.id == GrowPlanBuilder.PROGRAM_ID
+    var variantId by rememberSaveable(programId) { mutableStateOf(program.variants.firstOrNull()?.id ?: "") }
     var menuOpen by remember { mutableStateOf(false) }
     val today = remember { LocalDate.now() }
     val freshStart = WeekDots.isFreshStart(today, settings.doneDays)
@@ -81,11 +93,12 @@ fun StartScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Programmwahl als Dropdown (Q72/Q92)
+                // Program menu as a dropdown (Q72, Q92)
                 Box(Modifier.weight(1f)) {
                     Row(
                         Modifier
-                            .background(p.t1, RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(p.t1)
                             .clickable(role = Role.Button) { menuOpen = true }
                             .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -94,23 +107,50 @@ fun StartScreen(
                         Text(program.title, style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.strong)
                         Glyph(GlyphKind.Chevron, p.strong, 18.dp)
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    // Rounded panel as in the mockup: 22 dp corners, soft shadow, rounded rows, current one tinted
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        modifier = Modifier.width(270.dp).padding(horizontal = 8.dp),
+                        offset = DpOffset(0.dp, 8.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        containerColor = p.card,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 10.dp,
+                    ) {
                         programs.forEach { prog ->
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text(prog.title, style = BloomType.cardTitle.copy(fontSize = BloomType.cardTitle.fontSize * 0.86f), color = p.ink)
-                                        Text(prog.subtitle, style = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f), color = p.muted)
+                            val on = prog.id == programId
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 1.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(if (on) p.t1 else Color.Transparent)
+                                    .selectable(selected = on, role = Role.RadioButton) {
+                                        programId = prog.id
+                                        menuOpen = false
+                                        onProgramChange(prog.id)
                                     }
-                                },
-                                onClick = { programId = prog.id; menuOpen = false },
-                            )
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(prog.title, style = BloomType.cardTitle.copy(fontSize = 19.sp), color = p.ink)
+                                Text(prog.subtitle, style = BloomType.body.copy(fontSize = 14.sp, lineHeight = 18.sp), color = p.muted)
+                            }
                         }
                     }
                 }
                 val settingsLabel = stringResource(R.string.settings)
-                IconButton(onClick = onSettings, modifier = Modifier.semantics { contentDescription = settingsLabel }) {
-                    Glyph(GlyphKind.Gear, p.ink, 24.dp)
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(p.card)
+                        .clickable(role = Role.Button, onClick = onSettings)
+                        .semantics { contentDescription = settingsLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph(GlyphKind.Gear, p.ink, 22.dp)
                 }
             }
 
@@ -133,8 +173,9 @@ fun StartScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.todays_practice).uppercase(), style = BloomType.overline, color = p.muted)
-                program.variants.forEach { v ->
-                    // Dauer mit Haltedauer und abgeschalteten Schritten nachrechnen
+                if (isGrow && growCard != null) GrowCardView(growCard)
+                if (!isGrow) program.variants.forEach { v ->
+                    // Recompute the length with the hold length and the steps switched off
                     val minutes = remember(program.id, v.id, settings.holdSeconds, settings.skippedSteps) {
                         val plan = PlanBuilder.build(program, v.id, Random(0), PlanOptions(settings.holdSeconds, settings.skippedSteps))
                         ((plan.totalMs + 30_000) / 60_000).toInt()
@@ -143,7 +184,8 @@ fun StartScreen(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .background(if (selected) p.t2 else p.card, RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(if (selected) p.t2 else p.card)
                             .border(2.dp, if (selected) p.strong else p.line, RoundedCornerShape(22.dp))
                             .clickable(role = Role.RadioButton) { variantId = v.id }
                             .semantics { this.selected = selected }
@@ -162,13 +204,13 @@ fun StartScreen(
 
         Spacer(Modifier.height(16.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SoftButton(stringResource(R.string.begin), onClick = { onBegin(programId, variantId) })
+            SoftButton(stringResource(R.string.begin), onClick = { if (isGrow) onBeginGrow() else onBegin(program.id, variantId) })
         }
         Spacer(Modifier.height(8.dp))
     }
 }
 
-/** Mo–So. Erledigt: vollflächig ohne Rand (Q57), heute: gestrichelter Ring, sonst dünner Ring. */
+/** Monday to Sunday. Done: filled without a ring (Q57), today: dashed ring, otherwise a thin ring. */
 @Composable
 fun WeekDotsRow(dots: List<Dot>, modifier: Modifier = Modifier) {
     val p = LocalPalette.current

@@ -1,6 +1,6 @@
 # Bloom · Concept
 
-Last updated 3 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes. Open work lives in `TODO.md`, and `HANDOVER.md` is the starting point for anyone new to the project. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
+Last updated 3 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes and says nothing about progress. Where things stand is in `HANDOVER.md`, open work and open decisions are in `TODO.md`. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
 
 ## 1. The idea
 
@@ -16,7 +16,7 @@ Bloom invites and never expects. This is the most important rule for every text,
 - No numbers about missed days and no loss framing. After a break of a few days you only see a gentle line like "Today is a lovely place to begin again."
 - Options sound optional ("if it feels good today", "whenever you like"). "Maybe later" is always an equal choice.
 - Humour is warm and takes its cue from the source videos, the Qigong teacher ("that's wonderful", sunshine on your face) and Dr. K ("no smiling", the mind that files a complaint). Nobody makes fun of their own effort, posture or shortcomings.
-- No typical AI phrasing. No puns on the app or mode names ("You're growing"), no pathos ("Every rep counts …"), no bullet-style summaries ("Three moves, taking turns.") and no fake enthusiasm ("Hello!"). Plain, warm lines are welcome: "Okay.", "That's wonderful.", "Let's begin slowly.", "You've got this."
+- No typical AI phrasing. No puns on the app or mode names ("You're growing"), with one exception Linyeir chose: Grow starts with "Here we grow." No pathos ("Every rep counts …"), no bullet-style summaries ("Three moves, taking turns.") and no fake enthusiasm ("Hello!"). Plain, warm lines are welcome: "Okay.", "That's wonderful.", "Let's begin slowly.", "You've got this."
 
 The guide has no name. App and voice are in English. UI strings live in `strings.xml`, a German translation can follow later. Short phrases from the videos are quoted as they are, longer passages are retold in our own words. Praise, transitions and asides come in three or four variants that rotate randomly without repeating the same line twice in a row. Exercise instructions stay fixed.
 
@@ -47,19 +47,21 @@ Move is the classic seven-minute workout after Klika & Jordan (2013), with exact
 
 ### Grow (six-week build-up)
 
-Grow builds up three bodyweight exercises over six weeks, one each for legs, core and arms. The choices are squats, lunges, glute bridges, step-ups and wall sit for legs, crunches, leg raises, dead bug and plank for core, and push-ups (also from the knees or on a bench), dips, pull-ups (only with a bar, starting with negatives at zero) and inverted rows under a table for arms. Wall sit and plank count seconds instead of reps.
+Grow builds up three bodyweight exercises over six weeks, one each for legs, core and arms. The choices are squats, lunges, glute bridges, step-ups and wall sit for legs, crunches, leg raises, dead bug and plank for core, and push-ups (also from the knees or on a bench), dips, pull-ups (marked as needing a bar, starting with negatives at zero) and inverted rows under a table for arms. Wall sit and plank count seconds instead of reps. Every exercise is always offered, and anyone without a bar simply picks another one for arms.
 
 A session starts with a two-minute warm-up and then runs as a circuit of legs, core and arms over five rounds. There is no separate rest. One exercise recovers while the other two are done, with only a ten-second switch countdown in between. The plan is three sessions a week on any days, 18 in total.
 
 At the start you test your maximum for each exercise. Bloom derives the sets from that with a scheme based on the research (see appendix C). Sets one to four sit between 45 and 75 percent of the maximum, depending on the week, and end with two to four reps in reserve. Set five is "as many as feel clean, at least X" and measures progress. You retest after weeks two and four and at the end of week six. If set five clearly beats the target or you report "easy", the next session goes up by five percent. If you fall short or report "tough", the session is repeated. The exact values are in `content/programs/grow.yaml`.
 
-The screen shows the target number in large type, with subtle + and − buttons everywhere. On the last set the recommended number is prefilled. The voice only names the exercise, numbers appear only on screen. Progress stays minimal, "Week 3 · Day 2" on the start screen and "Squats: 18 → 26" on test days, without charts. After six weeks you see a before and after and can either continue with the new maximum or pick other exercises.
+The screen shows the target number in large type, with subtle + and − buttons everywhere. On the last set the recommended number is prefilled. A set ends when you tap "Done" (or press "next" on headphones or the lock screen), then the switch screen counts down ten seconds with three soft ticks and shows what comes next, its number and its form hint. "Ready" skips the rest of the countdown. Plank and wall sit have a small timer: in sets one to four it counts down from the target with ticks and the gong at the end, in the last set and on check-ins it counts up until you stop it, and the seconds become the result. The voice only names the exercise ("Next up, squats."), adds a start line before the first set and "Last round." before the last round, and numbers appear only on screen.
+
+The first time, "Begin" opens "Pick your three" and then "Your starting point", where a guess is fine, and "Start week 1" begins the first session right away. Check-ins after weeks two and four and at the end are short sessions of their own: warm-up, a line that explains them, each exercise once with as many clean reps as feel good, then the new numbers as "Squats  18 → 26". While the closing line of a session plays, the screen already asks "How did today feel?" with Easy, Just right and Tough. A session that is ended early still counts as a day after the halfway point, but leaves the plan as it is, so the same session comes again. Progress stays minimal, "Week 3 · Day 2" or "Check-in" on the start screen, without charts. After six weeks you see "Six weeks." with the before and after, and can either start another round with the same exercises from the new maximum or pick new exercises. The whole cycle is stored on the device.
 
 ### Settle (autogenic training)
 
 Settle is the basic course of autogenic training after J. H. Schultz, always complete and without a week-by-week learning path, about 13 minutes long. The formulas are in the first person. The voice says each one three times, you repeat it silently, and "I am completely calm." comes in between.
 
-The sequence is arrive, calm, heaviness (right arm, then left arm, then arms and legs), warmth in the same order, heartbeat ("My heartbeat is calm and steady."), breath, stomach ("My stomach is flowing warm."), forehead ("My forehead is pleasantly cool."), a minute of rest and finally coming back with fists, firm arms, a deep breath and open eyes. The heartbeat and forehead formulas can be switched off, without any explanatory text about medical conditions. The screen looks like the meditation and also shows the current formula to read along.
+The sequence is arrive, calm, heaviness (right arm, then left arm, then arms and legs), warmth in the same order, heartbeat ("My heartbeat is calm and steady."), breath, belly ("My belly is pleasantly warm."), forehead ("My forehead is pleasantly cool."), a minute of rest and finally coming back with fists, firm arms, a deep breath and open eyes. The heartbeat and forehead formulas can be switched off, without any explanatory text about medical conditions. The screen looks like the meditation, with the step name at the top, a small mark per formula (the current one longer), and the current formula in large type to read along. The controls are pause, next formula and finish early. Finishing early jumps to coming back, so a session always ends with fists, firm arms and open eyes. The breathing circle takes the colour of the formula and fades between them: lilac for calm, heaviness and rest, peach for warmth and the belly, a peach glow for the heartbeat, mint for the breath and mint with a cool core for the forehead.
 
 ## 4. During a session
 
@@ -69,7 +71,7 @@ The session keeps running in a foreground service, also when the screen is locke
 
 While a session runs, Bloom turns on its own Do Not Disturb rule that only lets media through. Calls, repeat callers, messages and alarms wait. Afterwards Android restores the previous state by itself. Bloom also sets the media volume to the stored level and restores it afterwards. Voice and gong have separate sliders, the media channel follows the louder one and the other is lowered relative to it. If you adjust the volume during a session, Bloom remembers the new level. If the app crashes, it cleans up the rule and the volume on the next start.
 
-Ending a session after the halfway point still leads to the done screen and the day counts. Before that you go back to the start. Optionally the phone vibrates with the gong.
+Ending a session after the halfway point still leads to the done screen and the day counts. Before that you go back to the start. Either way a line that is still playing fades out instead of stopping mid-word. Optionally the phone vibrates with the gong.
 
 ## 5. Around the sessions
 
@@ -77,13 +79,13 @@ Ending a session after the halfway point still leads to the done screen and the 
 
 **Week dots.** One dot per day from Monday to Sunday, no matter which program. Done days are filled, today is dashed. The dots can be hidden, done days are still stored quietly. After a break of at least two days the gentle restart line appears.
 
-**Done screen.** Vertically centred, with the flower from the icon, "Lovely.", one line of confirmation and a fun fact that fits the program. "Back home" is a text link with an arrow, not a big button. Fun facts are short, friendly, make no health promises and each has a checked source (`content/drafts/funfacts.md`).
+**Done screen.** Vertically centred, with the flower from the icon, "Lovely.", one line of confirmation and a fun fact that fits the program. "Back home" is a text link with an arrow, not a big button. Fun facts are short, friendly and positive and each has a checked source. They live in `content/funfacts.yaml`, one list per program, and the same fact does not come back until the others of that program were shown. They never talk about death or illness. A warm, slightly loose wording beats a precise but grim one.
 
-**Reminder.** A quiet notification without sound at the chosen time on chosen weekdays. It shows a small single-colour flower and a rotating line such as "Good morning, sunshine." or "Hello, you. Bloom is here whenever you like." Tapping it opens the start screen, "Begin" starts Wake right away. If you have already practised that day there is no reminder, and there is never a second one.
+**Reminder.** A quiet notification without sound at the chosen time on chosen weekdays. The time is picked on two soft wheels for hours and minutes in five-minute steps, in Bloom's own style rather than the system dialog. It shows a small single-colour flower and a rotating line such as "Good morning, sunshine." or "Hello, you. Bloom is here whenever you like." Tapping it opens the start screen, "Begin" starts Wake right away. If you have already practised that day there is no reminder, and there is never a second one.
 
 **Onboarding.** Seven steps, all changeable later and each with "Skip": welcome (how the morning can feel, not what the app does), colours with live preview, week dots yes or no ("I like dots" / "Keep it simple"), reminder with time and days, quiet mode with the Android permission, voice choice between Bella and Nicole with a short sample each, and volume with separate samples for voice and gong. Each step continues with a text link and arrow at the bottom right instead of large buttons.
 
-**Settings.** Groups without boxes, separated only by spacing and thin lines. Reminder, quiet mode, keep screen on, vibration, hold length, voice and volumes, colours, week dots, the single steps of Wake, and for Settle the whole sequence as a list with durations on the left, switches for heartbeat and forehead, and the total below.
+**Settings.** Groups without boxes, separated only by spacing and thin lines. Reminder, quiet mode, keep screen on, vibration, hold length, voice and volumes, colours, week dots, the single steps of Wake, and for Settle the whole sequence as a list with durations on the left, switches for heartbeat and forehead, and the total below. A Grow group shows the current cycle with its three exercises and offers "Pick new exercises", which starts six new weeks only once "Start week 1" is tapped. Backup saves the settings, the done days and the Grow cycle as one file and restores them after asking. About Bloom shows the version, the licences, where the voices and routines come from, and a link to the source code.
 
 ## 6. Visual design
 
@@ -97,7 +99,7 @@ Mockups of all screens live in the design canvas "Morning App Mockup". An export
 
 ## 7. Voice and audio
 
-All spoken lines are generated ahead of time on a PC and shipped as audio files. The engine is Chatterbox (MIT) running on an RTX 5070 Ti. The voice references are short clips of the synthetic Kokoro voices af_bella and af_nicole (Apache-2.0), so no real person's voice is involved. Both voices are in the app and can be chosen in onboarding or settings, which adds roughly 5 to 8 MB to the APK. There are three moods (calm, neutral, warm), and the takes are used raw without post-processing. Kokoro on its own sounded slightly uncanny and Orpheus sounded worse, so both were dropped.
+All spoken lines are generated ahead of time on a PC and shipped as audio files. The engine is Chatterbox (MIT) running on an RTX 5070 Ti. The voice references are short clips of the synthetic Kokoro voices af_bella and af_nicole (Apache-2.0), so no real person's voice is involved. Both voices are in the app and can be chosen in onboarding or settings, which adds roughly 5 to 8 MB to the APK. The chosen voice speaks in all four programs. There are three moods (calm, neutral, warm), and the takes are used raw without post-processing. Kokoro on its own sounded slightly uncanny and Orpheus sounded worse, so both were dropped.
 
 The texts live in `content/programs/*.yaml`. The path to the finished app is:
 
@@ -108,7 +110,7 @@ The texts live in `content/programs/*.yaml`. The path to the finished app is:
 
 Some lines kept coming out wrong for one voice, for example with a word over-stressed or a short line split into two sentences. For these, `generate_audio.py` can use gentler settings (`TWEAKS`) or an alternative wording (`SPEAK_AS`) for a single line and voice without changing its key, and `squeeze_pauses.py` can shorten a long pause inside a take and save it as a new take.
 
-The app synthesises the gong and countdown tones in code, so there are no sound files and no licensing questions.
+The app synthesises the gong and countdown tones in code, so there are no sound files and no licensing questions. The gong uses the inharmonic partials of a gong or singing bowl rather than harmonic ones, which sound like a piano. Each partial is a pair of slightly detuned tones that beat slowly, the strike is soft and the upper partials bloom a moment later. `tools/gong.py` renders the same sound as a WAV file, so changes can be judged by ear before building. The app builds the gong in the background at start, so the first one of a session is on time.
 
 ## 8. Technology
 
@@ -116,19 +118,12 @@ The app synthesises the gong and countdown tones in code, so there are no sound 
 - **Architecture.** Hand-wired dependencies in an `AppContainer`, state through coroutines and StateFlow. The session lives in `SessionController`, outside the UI.
 - **Content.** Programs consist of variants, sections and steps (`guided`, `hold`, `transition`, `stillness`, `interval`, `circuit`). Steps carry timed cues, pools and sounds. The format is described in `content/SCHEMA.md`.
 - **Engine.** `PlanBuilder` turns a program and the settings into a sequence, `SessionEngine` is a testable state machine without its own clock. Time comes in from a monotonic clock. After the process dies, no session restarts by itself.
-- **Storage.** Jetpack DataStore on the device, no cloud backup. Export and import are planned for later.
+- **Grow.** `GrowPlanner` holds the rules of the six weeks (targets, adaptation, check-ins) without any Android code. `GrowPlanBuilder` turns the next session or check-in into a normal session plan, so Grow shares the background session, media controls, quiet mode and volume handling with the other programs. Set steps wait for "Done" instead of a timer. The cycle is stored as one JSON value in its own DataStore.
+- **Storage.** Jetpack DataStore on the device, no cloud backup. A backup is one readable JSON file (done days as dates) that the user saves and opens through the system file picker. Missing fields keep their defaults, values out of range are brought back into range, so an older or hand-edited file cannot break the app.
 - **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
 - **Tests.** Unit tests for the engine, the planner, week dots and reminder times. The UI is tested by hand on the Fairphone.
 - **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. The signing key stays on the PC. Forgejo Actions might take over later.
-- **Releases.** Tags `vX.Y.Z`, an upload script for Forgejo releases, installs and updates through Obtainium. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
-
-## 9. Where things stand
-
-Done and in the code: content and audio tools for all four modes, the engine with tests, start, session, meditation and done screens, the background session with media controls, quiet mode, volume handling, week dots, the reminder, seven-step onboarding and the settings. Wake, Move and Settle run on the engine. Grow has its content but no planner and no screens yet.
-
-Only the first milestone has been built so far (debug APK from 28 September). Everything after that is written but has never been compiled. Takes are chosen for all 228 lines in both voices, but the audio in the app is still the September build. The figure style and the mockups for every screen are finished, the figure puppet is not in the app yet.
-
-What comes next is in `TODO.md`.
+- **Releases.** `tools/release.sh X.Y.Z` raises the version, builds the signed APK, tags `vX.Y.Z`, pushes and uploads the APK as a Forgejo release, which Obtainium picks up. `--dry-run` shows what would happen. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
 
 ## Appendix A. Where the Wake exercises come from
 
@@ -193,4 +188,4 @@ The well-known "Just 6 Weeks" pattern (for example 12-15-12-11-17+) fits this: s
 | 3 | 5 to 6 | from 60 up to 75 % | at least 70 to 80 % |
 | Final test | | before and after | |
 
-Open question: whether a pull-up bar is available decides if pull-ups are offered by default.
+Pull-ups are always offered and marked as needing a bar.

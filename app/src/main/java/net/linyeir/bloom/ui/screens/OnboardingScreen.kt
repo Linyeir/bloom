@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -64,7 +65,7 @@ import net.linyeir.bloom.ui.theme.Palettes
 
 private const val STEPS = 7
 
-/** Onboarding in sechs Schritten (Q39, Q57). Alles ist später in den Einstellungen änderbar. */
+/** Onboarding in seven steps (Q39, Q57, Q100). Everything can be changed later in the settings. */
 @Composable
 fun OnboardingScreen(c: AppContainer, s: Settings) {
     val p = LocalPalette.current
@@ -77,7 +78,7 @@ fun OnboardingScreen(c: AppContainer, s: Settings) {
         step = 5
     }
 
-    // Zurück aus den Android-Einstellungen für „Bitte nicht stören“
+    // Back from the Android settings for Do Not Disturb
     LifecycleResumeEffect(waitingForQuiet) {
         if (waitingForQuiet) {
             waitingForQuiet = false
@@ -217,7 +218,7 @@ private fun ColumnScope.Welcome() {
     )
 }
 
-/** Palettenwahl mit Live-Vorschau: Die ganze Zeile wird bei Auswahl getönt (Q57). */
+/** Palette choice with a live preview: the whole row takes the tint when chosen (Q57). */
 @Composable
 private fun PaletteStep(selected: String, onPick: (String) -> Unit) {
     Heading(stringResource(R.string.onb_palette_title), stringResource(R.string.onb_palette_text))
@@ -233,7 +234,8 @@ fun PaletteChoices(selected: String, onPick: (String) -> Unit) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(if (on) option.t1 else Color.Transparent, RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(if (on) option.t1 else Color.Transparent)
                     .selectable(selected = on, role = Role.RadioButton) { onPick(option.id) }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -253,7 +255,7 @@ fun PaletteChoices(selected: String, onPick: (String) -> Unit) {
     }
 }
 
-/** Kleines App-Icon in der jeweiligen Palette. */
+/** Small app icon in the given palette. */
 @Composable
 private fun PaletteIcon(option: BloomPalette) {
     Box(Modifier.size(56.dp).background(option.bg, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
@@ -284,7 +286,7 @@ private fun DotsStep(on: Boolean, onPick: (Boolean) -> Unit) {
 private fun HelloStep(s: Settings, c: AppContainer) {
     val p = LocalPalette.current
     Heading(stringResource(R.string.onb_hello_title), stringResource(R.string.onb_hello_text))
-    // Vorschau der Benachrichtigung
+    // Preview of the notification
     Row(
         Modifier.fillMaxWidth().background(p.card, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,7 +306,7 @@ private fun HelloStep(s: Settings, c: AppContainer) {
     DayPicker(s.reminderDays, { days -> c.settings.update { it.copy(reminderDays = days) } })
 }
 
-/** Einfarbiges Blümchen wie in der Benachrichtigung. */
+/** Single-colour little flower, as in the notification. */
 @Composable
 private fun MonoFlower(size: androidx.compose.ui.unit.Dp) {
     val p = LocalPalette.current
@@ -326,7 +328,7 @@ private fun QuietStep() {
             val u = size.width / 140f
             drawCircle(p.a3, 62 * u, Offset(70 * u, 70 * u))
             val moon = androidx.compose.ui.graphics.Path().apply {
-                // Sichel aus zwei Kreisen
+                // Crescent from two circles
                 addOval(androidx.compose.ui.geometry.Rect(Offset(64 * u, 72 * u), 34 * u))
             }
             val cut = androidx.compose.ui.graphics.Path().apply {
@@ -349,7 +351,7 @@ private fun VolumeStep(s: Settings, c: AppContainer) {
     SoundControls(s, c, showVoiceChoice = false)
 }
 
-/** Stimmwahl (Q91): beide Stimmen mit demselben kurzen Satz, Antippen wählt und spielt ab. */
+/** Voice choice (Q91): both voices with the same short line, a tap chooses and plays. */
 @Composable
 private fun VoiceStep(s: Settings, c: AppContainer) {
     Heading(stringResource(R.string.onb_voice_title), stringResource(R.string.onb_voice_text))
@@ -383,7 +385,8 @@ fun VoiceChoices(s: Settings, c: AppContainer) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(if (on) p.t1 else Color.Transparent, RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(if (on) p.t1 else Color.Transparent)
                     .selectable(selected = on, role = Role.RadioButton) {
                         c.settings.update { it.copy(voice = id) }
                         play(id)
@@ -404,8 +407,8 @@ fun VoiceChoices(s: Settings, c: AppContainer) {
 }
 
 /**
- * Stimme wählen, Hörproben und Regler für Stimme und Gong (Onboarding Schritt 6 und Einstellungen).
- * Werte werden beim Loslassen gespeichert.
+ * Voice choice, samples and sliders for voice and gong (onboarding step 7 and settings).
+ * Values are saved when a slider is let go.
  */
 @Composable
 fun SoundControls(s: Settings, c: AppContainer, showVoiceChoice: Boolean = true) {

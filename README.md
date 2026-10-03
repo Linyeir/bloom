@@ -18,7 +18,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 |---|---------|-----------|------|
 | 🌅 | **Wake** | Qigong, five stretches, optional morning yoga, and a short stillness meditation (Kaya Sthairyam) | 25 or 35 min |
 | 🏃 | **Move** | The classic seven-minute workout, twelve exercises with short breathers | about 8 min |
-| 🌱 | **Grow** | A six-week bodyweight build-up for legs, core and arms that adapts to how you are doing | about 20 min *(in progress)* |
+| 🌱 | **Grow** | A six-week bodyweight build-up for legs, core and arms that adapts to how you are doing | about 20 min |
 | 🌙 | **Settle** | Autogenic training, the classic basic course in six formulas | about 13 min |
 
 ## What makes it different
@@ -41,7 +41,10 @@ tools/setup_android.sh            # once
 tools/build_apk.sh                # translate content, run tests, build a debug APK
 tools/build_apk.sh --install      # also install it on a phone connected over USB
 tools/build_apk.sh --release      # signed release APK, needs keystore.properties
+tools/release.sh 0.2.0            # bump the version, build, tag, push and publish on Forgejo
 ```
+
+`tools/release.sh` needs a clean tree on `main`, `keystore.properties` and a Forgejo token in `~/.config/bloom/forgejo-token` (or `$FORGEJO_TOKEN`). Add `--dry-run` to see what it would do. Release notes come from `release-notes.md` if it exists, otherwise from the commit subjects since the last tag.
 
 Requirements on the phone: Android 12 or newer.
 
