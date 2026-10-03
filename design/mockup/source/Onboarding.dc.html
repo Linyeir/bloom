@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloom onboarding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{rootStyle}}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; gap: 20px">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}">
+      <button aria-label="Back" onClick="{{back}}" style="{{iconBtn}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+    </sc-if>
+    <sc-if value="{{noBack}}" hint-placeholder-val="{{ true }}"><div style="width: 44px"></div></sc-if>
+    <div style="display: flex; gap: 8px" aria-label="{{progressLabel}}">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><div style="{{d.style}}"></div></sc-for>
+    </div>
+    <sc-if value="{{hasSkip}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{next}}" style="{{skipBtn}}">Skip</button>
+    </sc-if>
+    <sc-if value="{{noSkip}}" hint-placeholder-val="{{ false }}"><div style="width: 44px"></div></sc-if>
+  </div>
+
+  <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center">
+    <svg width="168" height="168" viewBox="0 0 108 108" aria-hidden="true">
+      <circle cx="63.4" cy="78.9" r="12" fill="{{p.t1}}"></circle><circle cx="44.6" cy="78.9" r="12" fill="{{p.t1}}"></circle>
+      <circle cx="69.2" cy="61.1" r="12" fill="{{p.a1}}"></circle><circle cx="38.8" cy="61.1" r="12" fill="{{p.a1}}"></circle>
+      <circle cx="54" cy="50" r="12" fill="{{p.t25}}"></circle>
+      <circle cx="54" cy="66" r="10" fill="{{p.t3}}"></circle><circle cx="54" cy="66" r="5" fill="{{p.strong}}"></circle>
+      <rect x="10" y="70" width="88" height="30" fill="{{p.bg}}"></rect>
+      <path d="M22 70 H86" stroke="{{p.strong}}" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M38 78 H70" stroke="{{p.a1}}" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M46 85 H62" stroke="{{p.t1}}" stroke-width="3" stroke-linecap="round"></path>
+    </svg>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 44px">Bloom</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.55; color: {{p.muted}}; max-width: 300px">Wake up in your body before the day asks anything of you. Looser shoulders, a softer back, a calmer mind, and half an hour that belongs only to you.</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Pick your colours</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">Everything in Bloom follows this palette, the icon too.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{paletteOptions}}" as="o" hint-placeholder-count="3">
+        <button aria-pressed="{{o.selected}}" onClick="{{o.pick}}" style="{{o.rowStyle}}">
+          <div style="{{o.ringStyle}}">
+            <svg width="56" height="56" viewBox="0 0 108 108" aria-hidden="true">
+              <rect width="108" height="108" rx="30" fill="{{o.c.bg}}"></rect>
+              <circle cx="69.2" cy="61.1" r="12" fill="{{o.c.a1}}"></circle><circle cx="38.8" cy="61.1" r="12" fill="{{o.c.a1}}"></circle>
+              <circle cx="54" cy="50" r="12" fill="{{o.c.t25}}"></circle>
+              <circle cx="54" cy="66" r="10" fill="{{o.c.t3}}"></circle>
+              <rect x="10" y="70" width="88" height="24" fill="{{o.c.bg}}"></rect>
+              <path d="M22 70 H86" stroke="{{o.c.strong}}" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+            <span style="font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 600">{{o.name}}</span>
+            <div style="display: flex; gap: 6px">
+              <span style="{{o.sw1}}"></span><span style="{{o.sw2}}"></span><span style="{{o.sw3}}"></span>
+            </div>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Your week, as little dots</h2>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 8px 4px">
+      <sc-for list="{{weekPreview}}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="{{d.style}}"></div>
+          <div style="font-size: 12px; font-weight: 600; color: {{p.muted}}">{{d.label}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <button aria-pressed="{{dotsOn}}" onClick="{{pickDotsOn}}" style="{{dotsOnStyle}}">I like dots</button>
+      <button aria-pressed="{{dotsOff}}" onClick="{{pickDotsOff}}" style="{{dotsOffStyle}}">Keep it simple</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">A morning hello?</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">One quiet notification on the days you choose.</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 20px; background: {{p.card}}; box-shadow: 0 2px 10px rgba(60, 40, 70, 0.08)">
+      <svg width="28" height="28" viewBox="0 0 108 108" aria-hidden="true">
+        <circle cx="69.2" cy="61.1" r="12" fill="{{p.muted}}"></circle><circle cx="38.8" cy="61.1" r="12" fill="{{p.muted}}"></circle>
+        <circle cx="54" cy="50" r="12" fill="{{p.ink}}"></circle>
+        <rect x="10" y="70" width="88" height="24" fill="{{p.card}}"></rect>
+        <path d="M22 70 H86" stroke="{{p.ink}}" stroke-width="6" stroke-linecap="round"></path>
+      </svg>
+      <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+        <div style="font-size: 13px; color: {{p.muted}}">Bloom · 6:45</div>
+        <div style="font-size: 15px; font-weight: 700">Good morning, sunshine.</div>
+        <div style="font-size: 14px; color: {{p.muted}}">A soft stretch is here, if it feels good today.</div>
+        <div style="font-size: 14px; font-weight: 700; color: {{p.strong}}; margin-top: 6px">Begin</div>
+      </div>
+    </div>
+    <label style="display: flex; justify-content: space-between; align-items: center; font-size: 16px">
+      <span>Time</span>
+      <input type="time" value="06:45" style="{{inputStyle}}">
+    </label>
+    <div style="display: flex; justify-content: space-between">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button aria-pressed="{{d.on}}" aria-label="{{d.full}}" onClick="{{d.flip}}" style="{{d.style}}">{{d.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+    <div style="display: flex; justify-content: center">
+      <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+        <circle cx="70" cy="70" r="62" fill="{{p.a3}}"></circle>
+        <path d="M88 40 A34 34 0 1 0 100 88 A28 28 0 1 1 88 40 Z" fill="{{p.a1}}" stroke="{{p.strong}}" stroke-width="3" stroke-linejoin="round"></path>
+        <circle cx="46" cy="44" r="3" fill="{{p.strong}}"></circle><circle cx="106" cy="60" r="2.5" fill="{{p.strong}}"></circle><circle cx="36" cy="92" r="2" fill="{{p.strong}}"></circle>
+      </svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Quiet while you practise</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">Calls and messages can wait for half an hour. Afterwards everything goes back to how it was. Android asks you once to allow this.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s6}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Pick a voice</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">You can change this anytime in settings. Both say the same lines.</p>
+    </div>
+    <div role="radiogroup" aria-label="Voice" style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{voices}}" as="v" hint-placeholder-count="2">
+        <div style="{{v.row}}">
+          <button aria-label="{{v.playLabel}}" onClick="{{v.pick}}" style="{{v.btn}}">
+            <sc-if value="{{v.idle}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+            <sc-if value="{{v.on}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg></sc-if>
+          </button>
+          <button role="radio" aria-checked="{{v.selected}}" onClick="{{v.pick}}" style="{{v.label}}">
+            <span style="font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 600">{{v.name}}</span>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{s7}}" hint-placeholder-val="{{ false }}">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">A comfy volume</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">This is the voice that guides you. Bloom remembers the volume and sets it for you each morning.</p>
+    </div>
+    <sc-for list="{{sounds}}" as="snd" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 17px; font-weight: 700">{{snd.name}}</div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <button aria-label="{{snd.playLabel}}" onClick="{{snd.toggle}}" style="{{snd.btn}}">
+            <sc-if value="{{snd.idle}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+            <sc-if value="{{snd.on}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg></sc-if>
+          </button>
+          <input type="range" min="0" max="100" value="{{snd.value}}" aria-label="{{snd.sliderLabel}}" style="flex-grow: 1; accent-color: {{p.strong}}">
+        </div>
+        <div style="font-size: 14px; color: {{p.muted}}">{{snd.hint}}</div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="display: flex; justify-content: flex-end; min-height: 48px">
+    <button onClick="{{next}}" style="{{nextBtn}}">
+      <span>{{primaryLabel}}</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"int","min":1,"max":7,"default":1},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { palette: 'lavender', dots: true, playing: null, voice: 'bella', speaking: null, days: [true, true, true, true, true, false, false] };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var P = {
+      lavender: { name: 'Lavender', bg: '#FBF5EE', card: '#FFFBF6', ink: '#3E3550', muted: '#6B6279', strong: '#6B579C', a1: '#D9CCF4', a2: '#F9D3BA', a3: '#D3EEDF', line: '#EAE0D6', t1: '#EDE6FA', t25: '#C8B9EC', t3: '#B7A5E3' },
+      rose: { name: 'Rosé', bg: '#FCF4EF', card: '#FFFAF6', ink: '#4A3338', muted: '#775E63', strong: '#984A5A', a1: '#F4CDD3', a2: '#D6E5CE', a3: '#FAEBB6', line: '#EEE0D8', t1: '#FBE3E7', t25: '#ECB8C1', t3: '#E3A3AE' },
+      sky: { name: 'Sky', bg: '#F8F5EF', card: '#FFFCF8', ink: '#2E3950', muted: '#5E6780', strong: '#47629A', a1: '#CCE0F5', a2: '#E2D4F2', a3: '#FBDABD', line: '#E5E1DA', t1: '#E4EFFA', t25: '#B9D2EF', t3: '#A5C3E8' }
+    };
+    var p = P[st.palette];
+    var step = st.step || Number(this.props.step) || 1;
+    var go = function (n) { self.setState({ step: Math.max(1, Math.min(7, n)) }); };
+    var labels = { 1: 'Let\'s go', 2: 'Next', 3: 'Next', 4: 'Allow', 5: 'Open settings', 6: 'Next', 7: 'Done' };
+    var choice = function (on) {
+      return 'height: 56px; border-radius: 28px; cursor: pointer; font-family: inherit; font-size: 17px; font-weight: 700; color: ' + p.ink + '; background: ' + (on ? p.a1 : 'transparent') + '; border: 2px solid ' + (on ? p.strong : p.line);
+    };
+    var dot = function (kind) {
+      var base = 'width: 30px; height: 30px; border-radius: 15px; box-sizing: border-box; ';
+      if (kind === 'done') return base + 'background: ' + p.t3;
+      if (kind === 'today') return base + 'border: 2px dashed ' + p.strong;
+      return base + 'border: 2px solid ' + p.line;
+    };
+    var dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    var heights = [10, 18, 28, 20, 36, 44, 30, 22, 38, 26, 16, 30, 40, 24, 14, 22, 12, 8];
+    return {
+      p: p,
+      rootStyle: 'width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: ' + p.bg + '; color: ' + p.ink + '; font-family: Nunito, "Trebuchet MS", sans-serif',
+      s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4, s5: step === 5, s6: step === 6, s7: step === 7,
+      hasBack: step > 1, noBack: step === 1,
+      back: function () { go(step - 1); },
+      next: function () { go(step + 1); },
+      progressLabel: 'Step ' + step + ' of 7',
+      dots: [1, 2, 3, 4, 5, 6, 7].map(function (i) {
+        return { style: 'height: 8px; border-radius: 4px; width: ' + (i === step ? 22 : 8) + 'px; background: ' + (i <= step ? p.strong : p.line) };
+      }),
+      primaryLabel: labels[step],
+      hasSkip: step < 7, noSkip: step === 7,
+      skipBtn: 'height: 44px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; color: ' + p.muted,
+      nextBtn: 'display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; color: ' + p.strong,
+      paletteOptions: ['lavender', 'rose', 'sky'].map(function (k) {
+        var c = P[k]; var sel = st.palette === k;
+        var sw = function (col) { return 'width: 18px; height: 18px; border-radius: 9px; display: block; background: ' + col; };
+        return {
+          c: c, name: c.name, selected: sel,
+          pick: function () { self.setState({ palette: k }); },
+          rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 10px 14px; border: none; border-radius: 26px; background: ' + (sel ? c.t1 : 'transparent') + '; cursor: pointer; font-family: inherit; color: ' + p.ink + '; text-align: left',
+          ringStyle: 'display: flex',
+          sw1: sw(c.a1), sw2: sw(c.a2), sw3: sw(c.a3)
+        };
+      }),
+      weekPreview: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (l, i) {
+        var kind = [ 'done', 'done', 'none', 'done', 'today', 'none', 'none' ][i];
+        return { label: l, style: st.dots ? dot(kind) : dot('none') };
+      }),
+      dotsOn: st.dots, dotsOff: !st.dots,
+      pickDotsOn: function () { self.setState({ dots: true }); },
+      pickDotsOff: function () { self.setState({ dots: false }); },
+      dotsOnStyle: choice(st.dots), dotsOffStyle: choice(!st.dots),
+      days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (l, i) {
+        var on = st.days[i];
+        return {
+          label: l, full: dayNames[i], on: on,
+          style: 'width: 40px; height: 40px; border-radius: 20px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid ' + (on ? p.strong : p.line) + '; background: ' + (on ? p.strong : 'transparent') + '; color: ' + (on ? '#FFFDF9' : p.muted),
+          flip: function () { var n = st.days.slice(); n[i] = !on; self.setState({ days: n }); }
+        };
+      }),
+      voices: [['bella', 'Bella'], ['nicole', 'Nicole']].map(function (x) {
+        var sel = st.voice === x[0], on = st.speaking === x[0];
+        return {
+          name: x[1], selected: sel, on: on, idle: !on,
+          playLabel: (on ? 'Stop ' : 'Play ') + x[1] + ' sample',
+          pick: function () { self.setState({ voice: x[0], speaking: on ? null : x[0] }); },
+          row: 'display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 26px; background: ' + (sel ? p.t1 : 'transparent'),
+          label: 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex-grow: 1; border: none; background: transparent; cursor: pointer; padding: 0; font-family: inherit; text-align: left; color: ' + p.ink,
+          btn: 'width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (on ? p.strong : p.card) + '; color: ' + (on ? '#FFFDF9' : p.strong)
+        };
+      }),
+      inputStyle: 'font-family: inherit; font-size: 17px; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid ' + p.line + '; background: ' + p.card + '; color: ' + p.ink,
+      sounds: [
+        { key: 'voice', name: 'Voice', value: 70, hint: '“Good morning. Open your palms, and breathe in…”' },
+        { key: 'gong', name: 'Gong', value: 55, hint: 'The soft chime between exercises.' }
+      ].map(function (x) {
+        var on = st.playing === x.key;
+        return Object.assign({}, x, {
+          on: on, idle: !on,
+          playLabel: (on ? 'Stop ' : 'Play ') + x.name.toLowerCase() + ' sample',
+          sliderLabel: x.name + ' volume',
+          toggle: function () { self.setState({ playing: on ? null : x.key }); },
+          btn: 'width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (on ? p.strong : p.t1) + '; color: ' + (on ? '#FFFDF9' : p.strong)
+        });
+      }),
+      playLabel: st.playing ? 'Pause sample' : 'Play sample',
+      togglePlay: function () { self.setState({ playing: !st.playing }); },
+      playBtn: 'width: 72px; height: 72px; border-radius: 36px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.strong + '; color: #FFFDF9',
+      bars: heights.map(function (h) { return { style: 'width: 6px; border-radius: 3px; height: ' + h + 'px; background: ' + (st.playing ? p.strong : p.a1) }; }),
+      primaryBtn: 'width: 100%; height: 60px; border-radius: 30px; border: none; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; background: ' + p.strong + '; color: #FFFDF9',
+      secondaryBtn: 'width: 100%; height: 44px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; color: ' + p.muted,
+      iconBtn: 'width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; color: ' + p.ink
+    };
+  }
+}
+</script>
+</body>
+</html>

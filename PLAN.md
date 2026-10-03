@@ -1,6 +1,6 @@
 # Bloom · Concept
 
-Last updated 2 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes. Open work lives in `TODO.md`. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
+Last updated 3 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes. Open work lives in `TODO.md`, and `HANDOVER.md` is the starting point for anyone new to the project. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
 
 ## 1. The idea
 
@@ -91,9 +91,9 @@ Bloom is light only, in soft pastels without pure white, like morning light. The
 
 The icon is flower E: big round petals cut by the horizon, three petals visible, one hue told apart only by tints. It follows the chosen palette, and there is a single-colour version for themed icons on Android 13 and later. The SVGs are in `design/icon/`.
 
-Every exercise gets a small animated figure in style I, based on the reference images in `sources/yoga-poses/`: profile view, soft gradients without outlines, long limbs, a bun, closed eyes, natural skin, outfit and mat in palette tints, a light backdrop shape and a plant. The arms still need some refinement. Technically it is a jointed puppet built from vector paths. Two to four poses per exercise describe the joint angles, and the app interpolates between them. The meditation and Settle show the breathing circle instead of a figure.
+Every exercise gets a small animated figure in style I, based on the reference images in `sources/yoga-poses/`. She faces left in profile and is drawn from filled shapes with soft diagonal gradients and no outlines: slim long limbs, a bun, closed eyes, natural skin, a sports bra and high-waisted leggings with a slightly darker waistband. Hip and thigh are one organic shape, the far limbs are a shade darker than the near ones, and the palms meet above the head with a hint of fingers. Outfit and mat take the palette (`t25` to `fig` to `strong`), the hair stays a dark plum, and behind her sit a soft blob in `dim`, ghost leaves in `t1`, tall teal leaves and a small potted plant. Two reference drawings, Stretching Palms and a high lunge, are in `design/figure/`. Technically it is a jointed puppet built from vector paths. Two to four poses per exercise describe the joint angles, and the app interpolates between them. The meditation and Settle show the breathing circle instead of a figure.
 
-Mockups of all screens live in the design canvas "Morning App Mockup".
+Mockups of all screens live in the design canvas "Morning App Mockup". An export with a picture of every screen and the mockup sources is in `design/mockup/`.
 
 ## 7. Voice and audio
 
@@ -106,13 +106,15 @@ The texts live in `content/programs/*.yaml`. The path to the finished app is:
 3. On the review page (`review_takes.sh`) you pick a take per line, trim its start or end, or mark it as "redo" with a note. The page works in small batches of about ten lines and shows progress per voice.
 4. `build_content.py` turns the YAML into JSON for the app and converts the chosen takes to Opus (mono, 32 kbit/s). Countdowns are generated as one sentence and cut into single numbers at their pauses at this point.
 
+Some lines kept coming out wrong for one voice, for example with a word over-stressed or a short line split into two sentences. For these, `generate_audio.py` can use gentler settings (`TWEAKS`) or an alternative wording (`SPEAK_AS`) for a single line and voice without changing its key, and `squeeze_pauses.py` can shorten a long pause inside a take and save it as a new take.
+
 The app synthesises the gong and countdown tones in code, so there are no sound files and no licensing questions.
 
 ## 8. Technology
 
 - **Platform.** Kotlin, Jetpack Compose, a single activity. `minSdk` 31, `targetSdk` 36. Package `net.linyeir.bloom`, debug builds add `.debug`.
 - **Architecture.** Hand-wired dependencies in an `AppContainer`, state through coroutines and StateFlow. The session lives in `SessionController`, outside the UI.
-- **Content.** Programs consist of variants, sections and steps (`guided`, `hold`, `rest`, `stillness`, `transition`). Steps carry timed cues, pools and sounds. The format is described in `content/SCHEMA.md`.
+- **Content.** Programs consist of variants, sections and steps (`guided`, `hold`, `transition`, `stillness`, `interval`, `circuit`). Steps carry timed cues, pools and sounds. The format is described in `content/SCHEMA.md`.
 - **Engine.** `PlanBuilder` turns a program and the settings into a sequence, `SessionEngine` is a testable state machine without its own clock. Time comes in from a monotonic clock. After the process dies, no session restarts by itself.
 - **Storage.** Jetpack DataStore on the device, no cloud backup. Export and import are planned for later.
 - **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
@@ -124,7 +126,7 @@ The app synthesises the gong and countdown tones in code, so there are no sound 
 
 Done and in the code: content and audio tools for all four modes, the engine with tests, start, session, meditation and done screens, the background session with media controls, quiet mode, volume handling, week dots, the reminder, seven-step onboarding and the settings. Wake, Move and Settle run on the engine. Grow has its content but no planner and no screens yet.
 
-Only the first milestone has been built so far (debug APK from 28 September). Everything after that is written but has never been compiled. Takes for Bella are fully chosen, about 118 lines are still open for Nicole.
+Only the first milestone has been built so far (debug APK from 28 September). Everything after that is written but has never been compiled. Takes are chosen for all 228 lines in both voices, but the audio in the app is still the September build. The figure style and the mockups for every screen are finished, the figure puppet is not in the app yet.
 
 What comes next is in `TODO.md`.
 

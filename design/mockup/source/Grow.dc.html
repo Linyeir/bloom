@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #FBF5EE; color: #3E3550; font-family: Nunito, 'Trebuchet MS', sans-serif">
+
+<sc-if value="{{isPick}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; gap: 18px">
+  <div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+    <div style="font-size: 15px; font-weight: 700; color: #6B579C">Grow · 6 weeks</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Pick your three</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #6B6279">One for legs, one for core, one for arms. They take turns, so each one rests while the others work.</p>
+  </div>
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6279">{{g.title}}</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+          <button aria-pressed="{{it.on}}" onClick="{{it.pick}}" style="{{it.style}}">{{it.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <div style="font-size: 13px; color: #6B6279">Pull-ups need a bar. Plank and wall sit count seconds.</div>
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; justify-content: flex-end">
+    <button onClick="{{goTest}}" style="{{nextLink}}">Next
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isTest}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; gap: 22px">
+  <div style="display: flex; align-items: center; height: 44px">
+    <button aria-label="Back" onClick="{{goPick}}" style="{{iconBtn}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </button>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Your starting point</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #6B6279">How many clean reps in a row feel good today? A guess is fine.</p>
+    </div>
+    <sc-for list="{{maxRows}}" as="r" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">{{r.name}}</span>
+          <span style="font-size: 13px; color: #6B6279">{{r.unit}}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button aria-label="{{r.minusLabel}}" onClick="{{r.minus}}" style="{{stepBtn}}">−</button>
+          <span style="min-width: 44px; text-align: center; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 600; color: #6B579C">{{r.value}}</span>
+          <button aria-label="{{r.plusLabel}}" onClick="{{r.plus}}" style="{{stepBtn}}">+</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display: flex; justify-content: flex-end">
+    <button onClick="{{goSet}}" style="{{nextLink}}">Start week 1
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSet}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <button aria-label="End session" onClick="{{goPick}}" style="{{iconBtn}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="font-size: 15px; font-weight: 700">Week 2 · Day 3</div>
+    <div style="font-size: 14px; font-weight: 600; color: #6B6279; min-width: 44px; text-align: right">{{roundLabel}}</div>
+  </div>
+  <div style="display: flex; gap: 3px">
+    <sc-for list="{{setBars}}" as="b" hint-placeholder-count="15"><div style="{{b.style}}"></div></sc-for>
+  </div>
+  <div style="display: flex; justify-content: center">
+    <svg width="260" height="236" viewBox="0 0 220 200" aria-label="Figure doing a lunge">
+      <defs>
+        <linearGradient id="gwout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8B9EC"></stop><stop offset="1" stop-color="#8F7AC4"></stop></linearGradient>
+        <linearGradient id="gwskin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6CDB8"></stop><stop offset="1" stop-color="#E4A992"></stop></linearGradient>
+        <linearGradient id="gwmat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9CCF4"></stop><stop offset="1" stop-color="#B7A5E3"></stop></linearGradient>
+      </defs>
+      <path d="M30 186 C18 150 30 104 64 84 C96 64 118 30 158 36 C194 42 204 84 196 118 C190 146 200 170 192 186 Z" fill="#F3ECEA"></path>
+      <g fill="#8DC0A6">
+        <path d="M184 186 C176 160 178 128 190 106 C194 132 192 160 184 186 Z"></path>
+        <path d="M184 186 C170 168 158 150 156 128 C172 142 182 160 184 186 Z" fill="#A9D3BD"></path>
+        <path d="M186 186 C194 166 204 150 214 142 C210 162 200 176 186 186 Z" fill="#A9D3BD"></path>
+      </g>
+      <rect x="26" y="186" width="164" height="6" rx="3" fill="url(#gwmat)"></rect>
+      <g stroke-linecap="round" fill="none">
+        <path d="M104 146 L82 182" stroke="url(#gwout)" stroke-width="15"></path>
+        <path d="M82 182 L42 184" stroke="url(#gwout)" stroke-width="10"></path>
+        <path d="M104 146 L142 149" stroke="url(#gwout)" stroke-width="15"></path>
+        <path d="M142 149 L145 181" stroke="url(#gwout)" stroke-width="10"></path>
+      </g>
+      <ellipse cx="35" cy="185" rx="7" ry="3" fill="#E4A992"></ellipse>
+      <ellipse cx="151" cy="184" rx="9" ry="3.2" fill="#E4A992"></ellipse>
+      <circle cx="103" cy="144" r="12" fill="url(#gwout)"></circle>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 104 146;-5 104 146;0 104 146" dur="7s" repeatCount="indefinite"></animateTransform>
+        <path d="M101 96 L94 66 L88 38" stroke="#E4A992" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+        <path d="M96 133 L112 133 L112 118 L97 118 Z" fill="url(#gwskin)"></path>
+        <path d="M94 132 L113 132 L114 142 Q104 146 94 142 Z" fill="url(#gwout)"></path>
+        <path d="M96 120 L96 100 Q98 92 105 92 Q112 93 113 100 Q117 108 113 120 Z" fill="url(#gwout)"></path>
+        <path d="M102 86 L104 94" stroke="#F6CDB8" stroke-width="7" stroke-linecap="round"></path>
+        <path d="M104 96 L97 66 L91 36" stroke="url(#gwskin)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+        <ellipse cx="89" cy="33" rx="4" ry="6" fill="#F6CDB8"></ellipse>
+        <circle cx="106" cy="77" r="9.5" fill="url(#gwskin)"></circle>
+        <path d="M114 76 L117 79 L114 80" fill="#F6CDB8"></path>
+        <path d="M109 75 Q111 76.5 113 75" stroke="#E4A992" stroke-width="1.2" fill="none" stroke-linecap="round"></path>
+        <path d="M97 78 C96 68 102 66 107 67 C112 67 115 70 114 73 C109 71 103 72 99 81 Z" fill="#3E3550"></path>
+        <circle cx="95" cy="71" r="5.5" fill="#3E3550"></circle>
+      </g>
+    </svg>
+  </div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+    <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px">Lunges</h2>
+    <div style="font-size: 15px; color: #6B6279">{{setHint}}</div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; gap: 24px">
+    <button aria-label="One rep less" onClick="{{repMinus}}" style="{{stepBtnBig}}">−</button>
+    <div style="display: flex; flex-direction: column; align-items: center">
+      <span style="font-family: Fraunces, Georgia, serif; font-size: 72px; font-weight: 600; line-height: 1; color: #6B579C">{{repsShown}}</span>
+      <span style="font-size: 14px; color: #6B6279">reps</span>
+    </div>
+    <button aria-label="One rep more" onClick="{{repPlus}}" style="{{stepBtnBig}}">+</button>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <button onClick="{{doneSet}}" style="align-self: center; min-width: 200px; height: 60px; padding: 0 48px; border-radius: 30px; border: none; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; background: #D9CCF4; color: #6B579C">Done</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isSwitch}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; background: #EDE6FA">
+  <div style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+    <button aria-label="End session" onClick="{{goPick}}" style="{{iconBtn}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="font-size: 14px; font-weight: 600; color: #6B6279">Round 3 / 5</div>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center">
+    <div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6279">Switch</div>
+    <div style="position: relative; width: 180px; height: 180px">
+      <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
+        <circle cx="90" cy="90" r="78" fill="#FFFBF6"></circle>
+        <circle cx="90" cy="90" r="78" fill="none" stroke="#B7A5E3" stroke-width="8" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="196" transform="rotate(-90 90 90)"></circle>
+      </svg>
+      <div style="position: absolute; left: 0; top: 0; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; font-family: Fraunces, Georgia, serif; font-size: 64px; font-weight: 600; color: #6B579C">6</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 14px; color: #6B6279">Next</div>
+      <div style="font-family: Fraunces, Georgia, serif; font-size: 28px; font-weight: 600">Crunches</div>
+      <div style="font-size: 15px; color: #6B6279">14 reps</div>
+    </div>
+  </div>
+  <div style="display: flex; justify-content: flex-end; width: 100%">
+    <button onClick="{{goSet}}" style="{{nextLink}}">Ready
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFeedback}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px; text-align: center">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 34px">Nicely done.</h1>
+      <p style="margin: 0; font-size: 17px; color: #6B6279">How did today feel?</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{feelings}}" as="f" hint-placeholder-count="3">
+        <button aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="{{f.style}}">
+          <span style="font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 600">{{f.name}}</span>
+          <span style="font-size: 14px; color: #6B6279">{{f.hint}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display: flex; justify-content: flex-end">
+    <button onClick="{{goResult}}" style="{{nextLink}}">Continue
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isResult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 32px; align-items: center; text-align: center">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px">
+    <svg width="120" height="120" viewBox="0 0 108 108" aria-hidden="true">
+      <circle cx="63.4" cy="78.9" r="12" fill="#EDE6FA"></circle><circle cx="44.6" cy="78.9" r="12" fill="#EDE6FA"></circle>
+      <circle cx="69.2" cy="61.1" r="12" fill="#D9CCF4"></circle><circle cx="38.8" cy="61.1" r="12" fill="#D9CCF4"></circle>
+      <circle cx="54" cy="50" r="12" fill="#C8B9EC"></circle>
+      <circle cx="54" cy="66" r="10" fill="#B7A5E3"></circle><circle cx="54" cy="66" r="5" fill="#6B579C"></circle>
+      <rect x="10" y="70" width="88" height="30" fill="#FBF5EE"></rect>
+      <path d="M22 70 H86" stroke="#6B579C" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M38 78 H70" stroke="#D9CCF4" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M46 85 H62" stroke="#EDE6FA" stroke-width="3" stroke-linecap="round"></path>
+    </svg>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 34px">Six weeks, grown.</h1>
+      <p style="margin: 0; font-size: 17px; color: #6B6279">Look how far you've come.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; width: 100%">
+      <sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 12px">
+          <span style="font-size: 17px; font-weight: 700">{{r.name}}</span>
+          <span style="font-size: 17px; color: #6B6279">{{r.before}} <span style="color: #B7A5E3">→</span> <span style="font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 600; color: #6B579C">{{r.after}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display: flex; justify-content: space-between; width: 100%">
+    <button onClick="{{goPick}}" style="{{quietLink}}">New exercises</button>
+    <button onClick="{{goTest}}" style="{{nextLink}}">Another round
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["pick","test","set","last","switch","feedback","result"],"default":"pick"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { legs: 'Lunges', core: 'Crunches', arms: 'Push-ups', maxes: { legs: 24, core: 30, arms: 12 }, reps: null, feel: 'right' };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var screen = st.screen || this.props.screen || 'pick';
+    var go = function (s) { return function () { self.setState({ screen: s, reps: null }); }; };
+    var chip = function (on) {
+      return 'height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; border: 2px solid ' + (on ? '#6B579C' : '#EAE0D6') + '; background: ' + (on ? '#EDE6FA' : 'transparent') + '; color: ' + (on ? '#6B579C' : '#3E3550');
+    };
+    var catalog = [
+      { key: 'legs', title: 'Legs', items: ['Squats', 'Lunges', 'Glute bridges', 'Step-ups', 'Wall sit'] },
+      { key: 'core', title: 'Core', items: ['Crunches', 'Leg raises', 'Dead bug', 'Plank'] },
+      { key: 'arms', title: 'Arms', items: ['Push-ups', 'Dips', 'Pull-ups', 'Inverted rows'] }
+    ];
+    var groups = catalog.map(function (g) {
+      return {
+        title: g.title,
+        items: g.items.map(function (n) {
+          var on = st[g.key] === n;
+          return { name: n, on: on, style: chip(on), pick: function () { var o = {}; o[g.key] = n; self.setState(o); } };
+        })
+      };
+    });
+    var timed = function (n) { return n === 'Plank' || n === 'Wall sit'; };
+    var maxRows = ['legs', 'core', 'arms'].map(function (k) {
+      var n = st[k]; var v = st.maxes[k];
+      var set = function (d) { return function () { var m = Object.assign({}, st.maxes); m[k] = Math.max(0, m[k] + d); self.setState({ maxes: m }); }; };
+      return { name: n, unit: timed(n) ? 'seconds in one go' : 'reps in a row', value: v, minus: set(-1), plus: set(1), minusLabel: 'Less ' + n, plusLabel: 'More ' + n };
+    });
+    var isLast = screen === 'last';
+    var target = isLast ? 17 : 14;
+    var reps = st.reps == null ? target : st.reps;
+    var feelings = [
+      { key: 'easy', name: 'Easy', hint: 'Next time a little more' },
+      { key: 'right', name: 'Just right', hint: 'Keep the pace' },
+      { key: 'tough', name: 'Tough', hint: 'Next time we repeat this one' }
+    ].map(function (f) {
+      var on = st.feel === f.key;
+      return Object.assign({}, f, { on: on, pick: function () { self.setState({ feel: f.key }); },
+        style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 18px; border-radius: 22px; cursor: pointer; font-family: inherit; text-align: left; color: #3E3550; border: none; background: ' + (on ? '#EDE6FA' : 'transparent') });
+    });
+    var doneIdx = isLast ? 12 : 7;
+    return {
+      isPick: screen === 'pick', isTest: screen === 'test', isSet: screen === 'set' || isLast,
+      isSwitch: screen === 'switch', isFeedback: screen === 'feedback', isResult: screen === 'result',
+      goPick: go('pick'), goTest: go('test'), goSet: go('set'), goResult: go('result'),
+      doneSet: go(isLast ? 'feedback' : 'switch'),
+      groups: groups, maxRows: maxRows, feelings: feelings,
+      roundLabel: isLast ? 'Round 5 / 5' : 'Round 3 / 5',
+      setHint: isLast ? 'Last round · as many as feel good' : 'Take your time',
+      repsShown: reps,
+      repMinus: function () { self.setState({ reps: Math.max(0, reps - 1) }); },
+      repPlus: function () { self.setState({ reps: reps + 1 }); },
+      setBars: Array.from({ length: 15 }, function (_, i) { return { style: 'flex-grow: 1; height: 6px; border-radius: 3px; background: ' + (i < doneIdx ? '#6B579C' : (i === doneIdx ? '#B7A5E3' : '#EAE0D6')) }; }),
+      results: [{ name: st.legs, before: 24, after: 41 }, { name: st.core, before: 30, after: 52 }, { name: st.arms, before: 12, after: 23 }],
+      nextLink: 'display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; color: #6B579C',
+      quietLink: 'height: 48px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; color: #6B6279',
+      iconBtn: 'width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #FFFBF6; color: #3E3550',
+      stepBtn: 'width: 40px; height: 40px; border-radius: 20px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 400; color: #857C94',
+      stepBtnBig: 'width: 44px; height: 44px; border-radius: 22px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 26px; font-weight: 400; color: #857C94'
+    };
+  }
+}
+</script>
+</body>
+</html>

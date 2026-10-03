@@ -30,7 +30,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 
 ## Status
 
-Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing and [`PLAN.md`](PLAN.md) for the full concept.
+Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
 
 ## Building from source
 
@@ -57,18 +57,20 @@ tools/tts/review_takes.sh         # pick takes on a local page at http://127.0.0
 
 The review page works in small batches, shows your progress per voice and can be driven with one hand on the number pad. You can trim a take or mark a line for a new attempt with a short note.
 
+If a short line keeps breaking into two parts, `tools/tts/squeeze_pauses.py <voice> <key> <takes>` shortens the pause inside those takes and saves the results as new takes.
+
 ## Project layout
 
 ```
 PLAN.md            the concept: what Bloom is and why
 TODO.md            what is left to do
-CLAUDE.md          working notes for the AI assistant that helps build Bloom
-docs/              archive of the original design decisions
+HANDOVER.md        start here if you want to work on Bloom
 app/               the Android app (Kotlin, Jetpack Compose)
 content/           programs as YAML, text drafts, audio choices
 tools/             build scripts and the voice pipeline
 design/icon/       the app icon in all three palettes
-sources/           transcripts of the source videos (videos and images stay local)
+design/figure/     reference drawings of the exercise figure
+design/mockup/     a picture of every screen, exported from the design canvas
 ```
 
 ## Credits

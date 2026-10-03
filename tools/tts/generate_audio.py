@@ -28,6 +28,26 @@ AUDIO = CONTENT / "audio"
 VOICES_DIR = pathlib.Path(__file__).parent / "voices"
 SHORT_TAKES = 6
 MOODS = {"calm": (0.35, 0.3), "neutral": (0.5, 0.5), "warm": (0.7, 0.3)}
+# Per-voice adjustments for single lines that keep coming out wrong. The key and the
+# text stay the same, so selections and the review page are unaffected.
+# (voice, key) -> (exaggeration, cfg_weight)
+TWEAKS = {
+    # "Breathe into your chest. ..." (warm): "breathe" was heavily over-stressed
+    ("nicole", "27c8c2f900d7"): (0.35, 0.3),
+    # "Your hips thank you." (warm): "thank you" came out as its own sentence
+    ("nicole", "393f1866305f"): (0.5, 0.5),
+}
+# (voice, key) -> other wordings to speak instead of the line text. Takes cycle through
+# the list, so each wording gets tried. The log prints which wording a take used.
+SPEAK_AS = {
+    # "Your hips thank you.": keep "thank you" from breaking off into its own sentence
+    ("nicole", "393f1866305f"): [
+        "Your hips thank-you.",
+        "And your hips thank you.",
+        "Your hips are thanking you.",
+        "Your hips thank you,",
+    ],
+}
 
 
 def key_for(text, mood):
@@ -111,7 +131,9 @@ def main():
                 nums = range(start, start + args.takes)   # neue Takes zusätzlich zu den alten
             else:
                 # Sehr kurze Sätze (ein, zwei Wörter) geraten öfter daneben: mehr Takes, damit einer passt
-                n = max(args.takes, SHORT_TAKES) if len(lines[k]["text"].split()) <= 2 else args.takes
+                # with --redo, --takes only counts for the redo lines, missing lines get the default 3
+                base = 3 if args.redo else args.takes
+                n = max(base, SHORT_TAKES) if len(lines[k]["text"].split()) <= 2 else base
                 nums = [t for t in range(1, n + 1) if t not in existing]
             for t in nums:
                 jobs.append((v, k, t, vdir / f"{k}_t{t}.wav"))
@@ -138,15 +160,17 @@ def main():
     t0 = time.time()
     for i, (v, k, t, out) in enumerate(jobs, 1):
         e = lines[k]
-        ex, cfg = MOODS[e["mood"]]
+        ex, cfg = TWEAKS.get((v, k), MOODS[e["mood"]])
         seed = int(hashlib.sha1(f"{v}|{k}|{out.name}".encode()).hexdigest()[:8], 16)
         torch.manual_seed(seed); random.seed(seed); np.random.seed(seed % 2**32)
-        wav = model.generate(e["text"], audio_prompt_path=str(VOICES_DIR / f"kokoro_{v}.wav"),
+        alts = SPEAK_AS.get((v, k))
+        text = alts[t % len(alts)] if alts else e["text"]
+        wav = model.generate(text, audio_prompt_path=str(VOICES_DIR / f"kokoro_{v}.wav"),
                              exaggeration=ex, cfg_weight=cfg)
         out.parent.mkdir(parents=True, exist_ok=True)
         sf.write(out, wav.squeeze().float().cpu().numpy(), sr)
         el = time.time() - t0
-        print(f"[{i}/{len(jobs)}] {v} {out.name}  ~{el / i * (len(jobs) - i) / 60:.0f} min übrig  {e['text'][:50]}")
+        print(f"[{i}/{len(jobs)}] {v} {out.name}  ~{el / i * (len(jobs) - i) / 60:.0f} min übrig  {text[:50]}")
     print("Fertig. Auswahl treffen mit: tools/tts/review_takes.sh")
 
 

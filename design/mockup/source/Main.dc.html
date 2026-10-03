@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Morning App</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 56px 24px 32px; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="position: relative">
+      <button aria-haspopup="menu" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}" style="{{menuBtn}}">
+        <span>{{progName}}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+      <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="Program" style="{{menuPanel}}">
+          <sc-for list="{{progOptions}}" as="o" hint-placeholder-count="3">
+            <button role="menuitemradio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">
+              <span style="font-family: Fraunces, Georgia, serif; font-size: 19px; font-weight: 600">{{o.name}}</span>
+              <span style="font-size: 14px; color: {{p.muted}}">{{o.hint}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <button aria-label="Settings" onClick="{{goSettings}}" style="{{iconBtn}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </button>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <div style="font-size: 15px; font-weight: 600; color: {{p.muted}}">Friday morning</div>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 36px; line-height: 1.1">Good morning</h1>
+  </div>
+
+  <div style="{{cardStyle}}">
+    <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.muted}}">This week</div>
+    <div style="display: flex; justify-content: space-between">
+      <sc-for list="{{weekStart}}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="{{d.style}}"></div>
+          <div style="font-size: 12px; font-weight: 600; color: {{p.muted}}">{{d.label}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 15px; line-height: 1.45; color: {{p.ink}}">Today is a lovely place to begin again.</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.muted}}">Today's practice</div>
+    <sc-if value="{{isMorning}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+    <button onClick="{{pickStandard}}" style="{{stdCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">Standard</span>
+        <span style="font-size: 15px; font-weight: 700">30 min</span>
+      </div>
+      <span style="font-size: 14px; color: {{p.muted}}">Qigong · Stretches · Stillness</span>
+    </button>
+    <button onClick="{{pickLong}}" style="{{longCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">Long</span>
+        <span style="font-size: 15px; font-weight: 700">40 min</span>
+      </div>
+      <span style="font-size: 14px; color: {{p.muted}}">Everything above + Morning Yoga</span>
+    </button>
+    </div>
+    </sc-if>
+    <sc-if value="{{isMove}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+    <button onClick="{{pickClassic}}" style="{{classicCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">Classic 7</span>
+        <span style="font-size: 15px; font-weight: 700">7 min</span>
+      </div>
+      <span style="font-size: 14px; color: {{p.muted}}">12 moves · 30 s each · short breathers</span>
+    </button>
+    </div>
+    </sc-if>
+    <sc-if value="{{isAutogenic}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="{{growCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">Basic course</span>
+        <span style="font-size: 15px; font-weight: 700">13 min</span>
+      </div>
+      <span style="font-size: 14px; color: {{p.muted}}">Heaviness · Warmth · Heartbeat · Breath · Stomach · Forehead</span>
+    </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{isGrow}}" hint-placeholder-val="{{ false }}">
+    <div style="{{growCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+        <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600">Week 2 · Day 3</span>
+        <span style="font-size: 15px; font-weight: 700">~20 min</span>
+      </div>
+      <span style="font-size: 14px; color: {{p.muted}}">Lunges · Crunches · Push-ups</span>
+    </div>
+    </sc-if>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <sc-if value="{{beginHere}}" hint-placeholder-val="{{ true }}"><button onClick="{{goBegin}}" style="{{beginBtn}}">Begin</button></sc-if>
+  <sc-if value="{{isAutogenic}}" hint-placeholder-val="{{ false }}"><a href="autogenic-formula.dc.html" style="{{beginLink}}">Begin</a></sc-if>
+  <sc-if value="{{isGrow}}" hint-placeholder-val="{{ false }}"><a href="grow-set.dc.html" style="{{beginLink}}">Begin</a></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isSession}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 36px; gap: 18px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <button aria-label="End session" onClick="{{goStart}}" style="{{iconBtn}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="font-size: 15px; font-weight: 700">Qigong</div>
+    <div style="font-size: 14px; font-weight: 600; color: {{p.muted}}; min-width: 44px; text-align: right">4 / 18</div>
+  </div>
+  <div style="display: flex; gap: 6px">
+    <div style="flex-grow: 3; height: 6px; border-radius: 3px; background: {{p.strong}}"></div>
+    <div style="flex-grow: 9; height: 6px; border-radius: 3px; background: {{p.line}}"></div>
+  </div>
+
+  <div style="height: 290px; display: flex; align-items: flex-end; justify-content: center">
+<svg width="300" height="272" viewBox="4 18 384 348" aria-label="Figure standing tall, palms to the sky, swaying gently">
+<defs>
+  <linearGradient id="wkout" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{p.t25}}"></stop><stop offset="0.55" stop-color="{{p.fig}}"></stop><stop offset="1" stop-color="{{p.strong}}"></stop></linearGradient>
+  <linearGradient id="wkoutB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{p.fig}}"></stop><stop offset="1" stop-color="{{p.strong}}"></stop></linearGradient>
+  <linearGradient id="wkskin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAD9C6"></stop><stop offset="1" stop-color="#E9A891"></stop></linearGradient>
+  <linearGradient id="wkskinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDB59E"></stop><stop offset="1" stop-color="#D88F78"></stop></linearGradient>
+  <linearGradient id="wkhair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A3F66"></stop><stop offset="1" stop-color="#2E2645"></stop></linearGradient>
+  <linearGradient id="wkmat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{{p.a1}}"></stop><stop offset="1" stop-color="{{p.fig}}"></stop></linearGradient>
+  <linearGradient id="wkleaf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3F8F78"></stop><stop offset="1" stop-color="#8CC7AE"></stop></linearGradient>
+  <linearGradient id="wkleaf2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7A66"></stop><stop offset="1" stop-color="#6DB596"></stop></linearGradient>
+</defs>
+    <path d="M58 362 C40 300 56 236 104 206 C150 178 168 124 222 104 C282 82 338 120 346 184 C352 230 336 262 348 302 C356 330 350 352 340 362 Z" fill="{{p.dim}}" opacity="0.65"></path>
+    <g fill="{{p.t1}}" opacity="0.8">
+    <path d="M300 362 C292 318 300 270 318 236 C322 276 316 322 300 362 Z"></path>
+    <path d="M300 362 C282 334 268 304 268 270 C288 292 298 326 300 362 Z"></path>
+  </g>
+    <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 205 362;-1.6 205 362;0 205 362;1.6 205 362;0 205 362" dur="9s" repeatCount="indefinite"></animateTransform>
+    <path d="M318 362 C304 314 306 254 330 206 C338 254 334 312 318 362 Z" fill="url(#wkleaf)"></path>
+    <path d="M316 362 C296 330 278 296 272 252 C298 278 312 318 316 362 Z" fill="url(#wkleaf2)"></path>
+    <path d="M322 362 C334 322 354 294 378 276 C368 312 348 342 322 362 Z" fill="url(#wkleaf)"></path>
+    <path d="M320 362 C330 340 344 326 362 318 C352 340 338 354 320 362 Z" fill="url(#wkleaf2)"></path>
+  </g>
+    <g>
+    <path d="M86 330 C76 312 70 292 74 268 C86 286 90 308 86 330 Z" fill="url(#wkleaf2)"></path>
+    <path d="M88 330 C96 310 108 296 124 290 C118 310 104 324 88 330 Z" fill="url(#wkleaf)"></path>
+    <path d="M86 332 C74 320 60 314 46 314 C56 328 72 334 86 332 Z" fill="url(#wkleaf)"></path>
+    <path d="M76 330 H100 L96 360 H80 Z" fill="{{p.card}}"></path>
+    <path d="M77 336 H99" stroke="{{p.fig}}" stroke-width="2.5"></path>
+  </g>
+    <rect x="106" y="358" width="208" height="7" rx="3.5" fill="url(#wkmat)"></rect>
+    <g>
+    <g transform="rotate(-6 208 140)">
+        <path d="M216 140 C220 120 218 102 214 86 C211 72 208 58 206 46 L199 46 C201 60 203 74 205 90 C208 106 208 122 206 140 Z" fill="url(#wkskinB)"></path>
+    </g>
+        <path d="M222 214 C230 238 226 262 220 290 C224 312 220 332 216 350 L206 351 C206 330 204 312 202 292 C198 264 200 238 204 218 Z" fill="url(#wkoutB)"></path>
+    <path d="M206 349 C202 355 198 358 194 360 L218 361 C219 356 218 351 216 349 Z" fill="url(#wkskinB)"></path>
+        <path d="M190 188 C186 198 185 210 186 222 C186 242 188 262 194 290 C196 304 197 326 200 348 L211 349 C214 330 220 314 220 298 C220 292 216 288 215 284 C220 268 225 252 227 238 C232 226 233 212 227 200 C224 194 221 190 219 188 Z" fill="url(#wkout)"></path>
+        <path d="M199 290 Q206 288 213 288" stroke="{{p.strong}}" stroke-width="1.2" fill="none" opacity="0.5"></path>
+    <path d="M189 189 L219 187 L220 194 L188 196 Z" fill="{{p.strong}}" opacity="0.35"></path>
+        <path d="M200 347 C194 352 184 355 175 357 C171 358 171 362 175 362 L214 362 C215 357 213 351 211 347 Z" fill="url(#wkskin)"></path>
+        <path d="M192 162 C189 170 188 180 189 190 L219 188 C218 178 216 170 214 162 Z" fill="url(#wkskin)"></path>
+        <path d="M196 104 C197 110 197 116 195 122 C192 126 190 130 189 136 L214 136 C213 128 210 122 208 118 C207 112 207 108 207 104 Z" fill="url(#wkskin)"></path>
+        <path d="M206 80 C196 76 186 80 184 90 C183 94 181 96 179 99 C178 101 180 102 182 102 C182 104 182 106 184 107 C183 109 184 111 186 111 C190 114 196 113 200 110 C205 106 212 100 212 92 C212 86 210 82 206 80 Z" fill="url(#wkskin)"></path>
+    <path d="M186 92 Q189 94 192 92" stroke="#B87A68" stroke-width="1.3" fill="none" stroke-linecap="round"></path>
+    <path d="M182 105 Q184 106 186 105" stroke="#C97C6E" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
+        <path d="M184 88 C184 78 194 72 204 74 C214 76 220 86 216 98 C214 104 210 108 206 110 C206 102 204 96 200 92 C196 88 190 87 184 88 Z" fill="url(#wkhair)"></path>
+    <circle cx="215" cy="74" r="8.5" fill="url(#wkhair)"></circle>
+    <ellipse cx="201" cy="97" rx="3" ry="4.2" fill="#E9A891"></ellipse>
+        <g transform="rotate(-6 208 140)">
+    <path d="M215 140 C219 128 219 114 216 102 C213 86 210 70 208 58 C207 54 207 50 207 46 L197 46 C197 52 198 60 199 70 C201 86 203 100 203 112 C203 122 200 130 198 138 C202 146 212 148 215 140 Z" fill="url(#wkskin)"></path>
+    <path d="M205 104 C207 92 207 80 205 70" stroke="#E9A891" stroke-width="1.2" fill="none" opacity="0.45" stroke-linecap="round"></path>
+        <path d="M197.5 48 C196 40 196 32 198 26 C199 21 201.5 19.5 203 21 C205.5 25 207 36 206.5 48 Z" fill="url(#wkskin)"></path>
+    <path d="M201.5 23 C201 30 201 38 202 46" stroke="#D88F78" stroke-width="0.9" fill="none" opacity="0.7"></path>
+    </g>
+        <path d="M190 132 C186 140 182 146 180 154 C179 164 184 170 191 171 L216 171 C219 158 220 146 217 136 C211 131 200 130 190 132 Z" fill="url(#wkout)"></path>
+    <path d="M190 167 L216 167 L216 172 L190 172 Z" fill="{{p.strong}}" opacity="0.4"></path>
+  </g>
+</svg>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px">Stretching Palms</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{p.muted}}">Fingers laced, palms to the sky. Breathe in and grow tall, breathe out and lean gently to one side.</p>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 18px">
+    <div style="position: relative; width: 92px; height: 92px">
+      <svg width="92" height="92" viewBox="0 0 92 92">
+        <circle cx="46" cy="46" r="40" fill="none" stroke="{{p.line}}" stroke-width="7"></circle>
+        <circle cx="46" cy="46" r="40" fill="none" stroke="{{p.strong}}" stroke-width="7" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="100" transform="rotate(-90 46 46)"></circle>
+      </svg>
+      <div style="position: absolute; left: 0; top: 0; width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">0:42</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.muted}}">Up next</div>
+      <div style="font-size: 17px; font-weight: 600">Circle Arms</div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; justify-content: center; align-items: center; gap: 28px">
+    <button aria-label="Previous step" style="{{roundBtn}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8z"></path><path d="M5 19V5"></path></svg>
+    </button>
+    <button aria-label="{{pauseLabel}}" onClick="{{togglePause}}" style="{{bigBtn}}">
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg>
+      </sc-if>
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg>
+      </sc-if>
+    </button>
+    <button aria-label="Next step" onClick="{{goMeditation}}" style="{{roundBtn}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"></path><path d="M19 5v14"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 56px 24px 32px; align-items: center; text-align: center">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px">
+  <svg width="140" height="140" viewBox="0 0 108 108" aria-hidden="true">
+    <circle cx="63.4" cy="78.9" r="12" fill="{{p.t1}}"></circle><circle cx="44.6" cy="78.9" r="12" fill="{{p.t1}}"></circle>
+    <circle cx="69.2" cy="61.1" r="12" fill="{{p.a1}}"></circle><circle cx="38.8" cy="61.1" r="12" fill="{{p.a1}}"></circle>
+    <circle cx="54" cy="50" r="12" fill="{{p.t25}}"></circle>
+    <circle cx="54" cy="66" r="10" fill="{{p.fig}}"></circle><circle cx="54" cy="66" r="5" fill="{{p.strong}}"></circle>
+    <rect x="10" y="70" width="88" height="30" fill="{{p.bg}}"></rect>
+    <path d="M22 70 H86" stroke="{{p.strong}}" stroke-width="3" stroke-linecap="round"></path>
+    <path d="M38 78 H70" stroke="{{p.a1}}" stroke-width="3" stroke-linecap="round"></path>
+    <path d="M46 85 H62" stroke="{{p.t1}}" stroke-width="3" stroke-linecap="round"></path>
+  </svg>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 38px">Lovely.</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.45; color: {{p.muted}}">You showed up for yourself this morning.</p>
+  </div>
+  <div style="display: flex; gap: 12px">
+    <sc-for list="{{weekDone}}" as="d" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div style="{{d.style}}"></div>
+        <div style="font-size: 12px; font-weight: 600; color: {{p.muted}}">{{d.label}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="{{factCard}}">
+    <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.strong}}">Did you know?</div>
+    <div style="font-size: 16px; line-height: 1.5">Most of the flexibility you gain from regular stretching comes from your nervous system getting comfortable with a bigger range, not from muscles physically getting longer.</div>
+  </div>
+</div>
+  <div style="display: flex; justify-content: flex-end; width: 100%">
+    <button onClick="{{goStart}}" style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; color: {{p.strong}}">Back home
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMeditation}}" hint-placeholder-val="{{ false }}">
+<div style="{{medRoot}}">
+  <div style="padding-top: 64px; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{p.muted}}; opacity: 0.8">Stillness</div>
+  <button aria-label="Show controls" onClick="{{toggleMed}}" style="flex-grow: 1; width: 100%; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+    <svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="120" fill="{{p.a1}}" opacity="0.25">
+        <animate attributeName="r" values="96;128;96" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+      <circle cx="150" cy="150" r="90" fill="{{p.a1}}" opacity="0.45">
+        <animate attributeName="r" values="70;98;70" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+      <circle cx="150" cy="150" r="56" fill="{{p.fig}}" opacity="0.8">
+        <animate attributeName="r" values="44;62;44" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+    </svg>
+  </button>
+  <sc-if value="{{medControls}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; gap: 28px; padding-bottom: 56px">
+      <button aria-label="Pause" style="{{roundBtn}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg></button>
+      <button aria-label="Finish early" onClick="{{goDone}}" style="{{roundBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{medHint}}" hint-placeholder-val="{{ true }}">
+    <div style="padding-bottom: 64px; font-size: 13px; color: {{p.muted}}; opacity: 0.6">Tap anywhere for controls</div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isMoveSession}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 36px; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <button aria-label="End workout" onClick="{{goStart}}" style="{{iconBtn}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="font-size: 15px; font-weight: 700">Move</div>
+    <div style="font-size: 14px; font-weight: 600; color: {{p.muted}}; min-width: 44px; text-align: right">10 / 12</div>
+  </div>
+  <div style="display: flex; gap: 4px">
+    <sc-for list="{{moveBars}}" as="b" hint-placeholder-count="12"><div style="{{b.style}}"></div></sc-for>
+  </div>
+  <div style="display: flex; justify-content: center; padding-top: 6px">
+<svg width="300" height="272" viewBox="4 18 384 348" aria-label="Figure in a lunge, arms reaching up">
+<defs>
+  <linearGradient id="mvout" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{p.t25}}"></stop><stop offset="0.55" stop-color="{{p.fig}}"></stop><stop offset="1" stop-color="{{p.strong}}"></stop></linearGradient>
+  <linearGradient id="mvoutB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{p.fig}}"></stop><stop offset="1" stop-color="{{p.strong}}"></stop></linearGradient>
+  <linearGradient id="mvskin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAD9C6"></stop><stop offset="1" stop-color="#E9A891"></stop></linearGradient>
+  <linearGradient id="mvskinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDB59E"></stop><stop offset="1" stop-color="#D88F78"></stop></linearGradient>
+  <linearGradient id="mvhair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A3F66"></stop><stop offset="1" stop-color="#2E2645"></stop></linearGradient>
+  <linearGradient id="mvmat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{{p.a1}}"></stop><stop offset="1" stop-color="{{p.fig}}"></stop></linearGradient>
+  <linearGradient id="mvleaf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3F8F78"></stop><stop offset="1" stop-color="#8CC7AE"></stop></linearGradient>
+  <linearGradient id="mvleaf2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7A66"></stop><stop offset="1" stop-color="#6DB596"></stop></linearGradient>
+</defs>
+    <path d="M58 362 C40 300 56 236 104 206 C150 178 168 124 222 104 C282 82 338 120 346 184 C352 230 336 262 348 302 C356 330 350 352 340 362 Z" fill="{{p.dim}}" opacity="0.65"></path>
+    <g fill="{{p.t1}}" opacity="0.8">
+    <path d="M300 362 C292 318 300 270 318 236 C322 276 316 322 300 362 Z"></path>
+    <path d="M300 362 C282 334 268 304 268 270 C288 292 298 326 300 362 Z"></path>
+  </g>
+    <g>
+    <path d="M318 362 C304 314 306 254 330 206 C338 254 334 312 318 362 Z" fill="url(#mvleaf)"></path>
+    <path d="M316 362 C296 330 278 296 272 252 C298 278 312 318 316 362 Z" fill="url(#mvleaf2)"></path>
+    <path d="M322 362 C334 322 354 294 378 276 C368 312 348 342 322 362 Z" fill="url(#mvleaf)"></path>
+    <path d="M320 362 C330 340 344 326 362 318 C352 340 338 354 320 362 Z" fill="url(#mvleaf2)"></path>
+  </g>
+    <g>
+    <path d="M86 330 C76 312 70 292 74 268 C86 286 90 308 86 330 Z" fill="url(#mvleaf2)"></path>
+    <path d="M88 330 C96 310 108 296 124 290 C118 310 104 324 88 330 Z" fill="url(#mvleaf)"></path>
+    <path d="M86 332 C74 320 60 314 46 314 C56 328 72 334 86 332 Z" fill="url(#mvleaf)"></path>
+    <path d="M76 330 H100 L96 360 H80 Z" fill="{{p.card}}"></path>
+    <path d="M77 336 H99" stroke="{{p.fig}}" stroke-width="2.5"></path>
+  </g>
+    <rect x="92" y="358" width="256" height="7" rx="3.5" fill="url(#mvmat)"></rect>
+  <g>
+        <path d="M222 262 C252 282 292 316 324 344 L316 357 C286 336 248 314 210 300 Z" fill="url(#mvoutB)"></path>
+    <path d="M314 352 C317 346 325 345 330 351 C334 356 338 359 343 361 C345 363 343 364 339 364 L321 364 C317 361 314 357 314 352 Z" fill="url(#mvskinB)"></path>
+        <path d="M137 300 C135 318 137 336 140 351 L154 351 C156 338 161 326 161 314 C161 306 159 302 156 299 Z" fill="url(#mvout)"></path>
+    <path d="M140 349 C134 354 124 357 116 359 C112 360 112 364 116 364 L157 364 C158 358 156 353 154 349 Z" fill="url(#mvskin)"></path>
+        <path d="M199 260 C197 270 192 278 184 281 C170 284 158 284 148 285 C138 287 132 297 138 306 C148 311 166 307 184 307 C204 307 222 305 234 297 C243 289 243 272 233 259 Z" fill="url(#mvout)"></path>
+    <path d="M146 292 Q144 299 146 305" stroke="{{p.strong}}" stroke-width="1.2" fill="none" opacity="0.5"></path>
+    <g transform="translate(10 72)">
+    <g transform="rotate(-6 208 140)">
+        <path d="M216 140 C220 120 218 102 214 86 C211 72 208 58 206 46 L199 46 C201 60 203 74 205 90 C208 106 208 122 206 140 Z" fill="url(#mvskinB)"></path>
+    </g>
+    <path d="M189 189 L219 187 L220 194 L188 196 Z" fill="{{p.strong}}" opacity="0.35"></path>
+        <path d="M192 162 C189 170 188 180 189 190 L219 188 C218 178 216 170 214 162 Z" fill="url(#mvskin)"></path>
+        <path d="M196 104 C197 110 197 116 195 122 C192 126 190 130 189 136 L214 136 C213 128 210 122 208 118 C207 112 207 108 207 104 Z" fill="url(#mvskin)"></path>
+        <path d="M206 80 C196 76 186 80 184 90 C183 94 181 96 179 99 C178 101 180 102 182 102 C182 104 182 106 184 107 C183 109 184 111 186 111 C190 114 196 113 200 110 C205 106 212 100 212 92 C212 86 210 82 206 80 Z" fill="url(#mvskin)"></path>
+    <path d="M186 92 Q189 94 192 92" stroke="#B87A68" stroke-width="1.3" fill="none" stroke-linecap="round"></path>
+    <path d="M182 105 Q184 106 186 105" stroke="#C97C6E" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
+        <path d="M184 88 C184 78 194 72 204 74 C214 76 220 86 216 98 C214 104 210 108 206 110 C206 102 204 96 200 92 C196 88 190 87 184 88 Z" fill="url(#mvhair)"></path>
+    <circle cx="215" cy="74" r="8.5" fill="url(#mvhair)"></circle>
+    <ellipse cx="201" cy="97" rx="3" ry="4.2" fill="#E9A891"></ellipse>
+        <g transform="rotate(-6 208 140)">
+    <path d="M215 140 C219 128 219 114 216 102 C213 86 210 70 208 58 C207 54 207 50 207 46 L197 46 C197 52 198 60 199 70 C201 86 203 100 203 112 C203 122 200 130 198 138 C202 146 212 148 215 140 Z" fill="url(#mvskin)"></path>
+    <path d="M205 104 C207 92 207 80 205 70" stroke="#E9A891" stroke-width="1.2" fill="none" opacity="0.45" stroke-linecap="round"></path>
+        <path d="M197.5 48 C196 40 196 32 198 26 C199 21 201.5 19.5 203 21 C205.5 25 207 36 206.5 48 Z" fill="url(#mvskin)"></path>
+    <path d="M201.5 23 C201 30 201 38 202 46" stroke="#D88F78" stroke-width="0.9" fill="none" opacity="0.7"></path>
+    </g>
+        <path d="M190 132 C186 140 182 146 180 154 C179 164 184 170 191 171 L216 171 C219 158 220 146 217 136 C211 131 200 130 190 132 Z" fill="url(#mvout)"></path>
+    <path d="M190 167 L216 167 L216 172 L190 172 Z" fill="{{p.strong}}" opacity="0.4"></path>
+    </g>
+  </g>
+</svg>
+  </div>
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px">Lunges</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.45; color: {{p.muted}}">Step back, sink low, and switch legs. Nice and steady.</p>
+    </div>
+    <div style="font-family: Fraunces, Georgia, serif; font-size: 64px; font-weight: 600; line-height: 1; color: {{p.strong}}">18</div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; justify-content: center; align-items: center; gap: 28px">
+    <button aria-label="Previous move" style="{{roundBtn}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8z"></path><path d="M5 19V5"></path></svg>
+    </button>
+    <button aria-label="Pause" style="{{bigBtn}}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg></button>
+    <button aria-label="Next move" onClick="{{goRest}}" style="{{roundBtn}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"></path><path d="M19 5v14"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRest}}" hint-placeholder-val="{{ false }}">
+<div style="{{restRoot}}">
+  <div style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+    <button aria-label="End workout" onClick="{{goStart}}" style="{{iconBtn}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="font-size: 14px; font-weight: 600; color: {{p.muted}}">10 / 12</div>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center">
+    <div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{p.muted}}">Breathe</div>
+    <div style="position: relative; width: 200px; height: 200px">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="86" fill="{{p.card}}"></circle>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="{{p.fig}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="162" transform="rotate(-90 100 100)"></circle>
+      </svg>
+      <div style="position: absolute; left: 0; top: 0; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; font-family: Fraunces, Georgia, serif; font-size: 72px; font-weight: 600; color: {{p.strong}}">7</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 14px; color: {{p.muted}}">Up next</div>
+      <div style="font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 600">Push-up and rotation</div>
+    </div>
+  </div>
+  <div style="display: flex; justify-content: flex-end; width: 100%">
+    <button onClick="{{goMoveSession}}" style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; color: {{p.strong}}">Skip breather
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 0 0">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 0 16px 16px">
+    <button aria-label="Back" onClick="{{goStart}}" style="{{iconBtn}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </button>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 28px">Settings</h1>
+  </div>
+  <div style="flex-grow: 1; overflow-y: auto; padding: 8px 24px 32px; display: flex; flex-direction: column; gap: 22px">
+
+    <div style="{{cardStyle}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 17px; font-weight: 700">Morning reminder</span>
+        <button aria-label="Morning reminder" aria-pressed="{{t.reminder.on}}" onClick="{{t.reminder.flip}}" style="{{t.reminder.track}}"><span style="{{t.reminder.knob}}"></span></button>
+      </div>
+      <label style="display: flex; justify-content: space-between; align-items: center; font-size: 15px">
+        <span>Time</span>
+        <input type="time" value="06:45" style="{{inputStyle}}">
+      </label>
+      <div style="display: flex; justify-content: space-between">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <button aria-pressed="{{d.on}}" aria-label="{{d.full}}" onClick="{{d.flip}}" style="{{d.style}}">{{d.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="{{groupStyle}}">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 17px; font-weight: 700">Keep screen on</span>
+        <button aria-label="Keep screen on" aria-pressed="{{t.screen.on}}" onClick="{{t.screen.flip}}" style="{{t.screen.track}}"><span style="{{t.screen.knob}}"></span></button>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+        <span>Voice volume</span>
+        <input type="range" min="0" max="100" value="80" style="accent-color: {{p.strong}}">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+        <span>Gong volume</span>
+        <input type="range" min="0" max="100" value="55" style="accent-color: {{p.strong}}">
+      </label>
+    </div>
+
+    <div style="{{groupStyle}}">
+      <span style="font-size: 17px; font-weight: 700">Steps · Qigong</span>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px">
+          <span>{{s.name}} <span style="color: {{p.muted}}">· {{s.dur}}</span></span>
+          <button aria-label="{{s.name}}" aria-pressed="{{s.on}}" onClick="{{s.flip}}" style="{{s.track}}"><span style="{{s.knob}}"></span></button>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["lavender","rose","sky"],"default":"lavender"},"screen":{"editor":"enum","options":["start","session","meditation","done","settings","move","rest"],"default":"start"},"program":{"editor":"enum","options":["morning","move","grow","autogenic"],"default":"morning"},"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      variant: 'standard',
+      paused: false,
+      toggles: { reminder: true, screen: true },
+      days: [true, true, true, true, true, false, false],
+      steps: [true, true, true, true, true]
+    };
+  }
+  palette() {
+    var P = {
+      lavender: { bg: '#FBF5EE', card: '#FFFBF6', ink: '#3E3550', muted: '#6B6279', strong: '#6B579C', a1: '#D9CCF4', a2: '#F9D3BA', a3: '#D3EEDF', line: '#EAE0D6', fig: '#B7A5E3', dim: '#E7E0DA', t1: '#EDE6FA', t25: '#C8B9EC' },
+      rose:     { bg: '#FCF4EF', card: '#FFFAF6', ink: '#4A3338', muted: '#775E63', strong: '#984A5A', a1: '#F4CDD3', a2: '#D6E5CE', a3: '#FAEBB6', line: '#EEE0D8', fig: '#E3A3AE', dim: '#E9DFD9', t1: '#FBE3E7', t25: '#ECB8C1' },
+      sky:      { bg: '#F8F5EF', card: '#FFFCF8', ink: '#2E3950', muted: '#5E6780', strong: '#47629A', a1: '#CCE0F5', a2: '#E2D4F2', a3: '#FBDABD', line: '#E5E1DA', fig: '#A5C3E8', dim: '#E3E0DA', t1: '#E4EFFA', t25: '#B9D2EF' }
+    };
+    return P[this.props.palette] || P.lavender;
+  }
+  toggle(on, p) {
+    return {
+      track: 'width: 52px; height: 32px; border-radius: 16px; border: none; padding: 3px; cursor: pointer; display: flex; box-sizing: border-box; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (on ? p.strong : p.line),
+      knob: 'width: 26px; height: 26px; border-radius: 13px; background: #FFFDF9; display: block'
+    };
+  }
+  dots(pattern, p) {
+    var labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return labels.map(function (l, i) {
+      var s = pattern[i];
+      var base = 'width: 30px; height: 30px; border-radius: 15px; box-sizing: border-box; ';
+      var style = s === 'done' ? base + 'background: ' + p.fig
+        : s === 'today' ? base + 'background: transparent; border: 2px dashed ' + p.strong
+        : base + 'background: transparent; border: 2px solid ' + p.line;
+      return { label: l, style: style };
+    });
+  }
+  renderVals() {
+    var self = this;
+    var p = this.palette();
+    var st = this.state;
+    var screen = st.screen || this.props.screen || 'start';
+    var prog = st.program || this.props.program || 'morning';
+    var menuOpen = st.menu == null ? !!this.props.menu : st.menu;
+    var pill = function (on) {
+      return 'height: 36px; padding: 0 18px; border-radius: 18px; border: none; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; background: ' + (on ? p.card : 'transparent') + '; color: ' + (on ? p.strong : p.muted) + (on ? '; box-shadow: 0 1px 4px rgba(60, 40, 70, 0.10)' : '');
+    };
+    var go = function (s) { return function () { self.setState({ screen: s }); }; };
+    var card = function (sel) {
+      return 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border-radius: 22px; cursor: pointer; text-align: left; font-family: inherit; color: ' + p.ink + '; background: ' + (sel ? p.a1 : p.card) + '; border: 2px solid ' + (sel ? p.strong : p.line);
+    };
+    var t = {};
+    ['reminder', 'screen'].forEach(function (k) {
+      var on = st.toggles[k];
+      var tg = self.toggle(on, p);
+      t[k] = { on: on, track: tg.track, knob: tg.knob, flip: function () { var n = Object.assign({}, st.toggles); n[k] = !on; self.setState({ toggles: n }); } };
+    });
+    var dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    var days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (l, i) {
+      var on = st.days[i];
+      return {
+        label: l, full: dayNames[i], on: on,
+        style: 'width: 38px; height: 38px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid ' + (on ? p.strong : p.line) + '; background: ' + (on ? p.strong : 'transparent') + '; color: ' + (on ? '#FFFDF9' : p.muted),
+        flip: function () { var n = st.days.slice(); n[i] = !on; self.setState({ days: n }); }
+      };
+    });
+    var stepNames = [['Warm-up', '2 min'], ['Stretching Palms', '2 min'], ['Circle Arms', '2 min'], ['Bending Lower Back', '1 min'], ['Self-massage', '3 min']];
+    var steps = stepNames.map(function (s, i) {
+      var on = st.steps[i];
+      var tg = self.toggle(on, p);
+      return { name: s[0], dur: s[1], on: on, track: tg.track, knob: tg.knob, flip: function () { var n = st.steps.slice(); n[i] = !on; self.setState({ steps: n }); } };
+    });
+    return {
+      p: p,
+      rootStyle: 'width: 390px; height: 844px; overflow: hidden; position: relative; box-sizing: border-box; background: ' + p.bg + '; color: ' + p.ink + '; font-family: Nunito, "Trebuchet MS", sans-serif',
+      isStart: screen === 'start', isSession: screen === 'session', isDone: screen === 'done', isSettings: screen === 'settings', isMeditation: screen === 'meditation',
+      isMoveSession: screen === 'move', isRest: screen === 'rest',
+      goRest: go('rest'), goMoveSession: go('move'),
+      isMorning: prog === 'morning', isMove: prog === 'move', isGrow: prog === 'grow', notGrow: prog !== 'grow',
+      isAutogenic: prog === 'autogenic', beginHere: prog !== 'grow' && prog !== 'autogenic',
+      pickGrow: function () { self.setState({ program: 'grow' }); },
+      menuOpen: menuOpen,
+      toggleMenu: function () { self.setState({ menu: !menuOpen }); },
+      progName: { morning: 'Wake', move: 'Move', grow: 'Grow', autogenic: 'Settle' }[prog],
+      menuBtn: 'display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 18px; border-radius: 22px; border: none; cursor: pointer; font-family: inherit; font-size: 17px; font-weight: 700; background: ' + p.t1 + '; color: ' + p.strong,
+      menuPanel: 'position: absolute; top: 52px; left: 0; z-index: 5; width: 270px; padding: 8px; box-sizing: border-box; border-radius: 22px; display: flex; flex-direction: column; gap: 2px; background: ' + p.card + '; box-shadow: 0 8px 28px rgba(60, 40, 70, 0.14)',
+      progOptions: [['morning', 'Wake', 'Qigong, stretches, stillness'], ['move', 'Move', 'The classic 7-minute workout'], ['grow', 'Grow', 'Six weeks of gentle build-up'], ['autogenic', 'Settle', 'Autogenic training']].map(function (o) {
+        var on = prog === o[0];
+        return { name: o[1], hint: o[2], on: on,
+          pick: function () { self.setState({ program: o[0], menu: false }); },
+          style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: none; border-radius: 16px; cursor: pointer; font-family: inherit; text-align: left; color: ' + p.ink + '; background: ' + (on ? p.t1 : 'transparent') };
+      }),
+      toggleGrow: pill(prog === 'grow'),
+      growCard: card(true),
+      beginLink: 'align-self: center; min-width: 200px; height: 60px; padding: 0 48px; box-sizing: border-box; border-radius: 30px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 18px; font-weight: 700; background: ' + p.a1 + '; color: ' + p.strong,
+      pickMorning: function () { self.setState({ program: 'morning' }); },
+      pickMove: function () { self.setState({ program: 'move' }); },
+      goBegin: go(prog === 'move' ? 'move' : 'session'),
+      pickClassic: function () { self.setState({ moveVariant: 'classic' }); },
+      pickQuiet: function () { self.setState({ moveVariant: 'quiet' }); },
+      classicCard: card((st.moveVariant || 'classic') === 'classic'),
+      quietCard: card(st.moveVariant === 'quiet'),
+      toggleWrap: 'display: flex; gap: 2px; padding: 4px; border-radius: 22px; background: ' + p.t1,
+      toggleMorning: pill(prog === 'morning'), toggleMove: pill(prog === 'move'),
+      moveBars: [0,1,2,3,4,5,6,7,8,9,10,11].map(function (i) { return { style: 'flex-grow: 1; height: 6px; border-radius: 3px; background: ' + (i < 9 ? p.strong : (i === 9 ? p.fig : p.line)) }; }),
+      restRoot: 'display: flex; flex-direction: column; align-items: center; height: 100%; box-sizing: border-box; padding: 52px 24px 36px; background: ' + p.t1,
+      medControls: !!st.medControls, medHint: !st.medControls,
+      toggleMed: function () { self.setState({ medControls: !st.medControls }); },
+      medRoot: 'display: flex; flex-direction: column; align-items: center; height: 100%; box-sizing: border-box; background: ' + p.dim,
+      goStart: go('start'), goSession: go('session'), goDone: go('done'), goSettings: go('settings'), goMeditation: go('meditation'),
+      pickStandard: function () { self.setState({ variant: 'standard' }); },
+      pickLong: function () { self.setState({ variant: 'long' }); },
+      stdCard: card(st.variant === 'standard'),
+      longCard: card(st.variant === 'long'),
+      minutes: st.variant === 'long' ? 40 : 30,
+      paused: st.paused, playing: !st.paused,
+      pauseLabel: st.paused ? 'Resume' : 'Pause',
+      togglePause: function () { self.setState({ paused: !st.paused }); },
+      weekStart: this.dots(['done', 'done', 'missed', 'done', 'today', 'none', 'none'], p),
+      weekDone: this.dots(['done', 'done', 'missed', 'done', 'done', 'none', 'none'], p),
+      cardStyle: 'display: flex; flex-direction: column; gap: 14px',
+      groupStyle: 'display: flex; flex-direction: column; gap: 16px; padding-top: 22px; border-top: 1px solid ' + p.line,
+      factCard: 'display: flex; flex-direction: column; gap: 8px; padding: 0 8px; text-align: center; color: ' + p.ink,
+      beginBtn: 'align-self: center; min-width: 200px; height: 60px; padding: 0 48px; border-radius: 30px; border: none; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; background: ' + p.a1 + '; color: ' + p.strong,
+      primaryBtn: 'width: 100%; height: 60px; border-radius: 30px; border: none; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 700; background: ' + p.strong + '; color: #FFFDF9',
+      iconBtn: 'width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; color: ' + p.ink,
+      roundBtn: 'width: 56px; height: 56px; border-radius: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; border: 1px solid ' + p.line + '; color: ' + p.ink,
+      bigBtn: 'width: 80px; height: 80px; border-radius: 40px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.strong + '; color: #FFFDF9',
+      inputStyle: 'font-family: inherit; font-size: 16px; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid ' + p.line + '; background: ' + p.bg + '; color: ' + p.ink,
+      t: t, days: days, steps: steps
+    };
+  }
+}
+</script>
+</body>
+</html>

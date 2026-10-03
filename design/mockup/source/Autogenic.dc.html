@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<sc-if value="{{isFormula}}" hint-placeholder-val="{{ true }}">
+<div style="{{dimRoot}}">
+  <div style="padding-top: 64px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <div style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{p.muted}}; opacity: 0.85">{{f.title}}</div>
+    <div style="display: flex; gap: 6px" aria-label="{{f.progressLabel}}">
+      <sc-for list="{{marks}}" as="m" hint-placeholder-count="7"><span style="{{m.style}}"></span></sc-for>
+    </div>
+  </div>
+  <button aria-label="{{tapLabel}}" onClick="{{toggleControls}}" style="flex-grow: 1; width: 100%; border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; font-family: inherit; color: {{p.ink}}">
+    <svg width="260" height="260" viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="120" fill="{{f.glow}}" opacity="0.25">
+        <animate attributeName="r" values="96;128;96" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+      <circle cx="150" cy="150" r="90" fill="{{f.glow}}" opacity="0.45">
+        <animate attributeName="r" values="70;98;70" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+      <circle cx="150" cy="150" r="56" fill="{{f.core}}" opacity="0.8">
+        <animate attributeName="r" values="44;62;44" keyTimes="0;0.4;1" dur="10s" repeatCount="indefinite"></animate>
+      </circle>
+    </svg>
+    <span style="max-width: 300px; font-family: Fraunces, Georgia, serif; font-size: 27px; line-height: 1.3; font-weight: 400; text-align: center; color: {{p.ink}}; opacity: 0.8">{{f.formula}}</span>
+  </button>
+  <sc-if value="{{showControls}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: 48px">
+      <div style="display: flex; gap: 28px">
+        <button aria-label="Pause" style="{{roundBtn}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg></button>
+        <button aria-label="Next formula" onClick="{{nextFormula}}" style="{{roundBtn}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"></path><path d="M19 5v14"></path></svg></button>
+        <a href="autogenic-back.dc.html" aria-label="Come back now" style="{{roundLink}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></a>
+      </div>
+      <div style="font-size: 13px; color: {{p.muted}}">Finishing early still ends with coming back.</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hideControls}}" hint-placeholder-val="{{ true }}">
+    <div style="padding-bottom: 64px; font-size: 13px; color: {{p.muted}}; opacity: 0.6">Tap anywhere for controls</div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isBack}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 24px 36px; gap: 18px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="autogenic-start.dc.html" aria-label="End session" style="{{iconLink}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="font-size: 15px; font-weight: 700">Coming back</div>
+    <div style="min-width: 44px"></div>
+  </div>
+  <div style="display: flex; gap: 6px">
+    <div style="flex-grow: 11; height: 6px; border-radius: 3px; background: {{p.strong}}"></div>
+    <div style="flex-grow: 1; height: 6px; border-radius: 3px; background: {{p.line}}"></div>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 30px">
+    <div style="display: flex; justify-content: center">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="88" fill="{{p.a3}}"></circle>
+        <circle cx="100" cy="100" r="54" fill="{{p.a2}}"></circle>
+        <path d="M40 132 H160" stroke="{{p.strong}}" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M64 146 H136" stroke="{{p.a1}}" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+    </div>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 32px">Slowly, we come back.</h1>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{backSteps}}" as="b" hint-placeholder-count="3">
+        <li style="{{b.row}}">
+          <span style="{{b.dot}}"></span>
+          <span>{{b.text}}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </div>
+  <div style="display: flex; justify-content: flex-end">
+    <a href="lavender-done.dc.html" style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; text-decoration: none; font-size: 18px; font-weight: 700; color: {{p.strong}}">Done
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 52px 0 0">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 0 16px 16px">
+    <a href="autogenic-start.dc.html" aria-label="Back" style="{{iconLink}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 28px">Settings</h1>
+  </div>
+  <div style="flex-grow: 1; overflow: hidden; padding: 8px 24px 32px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 17px; font-weight: 700">Settle · autogenic training</span>
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+        <sc-for list="{{courseRows}}" as="c" hint-placeholder-count="10">
+          <li style="display: flex; align-items: center; gap: 14px; min-height: 40px">
+            <span style="{{c.dur}}">{{c.time}}</span>
+            <span style="{{c.name}}">{{c.title}}</span>
+            <span style="width: 52px; display: flex; justify-content: flex-end">
+              <sc-if value="{{c.optional}}" hint-placeholder-val="{{ false }}">
+                <button role="switch" aria-checked="{{c.on}}" aria-label="{{c.title}}" onClick="{{c.flip}}" style="{{c.track}}"><span style="{{knob}}"></span></button>
+              </sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; gap: 14px; font-size: 15px; font-weight: 700; padding-top: 6px; border-top: 1px solid {{p.line}}; padding-top: 12px">
+        <span style="width: 40px; flex-shrink: 0; font-size: 14px; color: {{p.muted}}; opacity: 0.8">{{total}}</span><span style="flex-grow: 1">Together</span>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["lavender","rose","sky"],"default":"lavender"},"screen":{"editor":"enum","options":["formula","back","settings"],"default":"formula"},"formula":{"editor":"int","min":0,"max":7,"default":1},"controls":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { heart: true, forehead: true };
+  }
+  palette() {
+    var P = {
+      lavender: { bg: '#FBF5EE', card: '#FFFBF6', ink: '#3E3550', muted: '#6B6279', strong: '#6B579C', a1: '#D9CCF4', a2: '#F9D3BA', a3: '#D3EEDF', line: '#EAE0D6', fig: '#B7A5E3', dim: '#E7E0DA', t1: '#EDE6FA' },
+      rose:     { bg: '#FCF4EF', card: '#FFFAF6', ink: '#4A3338', muted: '#775E63', strong: '#984A5A', a1: '#F4CDD3', a2: '#D6E5CE', a3: '#FAEBB6', line: '#EEE0D8', fig: '#E3A3AE', dim: '#E9DFD9', t1: '#FBE3E7' },
+      sky:      { bg: '#F8F5EF', card: '#FFFCF8', ink: '#2E3950', muted: '#5E6780', strong: '#47629A', a1: '#CCE0F5', a2: '#E2D4F2', a3: '#FBDABD', line: '#E5E1DA', fig: '#A5C3E8', dim: '#E3E0DA', t1: '#E4EFFA' }
+    };
+    return P[this.props.palette] || P.lavender;
+  }
+  renderVals() {
+    var self = this;
+    var p = this.palette();
+    var st = this.state;
+    var screen = this.props.screen || 'formula';
+    // Farbe des Kreises folgt der Übung: Schwere lila, Wärme pfirsich, Stirn kühl
+    var course = [
+      { title: 'Calm', formula: 'I am completely calm.', glow: p.a1, core: p.fig, time: '0:40' },
+      { title: 'Heaviness', formula: 'My arms and legs are heavy.', glow: p.a1, core: p.fig, time: '2:45' },
+      { title: 'Warmth', formula: 'My arms and legs are warm.', glow: p.a2, core: p.a2, time: '2:35' },
+      { title: 'Heartbeat', formula: 'My heartbeat is calm and steady.', glow: p.a2, core: p.fig, time: '1:10', opt: 'heart' },
+      { title: 'Breath', formula: 'My breathing is calm and easy.', glow: p.a3, core: p.fig, time: '1:10' },
+      { title: 'Stomach', formula: 'My stomach is flowing warm.', glow: p.a2, core: p.a2, time: '1:10' },
+      { title: 'Forehead', formula: 'My forehead is pleasantly cool.', glow: p.a3, core: p.a1, time: '1:00', opt: 'forehead' },
+      { title: 'Rest', formula: 'Stay in this calm for a little while.', glow: p.a1, core: p.fig, time: '1:00' }
+    ];
+    var idx = st.formula == null ? Math.max(0, Math.min(7, Number(this.props.formula) || 0)) : st.formula;
+    var f = Object.assign({}, course[idx], { progressLabel: 'Formula ' + (idx + 1) + ' of ' + course.length });
+    var controls = st.controls == null ? !!this.props.controls : st.controls;
+    var track = function (on) {
+      return 'width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: none; padding: 3px; cursor: pointer; display: flex; box-sizing: border-box; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (on ? p.strong : p.line);
+    };
+    var totalSec = 70 + 40 + course.slice(1).reduce(function (a, c) {
+      if (c.opt && !st[c.opt]) return a;
+      var mm = c.time.split(':'); return a + Number(mm[0]) * 60 + Number(mm[1]);
+    }, 0) + 40;
+    var backNow = 1;
+    return {
+      p: p, f: f,
+      rootStyle: 'width: 390px; height: 844px; overflow: hidden; position: relative; box-sizing: border-box; background: ' + p.bg + '; color: ' + p.ink + '; font-family: Nunito, "Trebuchet MS", sans-serif',
+      dimRoot: 'display: flex; flex-direction: column; align-items: center; height: 100%; box-sizing: border-box; background: ' + p.dim,
+      isFormula: screen === 'formula', isBack: screen === 'back', isSettings: screen === 'settings',
+      marks: course.map(function (c, i) {
+        return { style: 'display: block; width: ' + (i === idx ? 16 : 6) + 'px; height: 6px; border-radius: 3px; background: ' + (i <= idx ? p.muted : p.line) + '; opacity: ' + (i <= idx ? 0.7 : 1) };
+      }),
+      showControls: controls, hideControls: !controls,
+      tapLabel: controls ? 'Hide controls' : 'Show controls',
+      toggleControls: function () { self.setState({ controls: !controls }); },
+      nextFormula: function () { self.setState({ formula: (idx + 1) % course.length }); },
+      backSteps: ['Make fists, and bend your arms firmly.', 'Breathe in deeply.', 'And open your eyes.'].map(function (t, i) {
+        var now = i === backNow, done = i < backNow;
+        return {
+          text: t,
+          row: 'display: flex; align-items: center; gap: 14px; font-size: 18px; line-height: 1.35; font-weight: ' + (now ? 700 : 600) + '; color: ' + (now ? p.ink : p.muted) + '; opacity: ' + (i > backNow ? 0.6 : 1),
+          dot: 'width: 14px; height: 14px; flex-shrink: 0; border-radius: 7px; box-sizing: border-box; ' + (done ? 'background: ' + p.fig : now ? 'background: ' + p.strong : 'border: 2px solid ' + p.line)
+        };
+      }),
+      offTrack: 'width: 52px; height: 32px; border-radius: 16px; padding: 3px; display: flex; box-sizing: border-box; justify-content: flex-end; background: ' + p.muted,
+      knob: 'width: 26px; height: 26px; border-radius: 13px; background: #FFFDF9; display: block',
+      courseRows: [{ title: 'Arrive', time: '1:10' }].concat(course, [{ title: 'Coming back', time: '0:40' }]).map(function (c) {
+        var on = !c.opt || st[c.opt];
+        return {
+          title: c.title, time: c.time, optional: !!c.opt, on: on,
+          flip: function () { var n = {}; n[c.opt] = !st[c.opt]; self.setState(n); },
+          track: track(on),
+          name: 'flex-grow: 1; font-size: 16px; color: ' + (on ? p.ink : p.muted),
+          dur: 'width: 40px; flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: ' + p.muted + '; opacity: ' + (on ? 0.55 : 0.35) + (on ? '' : '; text-decoration: line-through')
+        };
+      }),
+      total: Math.round(totalSec / 60) + ' min',
+      roundBtn: 'width: 56px; height: 56px; border-radius: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; border: 1px solid ' + p.line + '; color: ' + p.ink,
+      roundLink: 'width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; border: 1px solid ' + p.line + '; color: ' + p.ink,
+      iconLink: 'width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: ' + p.card + '; color: ' + p.ink
+    };
+  }
+}
+</script>
+</body>
+</html>

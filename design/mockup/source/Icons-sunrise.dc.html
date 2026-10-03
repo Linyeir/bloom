@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloom app icon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 960px; height: 420px; box-sizing: border-box; padding: 48px; background: #FBF7F2; color: #3E3550; font-family: Nunito, 'Trebuchet MS', sans-serif; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 40px">Bloom · app icon</h1>
+    <div style="font-size: 16px; color: #6B6279">Big round petals cut by the horizon, three petals visible, one hue told apart only by tints. The icon follows the chosen palette, with a single-colour version for themed icons.</div>
+  </div>
+  <div style="display: flex; justify-content: space-between">
+    <sc-for list="{{palettes}}" as="p" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+        <div style="{{p.tile}}"><svg width="132" height="132" viewBox="0 0 108 108" aria-label="{{p.label}}">
+          <circle cx="63.4" cy="78.9" r="12" fill="{{p.t1}}"></circle><circle cx="44.6" cy="78.9" r="12" fill="{{p.t1}}"></circle>
+          <circle cx="69.2" cy="61.1" r="12" fill="{{p.t2}}"></circle><circle cx="38.8" cy="61.1" r="12" fill="{{p.t2}}"></circle>
+          <circle cx="54" cy="50" r="12" fill="{{p.t25}}"></circle>
+          <circle cx="54" cy="66" r="10" fill="{{p.t3}}"></circle>
+          <circle cx="54" cy="66" r="5" fill="{{p.t5}}"></circle>
+          <rect x="14" y="70" width="80" height="30" fill="{{p.bg}}"></rect>
+          <path d="M22 70 H86" stroke="{{p.t5}}" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M38 78 H70" stroke="{{p.t2}}" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M46 85 H62" stroke="{{p.t1}}" stroke-width="3" stroke-linecap="round"></path>
+        </svg></div>
+        <div style="font-size: 15px; font-weight: 700">{{p.name}}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var tile = function (bg) {
+      return 'width: 160px; height: 160px; border-radius: 40px; display: flex; align-items: center; justify-content: center; background: ' + bg;
+    };
+    var P = [
+      { name: 'Lavender', bg: '#FBF5EE', t1: '#EDE6FA', t2: '#D9CCF4', t25: '#C8B9EC', t3: '#B7A5E3', t5: '#6B579C' },
+      { name: 'Rosé', bg: '#FCF4EF', t1: '#FBE3E7', t2: '#F4CDD3', t25: '#ECB8C1', t3: '#E3A3AE', t5: '#984A5A' },
+      { name: 'Sky', bg: '#F8F5EF', t1: '#E4EFFA', t2: '#CCE0F5', t25: '#B9D2EF', t3: '#A5C3E8', t5: '#47629A' },
+      { name: 'Themed (mono)', bg: '#E9E4EE', t1: '#D8D2E0', t2: '#B7B0C3', t25: '#AAA2B7', t3: '#9C93AB', t5: '#3E3550' }
+    ];
+    return { palettes: P.map(function (p) { return Object.assign({}, p, { tile: tile(p.bg), label: 'Bloom icon, ' + p.name }); }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Autogenic.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · component (interactive)",
+      "w": 390,
+      "x": 3290,
+      "y": 8320
+    },
+    "Figures.dc.html": {
+      "h": 640,
+      "title": "Figure style I",
+      "w": 1040,
+      "x": 3290,
+      "y": 3912
+    },
+    "Grow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Pick your three (interactive)",
+      "w": 390,
+      "x": 470,
+      "y": 7116
+    },
+    "Icons-sunrise.dc.html": {
+      "h": 420,
+      "title": "Bloom · app icon",
+      "w": 960,
+      "x": 2400,
+      "y": 300
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Lavender · Start (interactive)",
+      "w": 390,
+      "x": 0,
+      "y": 300
+    },
+    "Onboarding.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 1 · Welcome (interactive)",
+      "w": 390,
+      "x": 0,
+      "y": 3912
+    },
+    "autogenic-back.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Coming back",
+      "w": 390,
+      "x": 2350,
+      "y": 8320
+    },
+    "autogenic-controls.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Warmth, controls shown",
+      "w": 390,
+      "x": 1410,
+      "y": 8320
+    },
+    "autogenic-forehead.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Forehead (Sky)",
+      "w": 390,
+      "x": 1880,
+      "y": 8320
+    },
+    "autogenic-formula.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Heaviness",
+      "w": 390,
+      "x": 940,
+      "y": 8320
+    },
+    "autogenic-menu.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · program menu",
+      "w": 390,
+      "x": 470,
+      "y": 8320
+    },
+    "autogenic-settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Settings, optional formulas",
+      "w": 390,
+      "x": 2820,
+      "y": 8320
+    },
+    "autogenic-start.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settle · Start",
+      "w": 390,
+      "x": 0,
+      "y": 8320
+    },
+    "grow-feedback.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · How did it feel",
+      "w": 390,
+      "x": 2820,
+      "y": 7116
+    },
+    "grow-last.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Last round",
+      "w": 390,
+      "x": 2350,
+      "y": 7116
+    },
+    "grow-result.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · After 6 weeks",
+      "w": 390,
+      "x": 3290,
+      "y": 7116
+    },
+    "grow-set.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Set",
+      "w": 390,
+      "x": 1410,
+      "y": 7116
+    },
+    "grow-start.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Start",
+      "w": 390,
+      "x": 0,
+      "y": 7116
+    },
+    "grow-switch.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Switch",
+      "w": 390,
+      "x": 1880,
+      "y": 7116
+    },
+    "grow-test.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Grow · Starting point",
+      "w": 390,
+      "x": 940,
+      "y": 7116
+    },
+    "lavender-done.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Lavender · Done",
+      "w": 390,
+      "x": 940,
+      "y": 300
+    },
+    "lavender-meditation.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Lavender · Meditation",
+      "w": 390,
+      "x": 1880,
+      "y": 300
+    },
+    "lavender-session.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Lavender · Session",
+      "w": 390,
+      "x": 470,
+      "y": 300
+    },
+    "lavender-settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Lavender · Settings",
+      "w": 390,
+      "x": 1410,
+      "y": 300
+    },
+    "move-rest.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Move · Breather",
+      "w": 390,
+      "x": 940,
+      "y": 5912
+    },
+    "move-session.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Move · Exercise",
+      "w": 390,
+      "x": 470,
+      "y": 5912
+    },
+    "move-start.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Move · Start",
+      "w": 390,
+      "x": 0,
+      "y": 5912
+    },
+    "onb-2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 2 · Palette",
+      "w": 390,
+      "x": 470,
+      "y": 3912
+    },
+    "onb-3.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 3 · Week dots",
+      "w": 390,
+      "x": 940,
+      "y": 3912
+    },
+    "onb-4.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 4 · Morning hello",
+      "w": 390,
+      "x": 1410,
+      "y": 3912
+    },
+    "onb-5.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 5 · Quiet mode",
+      "w": 390,
+      "x": 1880,
+      "y": 3912
+    },
+    "onb-6.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 6 · Voice",
+      "w": 390,
+      "x": 2350,
+      "y": 3912
+    },
+    "onb-7.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Onboarding 7 · Volume",
+      "w": 390,
+      "x": 2820,
+      "y": 3912
+    },
+    "rose-done.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Rosé · Done",
+      "w": 390,
+      "x": 940,
+      "y": 1504
+    },
+    "rose-meditation.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Rosé · Meditation",
+      "w": 390,
+      "x": 1880,
+      "y": 1504
+    },
+    "rose-session.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Rosé · Session",
+      "w": 390,
+      "x": 470,
+      "y": 1504
+    },
+    "rose-settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Rosé · Settings",
+      "w": 390,
+      "x": 1410,
+      "y": 1504
+    },
+    "rose-start.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Rosé · Start",
+      "w": 390,
+      "x": 0,
+      "y": 1504
+    },
+    "sky-done.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sky · Done",
+      "w": 390,
+      "x": 940,
+      "y": 2708
+    },
+    "sky-meditation.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sky · Meditation",
+      "w": 390,
+      "x": 1880,
+      "y": 2708
+    },
+    "sky-session.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sky · Session",
+      "w": 390,
+      "x": 470,
+      "y": 2708
+    },
+    "sky-settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sky · Settings",
+      "w": 390,
+      "x": 1410,
+      "y": 2708
+    },
+    "sky-start.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sky · Start",
+      "w": 390,
+      "x": 0,
+      "y": 2708
+    },
+    "start-menu.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Start · program menu (open)",
+      "w": 390,
+      "x": 1410,
+      "y": 5912
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-09-28T14:50:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "(a) Lavender · Peach · Mint",
+      "w": 240,
+      "x": 0,
+      "y": 40
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "(b) Rosé · Sage · Butter",
+      "w": 240,
+      "x": 0,
+      "y": 1244
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "(c) Sky · Lilac · Apricot",
+      "w": 240,
+      "x": 0,
+      "y": 2448
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Onboarding",
+      "w": 240,
+      "x": 0,
+      "y": 3652
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Move mode",
+      "w": 240,
+      "x": 0,
+      "y": 5652
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Grow · 6-week build-up",
+      "w": 240,
+      "x": 0,
+      "y": 6856
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Settle · autogenic training",
+      "w": 240,
+      "x": 0,
+      "y": 8060
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "lavender-session.dc.html",
+    "lavender-done.dc.html",
+    "lavender-settings.dc.html",
+    "rose-start.dc.html",
+    "rose-session.dc.html",
+    "rose-done.dc.html",
+    "rose-settings.dc.html",
+    "sky-start.dc.html",
+    "sky-session.dc.html",
+    "sky-done.dc.html",
+    "sky-settings.dc.html",
+    "Icons-sunrise.dc.html",
+    "lavender-meditation.dc.html",
+    "rose-meditation.dc.html",
+    "sky-meditation.dc.html",
+    "Onboarding.dc.html",
+    "onb-2.dc.html",
+    "onb-3.dc.html",
+    "onb-4.dc.html",
+    "onb-5.dc.html",
+    "onb-6.dc.html",
+    "onb-7.dc.html",
+    "Figures.dc.html",
+    "move-start.dc.html",
+    "move-session.dc.html",
+    "move-rest.dc.html",
+    "grow-start.dc.html",
+    "Grow.dc.html",
+    "grow-test.dc.html",
+    "grow-set.dc.html",
+    "grow-switch.dc.html",
+    "grow-last.dc.html",
+    "grow-feedback.dc.html",
+    "grow-result.dc.html",
+    "start-menu.dc.html",
+    "autogenic-start.dc.html",
+    "autogenic-menu.dc.html",
+    "autogenic-formula.dc.html",
+    "autogenic-controls.dc.html",
+    "autogenic-forehead.dc.html",
+    "autogenic-back.dc.html",
+    "autogenic-settings.dc.html",
+    "Autogenic.dc.html"
+  ],
+  "pages": [],
+  "title": "Morning App Mockup"
+}
