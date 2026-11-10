@@ -1,0 +1,542 @@
+"""Bloom figure: builds the character in Blender and renders her as a flat 2D illustration.
+
+The body and skeleton come from MPFB (MakeHuman for Blender, CC0 output). Everything that makes the look is
+here: proportions, the outfit painted onto the body, the hair, and shadeless two-tone materials.
+Run through tools/figure/blender.sh. Units are metres, she faces -Y, the camera looks along -X, so she faces
+left in the picture and her left side (+X, bones ending in _l) is the near side.
+"""
+import math
+import os
+
+import addon_utils
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+MPFB = "bl_ext.user_default.mpfb"
+
+# Palettes as in app/src/main/java/net/linyeir/bloom/ui/theme/Theme.kt (t25, t3, strong) plus hair
+PALETTES = {
+    "lavender": {"out1": "C8B9EC", "out2": "B7A5E3", "out3": "6B579C", "hair": "3E3550"},
+    "rose": {"out1": "ECB8C1", "out2": "E3A3AE", "out3": "984A5A", "hair": "4A3338"},
+    "sky": {"out1": "B9D2EF", "out2": "A5C3E8", "out3": "47629A", "hair": "2E3950"},
+}
+SKIN1, SKIN2, SKIN3 = "FAD8C6", "EFB8A0", "DE9F88"
+
+# Body proportions (MPFB macro sliders, 0..1) and detail shapes on top of them (0..1 each)
+MACRO = {
+    "gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.50, "proportions": 0.8, "height": 0.45,
+    "cupsize": 0.48, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
+}
+SHAPES = {
+    "buttocks/buttocks-volume-incr": 0.06, "hip/hip-scale-depth-incr": 0.10, "torso/measure-hips-circ-incr": 0.35,
+    "legs/l-upperleg-fat-incr": 0.3, "legs/r-upperleg-fat-incr": 0.3, "torso/measure-waist-circ-decr": 0.6,
+    "neck/neck-scale-vert-decr": 0.4, "neck/neck-scale-depth-incr": 0.3,
+    "head/head-scale-vert-incr": 0.35, "head/head-scale-depth-incr": 0.35, "head/head-scale-horiz-incr": 0.35,
+}
+
+
+def lin(hex_):
+    """sRGB hex to the linear RGBA Blender shaders expect."""
+    def f(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return tuple(f(int(hex_[i:i + 2], 16)) for i in (0, 2, 4)) + (1.0,)
+
+
+def reset():
+    addon_utils.enable(MPFB, default_set=True)
+    addon_utils.enable("cycles", default_set=True)
+    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.cameras, bpy.data.curves):
+        for item in list(coll):
+            coll.remove(item)
+
+
+# ---------------------------------------------------------------- character
+
+class Figure:
+    def __init__(self, body, rig, parts):
+        self.body, self.rig, self.parts = body, rig, parts
+        bone = rig.data.bones
+        self.joint_height = {"foot": bone["foot_l"].head_local.z, "hand": 0.03}
+        self.hip_height = bone["pelvis"].head_local.z
+        self.rest_angle = {n: _angle(b.tail_local - b.head_local) for n, b in bone.items()}
+        chain = ("thigh", "calf", "foot", "upperarm", "lowerarm", "hand")
+        self.length = {a: (bone[b + "_l"].head_local - bone[a + "_l"].head_local).length for a, b in zip(chain, chain[1:]) if a not in ("foot",)}
+        self.end_verts = {}
+        for s in ("l", "r"):
+            self.end_verts["foot_" + s] = _weights(body, lambda n, s=s: n in ("foot_" + s, "ball_" + s)) > 0.5
+            fingers = ("hand", "thumb", "index", "middle", "ring", "pinky")
+            self.end_verts["hand_" + s] = _weights(body, lambda n, s=s: n.endswith("_" + s) and n.startswith(fingers)) > 0.5
+
+
+def _angle(v):
+    return math.degrees(math.atan2(v.z, -v.y))
+
+
+def build_character(palette="lavender", macro=None, shapes=None):
+    import os
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    import bl_ext.user_default.mpfb as mpfb
+    m = dict(MACRO)
+    m.update(macro or {})
+    # MPFB: gender 0 is female
+    body = HumanService.create_human(macro_detail_dict=m)
+    targets = os.path.join(os.path.dirname(mpfb.__file__), "data", "targets")
+    for name, weight in {**SHAPES, **(shapes or {})}.items():
+        TargetService.load_target(body, os.path.join(targets, name + ".target.gz"), weight=weight, name=name.split("/")[1])
+    HumanService.add_builtin_rig(body, "game_engine")
+    rig = body.parent
+    eye = _refine(body)
+    scale = _paint_fields(body, rig, eye)
+    # Hair volume: the scalp swells outwards, most at the crown, nothing at the hairline
+    vol = body.modifiers.new("HairVolume", "DISPLACE")
+    vol.vertex_group, vol.direction, vol.mid_level, vol.strength = "hairvol", "NORMAL", 0.0, 0.016 * scale
+    bpy.context.view_layer.objects.active = body
+    while body.modifiers[0] != vol:
+        bpy.ops.object.modifier_move_up(modifier=vol.name)
+    # Deep bends: keep the volume at the joints and relax the skin back towards its rest shape, so hips,
+    # knees and toes fold softly instead of collapsing. Head and hands are left alone
+    for mod in body.modifiers:
+        if mod.type == "ARMATURE":
+            mod.use_deform_preserve_volume = os.environ.get("BLOOM_PV", "0") == "1"
+    keep = _weights(body, lambda n: n in ("head", "neck_01") or any(k in n for k in ARM_KEYS[2:]))
+    group = body.vertex_groups.new(name="relax")
+    for i, w in enumerate(np.clip(1.0 - keep * 1.5, 0.0, 1.0)):
+        if w > 0:
+            group.add([i], float(w), "REPLACE")
+    relax = body.modifiers.new("Relax", "CORRECTIVE_SMOOTH")
+    relax.factor, relax.iterations, relax.smooth_type = float(os.environ.get("BLOOM_RELAX", "0.7")), 20, "LENGTH_WEIGHTED"
+    relax.rest_source, relax.vertex_group = "ORCO", "relax"
+    sub = body.modifiers.new("Smooth", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    sub.show_viewport = False  # keeps the vertex order when the posed mesh is measured
+    for p in body.data.polygons:
+        p.use_smooth = True
+    body.data.materials.clear()
+    body.data.materials.append(_body_material(palette))
+    parts = _hair(body, rig, palette, scale)
+    return Figure(body, rig, parts)
+
+
+def _refine(body):
+    """Bakes the proportions, drops MPFB's helper geometry and subdivides once, so painted edges and joints
+    get finer. Returns the centre of the left eye, which is taken from a helper."""
+    import bmesh
+    bpy.context.view_layer.objects.active = body
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    body.select_set(True)
+    if body.data.shape_keys:
+        bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
+    co = np.array([v.co[:] for v in body.data.vertices])
+    gi = body.vertex_groups["joint-l-eye"].index
+    eye = co[[v.index for v in body.data.vertices if any(g.group == gi for g in v.groups)]].mean(0)
+    keep = body.vertex_groups["body"].index
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    layer = bm.verts.layers.deform.active
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if keep not in v[layer]], context="VERTS")
+    bm.to_mesh(body.data)
+    bm.free()
+    for mod in list(body.modifiers):
+        if mod.type == "MASK":
+            body.modifiers.remove(mod)
+    sub = body.modifiers.new("Refine", "SUBSURF")
+    sub.levels = 1
+    while body.modifiers[0] != sub:
+        bpy.ops.object.modifier_move_up(modifier=sub.name)
+    bpy.ops.object.modifier_apply(modifier=sub.name)
+    return eye
+
+
+def _weights(body, pick):
+    """Per vertex: summed weight of all vertex groups whose name passes pick."""
+    idx = {g.index for g in body.vertex_groups if pick(g.name)}
+    out = np.zeros(len(body.data.vertices))
+    for v in body.data.vertices:
+        out[v.index] = sum(g.weight for g in v.groups if g.group in idx)
+    return out
+
+
+def _behind(y, z, p, q):
+    """Signed distance to the line p-q in the side view, positive on the back and top side of the head."""
+    d = np.array([q[0] - p[0], q[1] - p[1]])
+    n = np.array([-d[1], d[0]]) / np.hypot(*d)
+    if n[0] < 0:
+        n = -n
+    return (y - p[0]) * n[0] + (z - p[1]) * n[1]
+
+
+ARM_KEYS = ("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")
+
+
+def _paint_fields(body, rig, eye):
+    """Stores smooth fields on the vertices, taken in the rest pose. The material thresholds them, which gives
+    clean edges for outfit, hair and eyelids that follow the body in any pose. Returns the head's scale."""
+    co = np.array([v.co[:] for v in body.data.vertices])
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    bone = {b.name: b for b in rig.data.bones}
+    arm = _weights(body, lambda n: any(k in n for k in ARM_KEYS))
+    far = _weights(body, lambda n: n.endswith("_r"))
+    head = _weights(body, lambda n: n == "head")
+    ankle = bone["foot_l"].head_local.z
+    hip = bone["thigh_l"].head_local.z
+    chest = bone["spine_03"].head_local.z
+    neck = bone["neck_01"].head_local.z
+    waist = hip + 0.60 * (chest - hip) + 0.05          # high waist
+    under = chest + 0.14 * (neck - chest)               # lower edge of the top, on the ribs
+    top = chest + 0.66 * (neck - chest)                 # neckline
+    # Leggings: from above the ankle to the waist. Arms and hands stay bare
+    legs = np.minimum(waist - z, z - (ankle + 0.035))
+    legs = np.minimum(legs, (0.42 - arm) * 0.12)
+    band = np.minimum(legs, z - (waist - 0.04))
+    # Top: a band around the chest with two narrow straps, cut off where the arm begins
+    strap = np.minimum(0.020 - np.abs(np.abs(x) - 0.082), neck + 0.03 - z)
+    bra = np.minimum(z - under, np.maximum(top - z, strap))
+    ub = bone["upperarm_l"]
+    along = (ub.tail_local - ub.head_local).normalized()
+    cut = ub.head_local - along * 0.035
+    rel = np.stack([np.abs(x) - cut.x, y - cut.y, z - cut.z], axis=1)
+    past = rel @ np.array(along)
+    off_axis = np.linalg.norm(rel - np.outer(past, np.array(along)), axis=1)
+    # The armhole is where a tube around the arm begins: a purely geometric and therefore clean edge
+    bra = np.minimum(bra, -np.minimum(past, 0.088 - off_axis))
+    bra = np.minimum(bra, (0.3 - head) * 0.1)
+    hem = np.minimum(bra, (under + 0.022) - z)
+    # Hair: behind a hairline that sweeps from low on the forehead past the ear to the nape
+    sel = co[head > 0.9]
+    tz, back = sel[:, 2].max(), sel[:, 1].max()
+    s = (tz - eye[2]) / 0.115
+    # Pulled back: free forehead, a curve down past the temple, over the ear and behind it to the nape
+    line = [(0.000, 0.140), (0.018, 0.168), (0.034, 0.172), (0.050, 0.160), (0.068, 0.140), (0.086, 0.120),
+            (0.100, 0.102), (0.112, 0.070), (0.150, 0.052), (0.185, 0.040), (0.215, 0.030)]  # (below the top, in front of the back)
+    edge = back - s * np.interp(tz - z, [p[0] * s for p in line], [p[1] for p in line])
+    hair = (y - edge) * 0.8
+    hair = np.minimum(hair, (head - 0.5) * 0.1)
+    group = body.vertex_groups.new(name="hairvol")
+    for i, w in enumerate(np.clip(hair / (0.100 * s), 0.0, 1.0) ** 1.2):
+        if w > 0:
+            group.add([i], float(w), "REPLACE")
+    # Closed eyes: a short arc under each eye centre
+    r = np.hypot(y - eye[1], z - (eye[2] + 0.010 * s))
+    lid = np.minimum(0.0017 * s - np.abs(r - 0.013 * s), 0.010 * s - np.abs(y - eye[1]))
+    lid = np.minimum(lid, (eye[2] + 0.004 * s) - z)
+    brow = np.minimum(0.0016 * s - np.abs(z - (eye[2] + 0.026 * s - 9.0 / s * (y - eye[1] + 0.002) ** 2)),
+                      0.014 * s - np.abs(y - eye[1] + 0.002))
+    lid = np.minimum(np.maximum(lid, brow), np.abs(x) - 0.012)
+    fields = (("outfit", np.maximum(legs, bra)), ("trim", np.maximum(band, hem)), ("far", far), ("hair", hair), ("lid", lid))
+    for name, values in fields:
+        a = body.data.attributes.new(name, "FLOAT", "POINT")
+        a.data.foreach_set("value", values.astype(np.float32))
+    return s
+
+
+def _soft_light(nt, light=(-0.50, 0.50, 0.70)):
+    """0..1: how light a spot is. Two parts, as in flat illustration: how much the surface faces a soft light
+    from the upper left front, and a diagonal gradient across the whole picture (light top left)."""
+    n = nt.nodes
+    geo = n.new("ShaderNodeNewGeometry")
+    cam = n.new("ShaderNodeVectorTransform")
+    cam.vector_type, cam.convert_from, cam.convert_to = "NORMAL", "WORLD", "CAMERA"
+    nt.links.new(geo.outputs["Normal"], cam.inputs[0])
+    dot = n.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    lv = Vector(light).normalized()
+    # Blender's camera space for this node has +Z pointing away from the viewer
+    dot.inputs[1].default_value = (lv.x, lv.y, -lv.z)
+    nt.links.new(cam.outputs[0], dot.inputs[0])
+    ramp = n.new("ShaderNodeMapRange")
+    ramp.interpolation_type = "SMOOTHERSTEP"
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = -0.40, 0.85
+    nt.links.new(dot.outputs["Value"], ramp.inputs["Value"])
+    pos = n.new("ShaderNodeVectorTransform")
+    pos.vector_type, pos.convert_from, pos.convert_to = "POINT", "WORLD", "CAMERA"
+    nt.links.new(geo.outputs["Position"], pos.inputs[0])
+    grad = n.new("ShaderNodeVectorMath")
+    grad.operation = "DOT_PRODUCT"
+    grad.inputs[1].default_value = (-0.36, 0.30, 0.0)
+    nt.links.new(pos.outputs[0], grad.inputs[0])
+    mix = n.new("ShaderNodeMath")
+    mix.operation = "MULTIPLY_ADD"       # ramp * 0.62 + gradient
+    mix.inputs[1].default_value = 0.30
+    nt.links.new(ramp.outputs["Result"], mix.inputs[0])
+    nt.links.new(grad.outputs["Value"], mix.inputs[2])
+    out = n.new("ShaderNodeMath")
+    out.operation = "ADD"
+    out.use_clamp = True
+    out.inputs[1].default_value = 0.36
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    return out.outputs[0]
+
+
+def _three_tone(nt, t, dark, mid, light, far=None, far_shift=-0.42):
+    """Mixes dark, mid and light by t. Far limbs slide towards the dark end."""
+    n = nt.nodes
+    if far is not None:
+        sub = n.new("ShaderNodeMath")
+        sub.operation = "MULTIPLY_ADD"
+        sub.inputs[1].default_value, sub.inputs[2].default_value = far_shift, 0.0
+        nt.links.new(far, sub.inputs[0])
+        add = n.new("ShaderNodeMath")
+        add.operation = "ADD"
+        add.use_clamp = True
+        nt.links.new(t, add.inputs[0])
+        nt.links.new(sub.outputs[0], add.inputs[1])
+        t = add.outputs[0]
+    cr = n.new("ShaderNodeValToRGB")
+    cr.color_ramp.interpolation = "EASE"
+    e = cr.color_ramp.elements
+    e[0].position, e[0].color = 0.0, lin(dark)
+    e[1].position, e[1].color = 1.0, lin(light)
+    mid_e = e.new(0.5)
+    mid_e.color = lin(mid)
+    nt.links.new(t, cr.inputs[0])
+    return cr.outputs["Color"]
+
+
+def _mask(nt, attr, soft=0.0015):
+    n = nt.nodes
+    a = n.new("ShaderNodeAttribute")
+    a.attribute_name = attr
+    r = n.new("ShaderNodeMapRange")
+    r.interpolation_type = "SMOOTHSTEP"
+    r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = -soft, soft
+    nt.links.new(a.outputs["Fac"], r.inputs["Value"])
+    return r.outputs["Result"]
+
+
+def _emit(nt, color):
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(color, em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+
+
+def _body_material(palette):
+    p = PALETTES[palette]
+    mat = bpy.data.materials.new("Body")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    light = _soft_light(nt)
+    fa = nt.nodes.new("ShaderNodeAttribute")
+    fa.attribute_name = "far"
+    far = fa.outputs["Fac"]
+    skin = _three_tone(nt, light, SKIN3, SKIN2, SKIN1, far, -0.16)
+    cloth = _three_tone(nt, light, p["out3"], p["out2"], p["out1"], far)
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    nt.links.new(_mask(nt, "outfit"), mix.inputs["Fac"])
+    nt.links.new(skin, mix.inputs["Color1"])
+    nt.links.new(cloth, mix.inputs["Color2"])
+    # Waistband and hem: a touch darker
+    dark = nt.nodes.new("ShaderNodeMixRGB")
+    dark.blend_type = "MULTIPLY"
+    dark.inputs["Color2"].default_value = lin("C9BEDD")
+    nt.links.new(_mask(nt, "trim"), dark.inputs["Fac"])
+    nt.links.new(mix.outputs[0], dark.inputs["Color1"])
+    hair = nt.nodes.new("ShaderNodeMixRGB")
+    nt.links.new(_mask(nt, "hair"), hair.inputs["Fac"])
+    nt.links.new(dark.outputs[0], hair.inputs["Color1"])
+    nt.links.new(_hair_color(nt, light, palette), hair.inputs["Color2"])
+    lid = nt.nodes.new("ShaderNodeMixRGB")
+    lid.inputs["Color2"].default_value = lin("A8695A")
+    nt.links.new(_mask(nt, "lid", 0.0005), lid.inputs["Fac"])
+    nt.links.new(hair.outputs[0], lid.inputs["Color1"])
+    _emit(nt, lid.outputs[0])
+    return mat
+
+
+def _hair_color(nt, light, palette):
+    h = PALETTES[palette]["hair"]
+    lighter = "".join(f"{min(255, int(int(h[i:i + 2], 16) * 1.35 + 14)):02X}" for i in (0, 2, 4))
+    return _three_tone(nt, light, h, h, lighter)
+
+
+def _hair_material(palette):
+    mat = bpy.data.materials.new("Hair")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    _emit(nt, _hair_color(nt, _soft_light(nt), palette))
+    return mat
+
+
+def _ellipsoid(name, center, radii, mat, parent_rig, bone):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1.0, location=center)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = radii
+    bpy.ops.object.shade_smooth()
+    o.data.materials.append(mat)
+    bpy.context.view_layer.update()
+    world = o.matrix_world.copy()
+    o.parent, o.parent_type, o.parent_bone = parent_rig, "BONE", bone
+    bpy.context.view_layer.update()
+    o.matrix_world = world
+    bpy.context.view_layer.update()
+    return o
+
+
+def _hair(body, rig, palette, scale):
+    """The scalp itself carries the hair (see _paint_fields). Added here: a bun low on the back of the head."""
+    head_w = _weights(body, lambda n: n == "head")
+    co = np.array([v.co[:] for v in body.data.vertices])
+    sel = co[head_w > 0.9]
+    top_z, back = sel[:, 2].max(), sel[:, 1].max()
+    r = 0.060 * scale
+    bun = _ellipsoid("HairBun", (0, back + 0.022 * scale, top_z - 0.150 * scale), (r * 0.9, r, r * 0.92), _hair_material(palette), rig, "head")
+    return [bun]
+
+
+# ---------------------------------------------------------------- posing
+
+def direction(angle, side=0.0):
+    """A direction in her side view. 0 is forward (the way she faces), 90 up, 180 back, -90 down.
+    side leans it towards her left (+) or right (-)."""
+    a = math.radians(angle)
+    return Vector((side, -math.cos(a), math.sin(a))).normalized()
+
+
+def _aim(pb, want, have=None):
+    """Turns a bone so that it points along want. have overrides which way the bone counts as pointing now."""
+    m = pb.matrix.copy()
+    if have is None:
+        have = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+    turn = have.rotation_difference(want).to_matrix().to_4x4()
+    pos = Matrix.Translation(m.translation)
+    pb.matrix = pos @ turn @ pos.inverted() @ m
+    bpy.context.view_layer.update()
+
+
+LIMBS = {"foot": ("thigh", "calf", 1.0), "hand": ("upperarm", "lowerarm", -1.0)}  # upper, lower, bend side
+
+
+def pose(fig, aims, hips=None, plant=None, fingers=True):
+    """Poses her. aims maps a bone name to an angle, or to (angle, side); other bones keep their rest rotation
+    relative to their parent. hips is (forward, height) of the pelvis joint in metres. plant maps "foot_l",
+    "hand_r" and so on to (forward, lift): where the ankle or wrist is and how far that foot or hand is off
+    the ground. Those limbs are solved so that it really rests there. Without plant, the whole figure is set
+    down on its lowest point."""
+    target = {k: [f, fig.joint_height[k.split("_")[0]] + lift, lift] for k, (f, lift) in (plant or {}).items()}
+    for _ in range(5 if target else 1):
+        _apply(fig, aims, hips, target, fingers)
+        for k, t in target.items():
+            t[1] += t[2] - lowest(fig, fig.end_verts[k])
+    if not target:
+        fig.rig.location.z -= lowest(fig)
+        bpy.context.view_layer.update()
+
+
+def _apply(fig, aims, hips, target, fingers):
+    rig = fig.rig
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = Quaternion()
+        pb.location = (0, 0, 0)
+    rig.location = (0, 0, 0)
+    if hips:
+        rest = rig.data.bones["pelvis"].head_local
+        rig.location = (0.0, -hips[0] - rest.y, hips[1] - rest.z)
+    bpy.context.view_layer.update()
+    order = [b.name for b in rig.data.bones]  # parents come first
+    solved = set()
+    for name in order:
+        part, _, side = name.rpartition("_")
+        pb = rig.pose.bones[name]
+        end = next((e for e, (up, low, _) in LIMBS.items() if part in (up, low) and e + "_" + side in target), None)
+        if end and part == LIMBS[end][0]:
+            low, bend_side = LIMBS[end][1], LIMBS[end][2]
+            l1, l2 = fig.length[part], fig.length[low]
+            t = target[end + "_" + side]
+            root = rig.matrix_world @ pb.head
+            f, z = t[0] - (-root.y), t[1] - root.z
+            d = min(math.hypot(f, z), l1 + l2 - 1e-4)
+            bend = math.acos(max(-1.0, min(1.0, (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d))))
+            up = math.atan2(z, f) + bend_side * bend          # knees bend forward, elbows back
+            mid = (math.cos(up) * l1, math.sin(up) * l1)
+            _aim(pb, direction(math.degrees(up)))
+            _aim(rig.pose.bones[low + "_" + side], direction(math.degrees(math.atan2(z - mid[1], f - mid[0]))))
+            solved.add(low + "_" + side)
+        elif name in solved:
+            continue
+        elif name in aims:
+            a = aims[name]
+            have = None
+            if part == "hand":  # the hand bone is a stub: a hand points from the wrist to the middle finger
+                have = (rig.pose.bones["middle_01_" + side].head - pb.head).normalized()
+            _aim(pb, direction(*a) if isinstance(a, tuple) else direction(a), have)
+        elif part in ("foot", "ball") and "foot_" + side in target:
+            _aim(pb, direction(fig.rest_angle[name]))
+    if fingers:
+        for side in ("l", "r"):
+            hand = rig.pose.bones["hand_" + side]
+            d = (rig.pose.bones["middle_01_" + side].head - hand.head).normalized()
+            tip = hand.head + d * 0.26
+            for name in order:
+                if name.endswith("_" + side) and any(k in name for k in ("index", "middle", "ring", "pinky")):
+                    pb = rig.pose.bones[name]
+                    _aim(pb, (tip - pb.head).normalized() if name[-4:-2] == "01" else d)
+    bpy.context.view_layer.update()
+
+
+def extent(fig):
+    """(front, back, top) of the posed body in metres: how far forward and back it reaches, and how high."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = fig.body.evaluated_get(dg)
+    mesh = ev.to_mesh()
+    co = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", co)
+    w = (np.array(ev.matrix_world)[:3, :3] @ co.reshape(-1, 3).T).T + np.array(ev.matrix_world.translation)
+    ev.to_mesh_clear()
+    return float(-w[:, 1].min()), float(-w[:, 1].max()), float(w[:, 2].max())
+
+
+def lowest(fig, verts=None):
+    """Height of the lowest point of the posed body, or of the vertices picked by the mask verts."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = fig.body.evaluated_get(dg)
+    mesh = ev.to_mesh()
+    co = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", co)
+    z = (np.array(ev.matrix_world)[:3, :3] @ co.reshape(-1, 3).T).T[:, 2] + ev.matrix_world.translation.z
+    ev.to_mesh_clear()
+    return float((z if verts is None else z[verts]).min())
+
+
+# ---------------------------------------------------------------- rendering
+
+def setup_render(size=(900, 900), width_m=2.3, center=(0.0, 0.98), samples=48):
+    """Orthographic side view. center is (forward, up) in metres of the picture's middle."""
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = samples
+    sc.cycles.use_denoising = False
+    sc.cycles.max_bounces = 0
+    sc.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
+    sc.render.film_transparent = True
+    sc.render.dither_intensity = 0.0
+    sc.render.resolution_x, sc.render.resolution_y = size
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("World")
+    cam = bpy.data.cameras.new("Cam")
+    cam.type = "ORTHO"
+    cam.ortho_scale = width_m
+    ob = bpy.data.objects.new("Cam", cam)
+    sc.collection.objects.link(ob)
+    ob.location = (10.0, -center[0], center[1])
+    ob.rotation_euler = (math.radians(90), 0, math.radians(90))
+    sc.camera = ob
+    return ob
+
+
+def render(path):
+    bpy.context.scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)

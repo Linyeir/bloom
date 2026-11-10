@@ -20,7 +20,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | Tests | 47 unit tests in `app/src/test/`: engine, planner, week dots, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup |
 | Grow in the app | **Built, not yet tried on the phone.** Pick your three, starting point, sessions with sets, switch countdown and plank timer, "How did today feel?", check-ins and the six-week result. Code in `grow/` and `ui/screens/GrowScreens.kt` |
 | Design | Mockups for every screen, including Grow, in `design/mockup/` |
-| Figures | Style and two reference poses are drawn in `design/figure/`. The puppet is not in the app yet, which shows a breathing circle instead |
+| Figures | **In progress, look not approved.** The hand-drawn puppet is dropped. A Blender pipeline in `tools/figure/` poses one 3D character and renders her flat (see its README for the state and the open problems). Six test stills are in `design/figure/pilot/`. The app still shows a breathing circle |
 | Release | `tools/release.sh` is written and was tried against a stand-in server. Missing: the signing key, a Forgejo token, the Obtainium entry |
 | Git | Two commits on `forge.linyeir.net/lukasdohn/Bloom`. The second (`e57091e`, audio, mockups and cleanup) is not pushed yet. The fixes from the phone test are uncommitted |
 

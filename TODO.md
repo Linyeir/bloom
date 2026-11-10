@@ -50,7 +50,7 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 
 ## Visual design
 
-- [ ] **Figures.** The refined style I is drawn (`design/figure/`). Next: split it into puppet parts with joints, then define two to four poses per exercise (about 16 for Wake, 12 for Move, 13 for Grow). Until then the app shows a breathing circle as a placeholder.
+- [ ] **Figures.** A new approach is being tried on the branch `claude/bloom-exercise-animations-eb0737`: one 3D character posed in Blender and rendered as flat 2D frames (`tools/figure/`, start with its README). Six test poses render, but the look is not approved yet: the hair and the body proportions need more work, and deep hip bends still deform. Stills are in `design/figure/pilot/`. The hand-drawn puppet is dropped. Until figures exist the app shows a breathing circle.
 - [ ] **Icon follows the palette.** Three icon variants through activity aliases.
 
 ## Release
