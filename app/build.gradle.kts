@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Signierdaten liegen lokal in keystore.properties (nicht im Repo).
+// Signing data lives locally in keystore.properties (never in the repository).
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }

@@ -1,15 +1,15 @@
 # Bloom · To do
 
-Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first, it also says where things stand. Done items are removed, so this list only shows what is open. The concept behind all of this is in `PLAN.md`.
+Last updated 10 November 2026. New to the project? Read `HANDOVER.md` first, it also says where things stand. Done items are removed, so this list only shows what is open. The concept behind all of this is in `PLAN.md`.
 
 ## User defined
 
-- [ ] Check if UI can be automatically tested with (Espresso)[https://developer.android.com/training/testing/espresso/]
+- [ ] Check if the UI can be tested automatically with [Espresso](https://developer.android.com/training/testing/espresso/) or Compose UI tests.
 
 ## Next up
 
-- [ ] **Push.** Commit `e57091e` (audio, mockups and cleanup) is only on Linyeir's PC so far.
-- [ ] **Build and check the fixes from the first phone test.** Run `tools/build_apk.sh --install` and check:
+- [ ] **Push.** Make sure the forge has the latest `main` (on 10 November the commit `98f146c` was only local).
+- [ ] **Check the fixes from the first phone test.** The debug APK builds and the unit tests pass. Run `tools/build_apk.sh --install` and check:
   - [ ] The reminder time opens Bloom's own time wheels instead of the old system dialog, in onboarding step 4 and in the settings.
   - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, variant cards, switches, the time field and the session controls.
   - [ ] The gong sounds like a gong and not like a piano. It rings longer than before, so listen to it against the first spoken line after it. To tune it, change `tools/gong.py`, listen to the WAV, then carry the values over to `ToneSynth.kt`.
@@ -28,7 +28,7 @@ Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first, it al
   - [ ] Grow shows the current cycle and "Pick new exercises". Picking and backing out leaves the cycle as it was.
   - [ ] "Save a backup" writes `bloom-backup-<date>.json`. "Restore a backup" asks first and brings back the settings, done days and Grow. Try it once with a file from another app too.
   - [ ] About Bloom shows the version and opens the source code link.
-- [ ] **Back up the raw takes.** `content/audio/raw/` (about 360 MB) exists only on Linyeir's PC. The Opus files are in git now, so the app itself is safe, but trims and new picks need the raw takes.
+- [ ] **Back up the raw takes.** `content/audio/raw/` (about 360 MB) exists only on the project owner's PC. The Opus files are in git now, so the app itself is safe, but trims and new picks need the raw takes.
 
 ## Still to check on the phone
 
@@ -52,6 +52,10 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 
 - [ ] **Figures.** The refined style I is drawn (`design/figure/`). Next: split it into puppet parts with joints, then define two to four poses per exercise (about 16 for Wake, 12 for Move, 13 for Grow). Until then the app shows a breathing circle as a placeholder.
 - [ ] **Icon follows the palette.** Three icon variants through activity aliases.
+
+## Tooling
+
+- [ ] CI on Forgejo Actions: run `./gradlew testDebugUnitTest assembleDebug` on every push.
 
 ## Release
 

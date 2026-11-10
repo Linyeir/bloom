@@ -1,4 +1,4 @@
-# kotlinx.serialization: Modellklassen behalten
+# kotlinx.serialization: keep the model classes and their generated serializers
 -keepattributes *Annotation*, InnerClasses
 -keep,includedescriptorclasses class net.linyeir.bloom.**$$serializer { *; }
 -keepclassmembers class net.linyeir.bloom.** { *** Companion; }

@@ -12,7 +12,7 @@ data class Settings(
     val voice: String = "bella",
     val showDots: Boolean = true,
     val reminderOn: Boolean = false,
-    /** Minuten seit Mitternacht. */
+    /** Minutes since midnight. */
     val reminderMinutes: Int = 6 * 60 + 45,
     val reminderDays: Set<DayOfWeek> = DayOfWeek.entries.filter { it.value <= 5 }.toSet(),
     val quietMode: Boolean = true,

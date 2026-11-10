@@ -30,7 +30,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 
 ## Status
 
-Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
+Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
 
 ## Building from source
 
@@ -66,6 +66,7 @@ If a short line keeps breaking into two parts, `tools/tts/squeeze_pauses.py <voi
 
 ```
 PLAN.md            the concept: what Bloom is and why
+ARCHITECTURE.md    how the code works and why it is built this way
 TODO.md            what is left to do
 HANDOVER.md        start here if you want to work on Bloom
 app/               the Android app (Kotlin, Jetpack Compose)

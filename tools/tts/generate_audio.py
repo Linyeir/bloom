@@ -153,7 +153,7 @@ def main():
     from chatterbox.tts import ChatterboxTTS
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Rechne auf: {device}")
+    print(f"Running on: {device}")
     model = ChatterboxTTS.from_pretrained(device=device)
     sr = model.sr
     t0 = time.time()
