@@ -3,10 +3,10 @@
 Draws the exercise figure for Bloom: one 3D character is posed in Blender and rendered as a flat 2D
 illustration. The app would later only play the rendered frames.
 
-**Status on 12 November 2026: the look is not approved yet.** Round 9 renders six test poses from one
+**Status on 12 November 2026: the look is not approved yet.** Round 10 renders six test poses from one
 character. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
-Rounds 7 to 9 changed the skeleton, the hair, the proportions and the posture in answer to that, and are
-waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
+Rounds 7 to 10 changed the skeleton, the hair, the proportions and the posture in answer to that. She
+accepted the hair on the head in round 9. Round 10 is waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
 
 ## Run it
 
@@ -45,7 +45,7 @@ and then numpy is missing.
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3, 6 and 9 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6, 9 and 10 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -63,9 +63,14 @@ Stills of rounds 1, 3, 6 and 9 are in `design/figure/pilot/`.
    bone's resting lean was taken for upright. This was the main reason for the rear sticking out and the stiff
    back. Torso angles now count from the natural posture. Also larger feet, a sheen in the hair, flatter shading.
 
+10. Linyeir on round 9: the hair on the head is fine, the bun too big, and the proportions read as a different
+    body type (short limbs, big head). Round 8 had followed the reviewer's head count for the stock figure
+    too literally. Back to natural limb lengths, the head only 5% enlarged, a smaller bun, leggings to the
+    ankle again. Lesson: do not match the reference's head count on a realistically shaped body.
+
 ## Open problems
 
-- **Verdict on round 9 is open.** Hair and proportions were the rejected points.
+- **Verdict on round 10 is open.** The bun and the proportions were the rejected points of round 9.
 - **Squat.** The rear is still rounder than in the reference chair pose, though no longer a balloon.
 - **Forward fold and downward dog.** Head, hair and arms clump into one shape, and the knees bend in the fold.
   These are pose problems more than body problems.

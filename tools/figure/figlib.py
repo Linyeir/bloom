@@ -30,17 +30,17 @@ MACRO = {
     "cupsize": 0.52, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
 }
 SHAPES = {
-    # Longer torso, shorter legs and arms, as in the reference figure (about 6.6 heads tall)
-    "torso/torso-scale-vert-incr": 0.5, "legs/upperlegs-height-decr": 0.5, "legs/lowerlegs-height-decr": 0.7,
-    "arms/measure-upperarm-length-decr": 0.4, "arms/measure-lowerarm-length-decr": 0.4,
+    # Close to natural adult proportions. Shortening the limbs further, to match the reference's head count,
+    # made her read as a different body type instead of as a stylised figure
+    "torso/torso-scale-vert-incr": 0.2, "legs/lowerlegs-height-decr": 0.15,
     # Soft waist, modest hips, a thigh fuller than the shin, a visible calf
     "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.3,
     "legs/l-upperleg-fat-incr": 0.3, "legs/r-upperleg-fat-incr": 0.3, "legs/measure-calf-circ-incr": 0.3,
     # Short, sturdy neck
-    "neck/neck-scale-vert-decr": 1.0, "neck/neck-scale-depth-incr": 0.5, "neck/neck-scale-horiz-incr": 0.5,
+    "neck/neck-scale-vert-decr": 0.5, "neck/neck-scale-depth-incr": 0.4, "neck/neck-scale-horiz-incr": 0.4,
 }
 # Stylisation on the skeleton: a larger head and smaller hands than a real body has
-BONE_SCALE = {"head": 1.14, "hand_l": 0.92, "hand_r": 0.92, "foot_l": 1.12, "foot_r": 1.12}
+BONE_SCALE = {"head": 1.05, "hand_l": 0.95, "hand_r": 0.95, "foot_l": 1.06, "foot_r": 1.06}
 
 
 def lin(hex_):
@@ -164,7 +164,8 @@ def build_character(palette="lavender", macro=None, shapes=None):
     b = rig.data.bones
     sh, hip, top = b["upperarm0_l"].head_local.z, b["thigh0_l"].head_local.z, max(v.co.z for v in body.data.vertices)
     arm = sum((b[n].tail_local - b[n].head_local).length for n in ("upperarm0_l", "upperarm_l", "lowerarm_l", "lowerarm1_l"))
-    print("PROPORTIONS height %.2f  torso:leg %.2f  arm %.2f  knee %.2f" % (top, (sh - hip) / hip, arm, b["calf_l"].head_local.z))
+    chin = min(v.co.z for v in body.data.vertices if v.co.z > b["head"].head_local.z - 0.03 and v.co.y < -0.08)
+    print("PROPORTIONS height %.2f  heads %.1f  torso:leg %.2f  arm %.2f" % (top, top / ((top - chin) * BONE_SCALE["head"]), (sh - hip) / hip, arm))
     return Figure(body, rig, parts)
 
 
@@ -249,7 +250,7 @@ def _paint_fields(body, rig, eye):
     top = chest + 0.66 * (neck - chest)                 # neckline
     # Leggings: from above the ankle to the waist. Arms and hands stay bare
     knee = bone["calf_l"].head_local.z
-    legs = np.minimum(waist - z, z - (ankle + 0.36 * (knee - ankle)))   # capri length, to mid-calf
+    legs = np.minimum(waist - z, z - (ankle + 0.14 * (knee - ankle)))   # ends a little above the ankle
     legs = np.minimum(legs, (0.42 - arm) * 0.12)
     band = np.minimum(legs, z - (waist - 0.04))
     # Top: a band around the chest with two narrow straps, cut off where the arm begins
@@ -453,8 +454,8 @@ def _hair(body, rig, palette, scale):
     co = np.array([v.co[:] for v in body.data.vertices])
     sel = co[head_w > 0.9]
     top_z, back = sel[:, 2].max(), sel[:, 1].max()
-    r = 0.060 * scale
-    bun = _ellipsoid("HairBun", (0, back + 0.088 * scale, top_z - 0.140 * scale), (r * 0.9, r, r * 0.95), _hair_material(palette), rig, "head")
+    r = 0.043 * scale
+    bun = _ellipsoid("HairBun", (0, back + 0.066 * scale, top_z - 0.142 * scale), (r * 0.9, r, r * 0.95), _hair_material(palette), rig, "head")
     return [bun]
 
 

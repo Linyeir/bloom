@@ -22,7 +22,7 @@ POSES = {
         "foot_r": -52, "ball_r": -14,
         "clavicle_l": (70, 1.0), "upperarm_l": (103, 0.0), "lowerarm_l": (100, -0.10), "hand_l": (97, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (103, 0.0), "lowerarm_r": (100, 0.10), "hand_r": (97, 0.10),
-    }, (0.03, 0.47), {"foot_l": (0.37, 0.0), "foot_r": (-0.54, 0.0)}),
+    }, (0.03, 0.52), {"foot_l": (0.36, 0.0), "foot_r": (-0.52, 0.0)}),
     "squat": ({
         "pelvis": 74, "spine_01": 72, "spine_02": 68, "spine_03": 66, "neck_01": 76, "head": 90,
         **BOTH(upperarm=10, lowerarm=12, hand=12),
@@ -30,7 +30,7 @@ POSES = {
     "forward_fold": ({
         "pelvis": 24, "spine_01": 0, "spine_02": -28, "spine_03": -48, "neck_01": -56, "head": -64,
         **BOTH(hand=-30),
-    }, (-0.06, 0.715), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.26, 0.0), "hand_r": (0.26, 0.0)}),
+    }, (-0.06, 0.74), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.26, 0.0), "hand_r": (0.26, 0.0)}),
     "plank": ({
         "pelvis": 14, "spine_01": 14, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
         **BOTH(foot=-66, ball=-22, hand=0),
@@ -49,8 +49,12 @@ names = args[2:] or list(POSES)
 F.reset()
 fig = F.build_character(palette)
 cam = F.setup_render()
+# The pose tables were tuned for a leg of 0.602 m between hip bone and ankle. Scale them to her legs
+k = (fig.length["thigh"] + fig.length["calf"]) / 0.602
 for name in names:
     aims, hips, plant = POSES[name]
+    hips = hips and (hips[0] * k, hips[1] * k)
+    plant = plant and {key: (f * k, lift) for key, (f, lift) in plant.items()}
     F.pose(fig, aims, hips, plant)
     front, back, top = F.extent(fig)
     cam.location.y = -(front + back) / 2      # centre her in the picture
