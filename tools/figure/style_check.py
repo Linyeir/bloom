@@ -22,23 +22,23 @@ POSES = {
         "foot_r": -52, "ball_r": -14,
         "clavicle_l": (70, 1.0), "upperarm_l": (103, 0.0), "lowerarm_l": (100, -0.10), "hand_l": (97, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (103, 0.0), "lowerarm_r": (100, 0.10), "hand_r": (97, 0.10),
-    }, (0.04, 0.53), {"foot_l": (0.46, 0.0), "foot_r": (-0.64, 0.0)}),
+    }, (0.03, 0.47), {"foot_l": (0.37, 0.0), "foot_r": (-0.54, 0.0)}),
     "squat": ({
-        "pelvis": 66, "spine_01": 66, "spine_02": 66, "spine_03": 66, "neck_01": 72, "head": 86,
+        "pelvis": 74, "spine_01": 72, "spine_02": 68, "spine_03": 66, "neck_01": 76, "head": 90,
         **BOTH(upperarm=10, lowerarm=12, hand=12),
-    }, (-0.24, 0.64), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+    }, (-0.17, 0.60), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
     "forward_fold": ({
-        "pelvis": 10, "spine_01": -26, "spine_02": -54, "spine_03": -74, "neck_01": -82, "head": -88,
+        "pelvis": 24, "spine_01": 0, "spine_02": -28, "spine_03": -48, "neck_01": -56, "head": -64,
         **BOTH(hand=-30),
-    }, (-0.02, 0.86), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.20, 0.0), "hand_r": (0.20, 0.0)}),
+    }, (-0.06, 0.715), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.26, 0.0), "hand_r": (0.26, 0.0)}),
     "plank": ({
         "pelvis": 14, "spine_01": 14, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
         **BOTH(foot=-66, ball=-22, hand=0),
-    }, (0.0, 0.35), {"foot_l": (-0.84, 0.0), "foot_r": (-0.84, 0.0), "hand_l": (0.50, 0.0), "hand_r": (0.50, 0.0)}),
+    }, (0.0, 0.31), {"foot_l": (-0.77, 0.0), "foot_r": (-0.77, 0.0), "hand_l": (0.52, 0.0), "hand_r": (0.52, 0.0)}),
     "downward_dog": ({
         "pelvis": -46, "spine_01": -46, "spine_02": -46, "spine_03": -46, "neck_01": -46, "head": -48,
         **BOTH(hand=0),
-    }, (0.0, 0.88), {"foot_l": (-0.52, 0.0), "foot_r": (-0.52, 0.0), "hand_l": (1.02, 0.0), "hand_r": (1.02, 0.0)}),
+    }, (0.0, 0.74), {"foot_l": (-0.42, 0.0), "foot_r": (-0.42, 0.0), "hand_l": (0.92, 0.0), "hand_r": (0.92, 0.0)}),
 }
 
 args = sys.argv[sys.argv.index("--") + 1:]

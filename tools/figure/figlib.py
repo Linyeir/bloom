@@ -2,6 +2,7 @@
 
 The body and skeleton come from MPFB (MakeHuman for Blender, CC0 output). Everything that makes the look is
 here: proportions, the outfit painted onto the body, the hair, and shadeless two-tone materials.
+The skeleton is MPFB's "default" rig, renamed on arrival to the names used here (see _rename).
 Run through tools/figure/blender.sh. Units are metres, she faces -Y, the camera looks along -X, so she faces
 left in the picture and her left side (+X, bones ending in _l) is the near side.
 """
@@ -25,15 +26,21 @@ SKIN1, SKIN2, SKIN3 = "FAD8C6", "EFB8A0", "DE9F88"
 
 # Body proportions (MPFB macro sliders, 0..1) and detail shapes on top of them (0..1 each)
 MACRO = {
-    "gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.50, "proportions": 0.8, "height": 0.45,
-    "cupsize": 0.48, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
+    "gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.50, "proportions": 0.5, "height": 0.45,
+    "cupsize": 0.52, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
 }
 SHAPES = {
-    "buttocks/buttocks-volume-incr": 0.06, "hip/hip-scale-depth-incr": 0.10, "torso/measure-hips-circ-incr": 0.35,
-    "legs/l-upperleg-fat-incr": 0.3, "legs/r-upperleg-fat-incr": 0.3, "torso/measure-waist-circ-decr": 0.6,
-    "neck/neck-scale-vert-decr": 0.4, "neck/neck-scale-depth-incr": 0.3,
-    "head/head-scale-vert-incr": 0.35, "head/head-scale-depth-incr": 0.35, "head/head-scale-horiz-incr": 0.35,
+    # Longer torso, shorter legs and arms, as in the reference figure (about 6.6 heads tall)
+    "torso/torso-scale-vert-incr": 0.5, "legs/upperlegs-height-decr": 0.5, "legs/lowerlegs-height-decr": 0.7,
+    "arms/measure-upperarm-length-decr": 0.4, "arms/measure-lowerarm-length-decr": 0.4,
+    # Soft waist, modest hips, a thigh fuller than the shin, a visible calf
+    "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.3,
+    "legs/l-upperleg-fat-incr": 0.3, "legs/r-upperleg-fat-incr": 0.3, "legs/measure-calf-circ-incr": 0.3,
+    # Short, sturdy neck
+    "neck/neck-scale-vert-decr": 1.0, "neck/neck-scale-depth-incr": 0.5, "neck/neck-scale-horiz-incr": 0.5,
 }
+# Stylisation on the skeleton: a larger head and smaller hands than a real body has
+BONE_SCALE = {"head": 1.14, "hand_l": 0.92, "hand_r": 0.92, "foot_l": 1.12, "foot_r": 1.12}
 
 
 def lin(hex_):
@@ -59,15 +66,48 @@ class Figure:
         self.body, self.rig, self.parts = body, rig, parts
         bone = rig.data.bones
         self.joint_height = {"foot": bone["foot_l"].head_local.z, "hand": 0.03}
-        self.hip_height = bone["pelvis"].head_local.z
         self.rest_angle = {n: _angle(b.tail_local - b.head_local) for n, b in bone.items()}
-        chain = ("thigh", "calf", "foot", "upperarm", "lowerarm", "hand")
-        self.length = {a: (bone[b + "_l"].head_local - bone[a + "_l"].head_local).length for a, b in zip(chain, chain[1:]) if a not in ("foot",)}
+        # Limb lengths between joints: thigh is knee to the hip end of its long bone, and so on
+        joints = (("thigh", "calf"), ("calf", "foot"), ("upperarm", "lowerarm"), ("lowerarm", "hand"))
+        self.length = {a: (bone[b + "_l"].head_local - bone[a + "_l"].head_local).length for a, b in joints}
         self.end_verts = {}
         for s in ("l", "r"):
             self.end_verts["foot_" + s] = _weights(body, lambda n, s=s: n in ("foot_" + s, "ball_" + s)) > 0.5
-            fingers = ("hand", "thumb", "index", "middle", "ring", "pinky")
-            self.end_verts["hand_" + s] = _weights(body, lambda n, s=s: n.endswith("_" + s) and n.startswith(fingers)) > 0.5
+            self.end_verts["hand_" + s] = _weights(body, lambda n, s=s: n.endswith("_" + s) and n.startswith(HAND_KEYS)) > 0.5
+
+
+# MPFB's bone names and the names used in this file. Each limb segment has two bones there: the long one
+# carries the name here, the short one at the joint gets a 0 (thigh0 at the hip, upperarm0 at the shoulder)
+# and the far half a 1 (calf1, lowerarm1). "pelvis" is MPFB's root, which carries both legs and the spine.
+CENTRE = {"root": "pelvis", "spine05": "pelvis_up", "spine04": "spine_01", "spine03": "spine_02", "spine02": "spine_03",
+          "spine01": "spine_04", "neck01": "neck_01", "neck02": "neck_02", "neck03": "neck_03"}
+SIDED = {"pelvis": "hipside", "upperleg01": "thigh0", "upperleg02": "thigh", "lowerleg01": "calf", "lowerleg02": "calf1",
+         "foot": "foot", "toe1-1": "ball", "shoulder01": "shoulder", "upperarm01": "upperarm0", "upperarm02": "upperarm",
+         "lowerarm01": "lowerarm", "lowerarm02": "lowerarm1", "wrist": "hand"}
+FINGER = {"1": "thumb", "2": "index", "3": "middle", "4": "ring", "5": "pinky"}
+HAND_KEYS = ("hand", "palm", "thumb", "index", "middle", "ring", "pinky")
+ARM_KEYS = ("upperarm", "lowerarm") + HAND_KEYS
+
+
+def _rename(rig):
+    """Gives MPFB's bones the names used here. Blender renames the matching vertex groups along with them."""
+    for b in list(rig.data.bones):
+        base, dot, side = b.name.rpartition(".")
+        if not dot:
+            b.name = CENTRE.get(b.name, b.name)
+            continue
+        if base in SIDED:
+            base = SIDED[base]
+        elif base.startswith("finger"):
+            base = FINGER[base[6]] + "_0" + base[8]
+        elif base.startswith("metacarpal"):
+            base = "palm_0" + base[10]
+        b.name = base + "_" + side.lower()
+
+
+def _family(rig, name):
+    """A bone and everything attached below it, as a set of names."""
+    return {name} | {c.name for c in rig.data.bones[name].children_recursive}
 
 
 def _angle(v):
@@ -86,13 +126,16 @@ def build_character(palette="lavender", macro=None, shapes=None):
     targets = os.path.join(os.path.dirname(mpfb.__file__), "data", "targets")
     for name, weight in {**SHAPES, **(shapes or {})}.items():
         TargetService.load_target(body, os.path.join(targets, name + ".target.gz"), weight=weight, name=name.split("/")[1])
-    HumanService.add_builtin_rig(body, "game_engine")
+    HumanService.add_builtin_rig(body, "default_no_toes")
     rig = body.parent
+    _rename(rig)
+    for name, k in BONE_SCALE.items():
+        rig.pose.bones[name].scale = (k, k, k)
     eye = _refine(body)
     scale = _paint_fields(body, rig, eye)
     # Hair volume: the scalp swells outwards, most at the crown, nothing at the hairline
     vol = body.modifiers.new("HairVolume", "DISPLACE")
-    vol.vertex_group, vol.direction, vol.mid_level, vol.strength = "hairvol", "NORMAL", 0.0, 0.016 * scale
+    vol.vertex_group, vol.direction, vol.mid_level, vol.strength = "hairvol", "NORMAL", 0.0, 0.034 * scale
     bpy.context.view_layer.objects.active = body
     while body.modifiers[0] != vol:
         bpy.ops.object.modifier_move_up(modifier=vol.name)
@@ -101,7 +144,8 @@ def build_character(palette="lavender", macro=None, shapes=None):
     for mod in body.modifiers:
         if mod.type == "ARMATURE":
             mod.use_deform_preserve_volume = os.environ.get("BLOOM_PV", "0") == "1"
-    keep = _weights(body, lambda n: n in ("head", "neck_01") or any(k in n for k in ARM_KEYS[2:]))
+    still = _family(rig, "neck_02")
+    keep = _weights(body, lambda n: n in still or n.startswith(HAND_KEYS))
     group = body.vertex_groups.new(name="relax")
     for i, w in enumerate(np.clip(1.0 - keep * 1.5, 0.0, 1.0)):
         if w > 0:
@@ -117,6 +161,10 @@ def build_character(palette="lavender", macro=None, shapes=None):
     body.data.materials.clear()
     body.data.materials.append(_body_material(palette))
     parts = _hair(body, rig, palette, scale)
+    b = rig.data.bones
+    sh, hip, top = b["upperarm0_l"].head_local.z, b["thigh0_l"].head_local.z, max(v.co.z for v in body.data.vertices)
+    arm = sum((b[n].tail_local - b[n].head_local).length for n in ("upperarm0_l", "upperarm_l", "lowerarm_l", "lowerarm1_l"))
+    print("PROPORTIONS height %.2f  torso:leg %.2f  arm %.2f  knee %.2f" % (top, (sh - hip) / hip, arm, b["calf_l"].head_local.z))
     return Figure(body, rig, parts)
 
 
@@ -160,6 +208,19 @@ def _weights(body, pick):
     return out
 
 
+def _inside(px, py, poly):
+    """Signed distance to a polygon, positive inside. px, py are arrays, poly a list of corners."""
+    dist = np.full(px.shape, np.inf)
+    inside = np.zeros(px.shape, dtype=bool)
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        ex, ey = bx - ax, by - ay
+        t = np.clip(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey), 0.0, 1.0)
+        dist = np.minimum(dist, np.hypot(px - (ax + t * ex), py - (ay + t * ey)))
+        cross = ((ay > py) != (by > py)) & (px < (bx - ax) * (py - ay) / (by - ay + 1e-12) + ax)
+        inside ^= cross
+    return np.where(inside, dist, -dist)
+
+
 def _behind(y, z, p, q):
     """Signed distance to the line p-q in the side view, positive on the back and top side of the head."""
     d = np.array([q[0] - p[0], q[1] - p[1]])
@@ -169,34 +230,33 @@ def _behind(y, z, p, q):
     return (y - p[0]) * n[0] + (z - p[1]) * n[1]
 
 
-ARM_KEYS = ("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")
-
-
 def _paint_fields(body, rig, eye):
     """Stores smooth fields on the vertices, taken in the rest pose. The material thresholds them, which gives
     clean edges for outfit, hair and eyelids that follow the body in any pose. Returns the head's scale."""
     co = np.array([v.co[:] for v in body.data.vertices])
     x, y, z = co[:, 0], co[:, 1], co[:, 2]
     bone = {b.name: b for b in rig.data.bones}
-    arm = _weights(body, lambda n: any(k in n for k in ARM_KEYS))
+    arm = _weights(body, lambda n: n.startswith(ARM_KEYS))
     far = _weights(body, lambda n: n.endswith("_r"))
-    head = _weights(body, lambda n: n == "head")
+    skull = _family(rig, "head")
+    head = _weights(body, lambda n: n in skull)
     ankle = bone["foot_l"].head_local.z
-    hip = bone["thigh_l"].head_local.z
+    hip = bone["thigh0_l"].head_local.z
     chest = bone["spine_03"].head_local.z
     neck = bone["neck_01"].head_local.z
     waist = hip + 0.60 * (chest - hip) + 0.05          # high waist
     under = chest + 0.14 * (neck - chest)               # lower edge of the top, on the ribs
     top = chest + 0.66 * (neck - chest)                 # neckline
     # Leggings: from above the ankle to the waist. Arms and hands stay bare
-    legs = np.minimum(waist - z, z - (ankle + 0.035))
+    knee = bone["calf_l"].head_local.z
+    legs = np.minimum(waist - z, z - (ankle + 0.36 * (knee - ankle)))   # capri length, to mid-calf
     legs = np.minimum(legs, (0.42 - arm) * 0.12)
     band = np.minimum(legs, z - (waist - 0.04))
     # Top: a band around the chest with two narrow straps, cut off where the arm begins
     strap = np.minimum(0.020 - np.abs(np.abs(x) - 0.082), neck + 0.03 - z)
     bra = np.minimum(z - under, np.maximum(top - z, strap))
-    ub = bone["upperarm_l"]
-    along = (ub.tail_local - ub.head_local).normalized()
+    ub = bone["upperarm0_l"]
+    along = (bone["lowerarm_l"].head_local - ub.head_local).normalized()
     cut = ub.head_local - along * 0.035
     rel = np.stack([np.abs(x) - cut.x, y - cut.y, z - cut.z], axis=1)
     past = rel @ np.array(along)
@@ -205,25 +265,29 @@ def _paint_fields(body, rig, eye):
     bra = np.minimum(bra, -np.minimum(past, 0.088 - off_axis))
     bra = np.minimum(bra, (0.3 - head) * 0.1)
     hem = np.minimum(bra, (under + 0.022) - z)
-    # Hair: behind a hairline that sweeps from low on the forehead past the ear to the nape
+    # Hair, drawn as an outline in her side view: (in front of the back of the head, below the top), in units
+    # of the head's scale. A full mass that comes forward over the forehead and temple, drops a lock in
+    # front of the ear, leaves the ear free and runs behind it down to the nape
     sel = co[head > 0.9]
     tz, back = sel[:, 2].max(), sel[:, 1].max()
     s = (tz - eye[2]) / 0.115
-    # Pulled back: free forehead, a curve down past the temple, over the ear and behind it to the nape
-    line = [(0.000, 0.140), (0.018, 0.168), (0.034, 0.172), (0.050, 0.160), (0.068, 0.140), (0.086, 0.120),
-            (0.100, 0.102), (0.112, 0.070), (0.150, 0.052), (0.185, 0.040), (0.215, 0.030)]  # (below the top, in front of the back)
-    edge = back - s * np.interp(tz - z, [p[0] * s for p in line], [p[1] for p in line])
-    hair = (y - edge) * 0.8
-    hair = np.minimum(hair, (head - 0.5) * 0.1)
+    outline = [(-0.08, -0.08), (0.30, -0.08), (0.30, 0.058), (0.196, 0.064), (0.170, 0.086), (0.150, 0.112),
+               (0.136, 0.142), (0.126, 0.162), (0.114, 0.144), (0.100, 0.122), (0.072, 0.118), (0.058, 0.150),
+               (0.050, 0.196), (0.036, 0.226), (-0.08, 0.226)]
+    u, d = (back - y) / s, (tz - z) / s
+    hair = _inside(u, d, outline) * s
+    ear = co[(head > 0.9) & (np.abs(x) > np.abs(sel[:, 0]).max() * 0.955)]
+    hair = np.minimum(hair, np.hypot((y - ear[:, 1].mean()) / 0.9, (z - ear[:, 2].mean()) / 1.6) - 0.026 * s)
+    hair = np.minimum(hair, (head - 0.35) * 0.1)
     group = body.vertex_groups.new(name="hairvol")
-    for i, w in enumerate(np.clip(hair / (0.100 * s), 0.0, 1.0) ** 1.2):
+    for i, w in enumerate(np.clip(hair / (0.050 * s), 0.0, 1.0) ** 0.75):
         if w > 0:
             group.add([i], float(w), "REPLACE")
     # Closed eyes: a short arc under each eye centre
     r = np.hypot(y - eye[1], z - (eye[2] + 0.010 * s))
     lid = np.minimum(0.0017 * s - np.abs(r - 0.013 * s), 0.010 * s - np.abs(y - eye[1]))
     lid = np.minimum(lid, (eye[2] + 0.004 * s) - z)
-    brow = np.minimum(0.0016 * s - np.abs(z - (eye[2] + 0.026 * s - 9.0 / s * (y - eye[1] + 0.002) ** 2)),
+    brow = np.minimum(0.0022 * s - np.abs(z - (eye[2] + 0.026 * s - 9.0 / s * (y - eye[1] + 0.002) ** 2)),
                       0.014 * s - np.abs(y - eye[1] + 0.002))
     lid = np.minimum(np.maximum(lid, brow), np.abs(x) - 0.012)
     fields = (("outfit", np.maximum(legs, bra)), ("trim", np.maximum(band, hem)), ("far", far), ("hair", hair), ("lid", lid))
@@ -260,13 +324,13 @@ def _soft_light(nt, light=(-0.50, 0.50, 0.70)):
     nt.links.new(pos.outputs[0], grad.inputs[0])
     mix = n.new("ShaderNodeMath")
     mix.operation = "MULTIPLY_ADD"       # ramp * 0.62 + gradient
-    mix.inputs[1].default_value = 0.30
+    mix.inputs[1].default_value = 0.20
     nt.links.new(ramp.outputs["Result"], mix.inputs[0])
     nt.links.new(grad.outputs["Value"], mix.inputs[2])
     out = n.new("ShaderNodeMath")
     out.operation = "ADD"
     out.use_clamp = True
-    out.inputs[1].default_value = 0.36
+    out.inputs[1].default_value = 0.41
     nt.links.new(mix.outputs[0], out.inputs[0])
     return out.outputs[0]
 
@@ -349,9 +413,12 @@ def _body_material(palette):
 
 
 def _hair_color(nt, light, palette):
-    h = PALETTES[palette]["hair"]
-    lighter = "".join(f"{min(255, int(int(h[i:i + 2], 16) * 1.35 + 14)):02X}" for i in (0, 2, 4))
-    return _three_tone(nt, light, h, h, lighter)
+    """Dark at the nape, the palette's hair tone in the middle, a sheen towards the outfit colour on top."""
+    h, o = PALETTES[palette]["hair"], PALETTES[palette]["out3"]
+    ch = lambda x, i: int(x[i:i + 2], 16)  # noqa: E731
+    dark = "".join(f"{int(ch(h, i) * 0.80):02X}" for i in (0, 2, 4))
+    sheen = "".join(f"{int(ch(h, i) * 0.45 + ch(o, i) * 0.55):02X}" for i in (0, 2, 4))
+    return _three_tone(nt, light, dark, h, sheen)
 
 
 def _hair_material(palette):
@@ -381,12 +448,13 @@ def _ellipsoid(name, center, radii, mat, parent_rig, bone):
 
 def _hair(body, rig, palette, scale):
     """The scalp itself carries the hair (see _paint_fields). Added here: a bun low on the back of the head."""
-    head_w = _weights(body, lambda n: n == "head")
+    skull = _family(rig, "head")
+    head_w = _weights(body, lambda n: n in skull)
     co = np.array([v.co[:] for v in body.data.vertices])
     sel = co[head_w > 0.9]
     top_z, back = sel[:, 2].max(), sel[:, 1].max()
     r = 0.060 * scale
-    bun = _ellipsoid("HairBun", (0, back + 0.022 * scale, top_z - 0.150 * scale), (r * 0.9, r, r * 0.92), _hair_material(palette), rig, "head")
+    bun = _ellipsoid("HairBun", (0, back + 0.088 * scale, top_z - 0.140 * scale), (r * 0.9, r, r * 0.95), _hair_material(palette), rig, "head")
     return [bun]
 
 
@@ -411,14 +479,17 @@ def _aim(pb, want, have=None):
 
 
 LIMBS = {"foot": ("thigh", "calf", 1.0), "hand": ("upperarm", "lowerarm", -1.0)}  # upper, lower, bend side
+TORSO = ("spine_", "neck_", "head")
+SHARE = {"thigh0": 1.0, "upperarm0": 1.0}  # how much of a limb's swing its short joint bone takes
 
 
 def pose(fig, aims, hips=None, plant=None, fingers=True):
     """Poses her. aims maps a bone name to an angle, or to (angle, side); other bones keep their rest rotation
-    relative to their parent. hips is (forward, height) of the pelvis joint in metres. plant maps "foot_l",
-    "hand_r" and so on to (forward, lift): where the ankle or wrist is and how far that foot or hand is off
-    the ground. Those limbs are solved so that it really rests there. Without plant, the whole figure is set
-    down on its lowest point."""
+    relative to their parent. For "pelvis" (the lean of the lower back), spine, neck and head, 90 means her natural
+    upright posture, less leans forward, more leans back. hips is (forward, height) of the point
+    between the hip joints in metres. plant maps "foot_l", "hand_r" and so on to (forward, lift): where the
+    ankle or wrist is and how far that foot or hand is off the ground. Those limbs are solved so that it
+    really rests there. Without plant, the whole figure is set down on its lowest point."""
     target = {k: [f, fig.joint_height[k.split("_")[0]] + lift, lift] for k, (f, lift) in (plant or {}).items()}
     for _ in range(5 if target else 1):
         _apply(fig, aims, hips, target, fingers)
@@ -429,6 +500,14 @@ def pose(fig, aims, hips=None, plant=None, fingers=True):
         bpy.context.view_layer.update()
 
 
+def _way(pb):
+    return (pb.matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+
+
+def _want(a):
+    return direction(*a) if isinstance(a, tuple) else direction(a)
+
+
 def _apply(fig, aims, hips, target, fingers):
     rig = fig.rig
     for pb in rig.pose.bones:
@@ -436,37 +515,60 @@ def _apply(fig, aims, hips, target, fingers):
         pb.rotation_quaternion = Quaternion()
         pb.location = (0, 0, 0)
     rig.location = (0, 0, 0)
-    if hips:
-        rest = rig.data.bones["pelvis"].head_local
-        rig.location = (0.0, -hips[0] - rest.y, hips[1] - rest.z)
     bpy.context.view_layer.update()
+    bones = rig.pose.bones
+    # The pelvis first: lean it, then put the point between the hip joints where it should be
+    if "pelvis" in aims:
+        _aim(bones["pelvis"], direction(fig.rest_angle["pelvis_up"] + aims["pelvis"] - 90), _way(bones["pelvis_up"]))
+    if hips:
+        centre = rig.matrix_world @ bones["pelvis"].tail
+        rig.location = (0.0, -hips[0] - centre.y, hips[1] - centre.z)
+        bpy.context.view_layer.update()
     order = [b.name for b in rig.data.bones]  # parents come first
-    solved = set()
     for name in order:
         part, _, side = name.rpartition("_")
-        pb = rig.pose.bones[name]
-        end = next((e for e, (up, low, _) in LIMBS.items() if part in (up, low) and e + "_" + side in target), None)
-        if end and part == LIMBS[end][0]:
-            low, bend_side = LIMBS[end][1], LIMBS[end][2]
-            l1, l2 = fig.length[part], fig.length[low]
+        pb = bones[name]
+        long = part[:-1] if part in SHARE else part
+        end = next((e for e, (up, low, _) in LIMBS.items() if long in (up, low) and e + "_" + side in target), None)
+        if name in ("pelvis", "pelvis_up"):
+            continue
+        if part in SHARE:
+            # The short bone at the hip or shoulder takes part of the swing, which spreads the bend
+            if end:
+                t = target[end + "_" + side]
+                at = rig.matrix_world @ pb.head
+                swing = direction(math.degrees(math.atan2(t[1] - at.z, t[0] + at.y)))
+            elif long + "_" + side in aims:
+                swing = _want(aims[long + "_" + side])
+            else:
+                continue
+            _aim(pb, _way(pb).slerp(swing, SHARE[part]))
+        elif end and part == LIMBS[end][0]:
+            low, bend_side = bones[LIMBS[end][1] + "_" + side], LIMBS[end][2]
+            l1, l2 = fig.length[part], fig.length[LIMBS[end][1]]
             t = target[end + "_" + side]
-            root = rig.matrix_world @ pb.head
-            f, z = t[0] - (-root.y), t[1] - root.z
+            at = rig.matrix_world @ pb.head
+            f, z = t[0] + at.y, t[1] - at.z
             d = min(math.hypot(f, z), l1 + l2 - 1e-4)
             bend = math.acos(max(-1.0, min(1.0, (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d))))
             up = math.atan2(z, f) + bend_side * bend          # knees bend forward, elbows back
-            mid = (math.cos(up) * l1, math.sin(up) * l1)
-            _aim(pb, direction(math.degrees(up)))
-            _aim(rig.pose.bones[low + "_" + side], direction(math.degrees(math.atan2(z - mid[1], f - mid[0]))))
-            solved.add(low + "_" + side)
-        elif name in solved:
-            continue
+            _aim(pb, direction(math.degrees(up)), (low.head - pb.head).normalized())
+            at = rig.matrix_world @ low.head
+            nxt = bones[end + "_" + side]
+            _aim(low, direction(math.degrees(math.atan2(t[1] - at.z, t[0] + at.y))), (nxt.head - low.head).normalized())
+        elif end:
+            continue                                         # the lower bone was solved with the upper one
+        elif name in aims and name.startswith(TORSO):
+            # Torso angles count from her natural posture: 90 leaves the bone's own resting lean alone
+            _aim(pb, direction(fig.rest_angle[name] + aims[name] - 90))
         elif name in aims:
-            a = aims[name]
             have = None
             if part == "hand":  # the hand bone is a stub: a hand points from the wrist to the middle finger
-                have = (rig.pose.bones["middle_01_" + side].head - pb.head).normalized()
-            _aim(pb, direction(*a) if isinstance(a, tuple) else direction(a), have)
+                have = (bones["middle_01_" + side].head - pb.head).normalized()
+            elif part in ("thigh", "calf", "upperarm", "lowerarm"):  # joint to joint, not the bone's own axis
+                nxt = {"thigh": "calf", "calf": "foot", "upperarm": "lowerarm", "lowerarm": "hand"}[part]
+                have = (bones[nxt + "_" + side].head - pb.head).normalized()
+            _aim(pb, _want(aims[name]), have)
         elif part in ("foot", "ball") and "foot_" + side in target:
             _aim(pb, direction(fig.rest_angle[name]))
     if fingers:

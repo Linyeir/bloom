@@ -3,9 +3,10 @@
 Draws the exercise figure for Bloom: one 3D character is posed in Blender and rendered as a flat 2D
 illustration. The app would later only play the rendered frames.
 
-**Status on 10 November 2026: the look is not approved.** Six test poses render from one character, but
-Linyeir judged round 6 as not good enough: the hairstyle is not close to adequate and the body proportions do
-not make sense. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
+**Status on 12 November 2026: the look is not approved yet.** Round 9 renders six test poses from one
+character. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
+Rounds 7 to 9 changed the skeleton, the hair, the proportions and the posture in answer to that, and are
+waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
 
 ## Run it
 
@@ -24,24 +25,27 @@ and then numpy is missing.
 ## How it works (`figlib.py`)
 
 - **Body and skeleton** come from MPFB (MakeHuman for Blender, the characters it makes are CC0). `MACRO` and
-  `SHAPES` at the top set the proportions. The skeleton is MPFB's `game_engine` rig, the simplest one: one
-  bone per thigh, shin and foot, one for all toes.
+  `SHAPES` at the top set the proportions, `BONE_SCALE` enlarges the head and feet and shrinks the hands. The
+  skeleton is MPFB's `default` rig, renamed on arrival to the names used in the code (`_rename`): two bones per
+  limb segment, five spine bones, three neck bones.
 - **Outfit, hair and face are painted, not modelled.** `_paint_fields` stores smooth fields on the vertices in
-  the rest pose (leggings, top, trim, hair, eyelid and brow), and the material thresholds them. That gives
-  clean edges that follow the body in every pose. The hair is the scalp itself, pushed outwards by a Displace
-  modifier, plus one ellipsoid as the bun.
+  the rest pose (capri leggings, top, trim, hair, eyelid and brow), and the material thresholds them. That
+  gives clean edges that follow the body in every pose. The hair is an outline drawn in her side view
+  (`outline` in `_paint_fields`): everything on the head inside it is hair and is pushed outwards by a Displace
+  modifier, with a notch around the ear, plus one ellipsoid as the bun.
 - **Shading** is shadeless: mostly one diagonal gradient across the picture, plus a little form shading. The
   far-side limbs are darker. No outlines, no lights. Rendered with Cycles on the CPU, orthographic, from the
   side, transparent background.
-- **Posing** (`pose`): bones are pointed along angles in her side view (0 forward, 90 up). Feet and hands
-  listed under `plant` are solved from where they should rest and set down on the ground one by one.
+- **Posing** (`pose`): limbs are pointed along angles in her side view (0 forward, 90 up). For pelvis, spine,
+  neck and head, 90 means her natural posture and the angle is a lean from there. Feet and hands listed under
+  `plant` are solved from where they should rest and set down on the ground one by one.
 - **Joints:** a Corrective Smooth modifier relaxes the skin after posing. This removed the creased rear and
   the torn toes. Volume-preserving skinning made the rear balloon in a squat and is off
   (`BLOOM_PV=1` turns it on for a test, `BLOOM_RELAX` sets the smoothing factor).
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3 and 6 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6 and 9 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -49,21 +53,26 @@ Stills of rounds 1, 3 and 6 are in `design/figure/pilot/`.
 4. After a critique by a fresh sub-agent (see below): clean armhole, smaller rear, flatter shading, mitten
    hands, poses corrected.
 5. Joint corrections added after Linyeir found detached toes and a deformed rear.
-6. Hair pulled back with a low bun after `sources/yoga-poses/set-3.jpg`, squat as a chair pose.
+6. Hair pulled back with a low bun after `sources/yoga-poses/set-3.jpg`, squat as a chair pose. Rejected.
+7. MPFB's fuller `default` rig. Sharing the hip bend between the two thigh bones made almost no difference
+   to the squat (`SHARE`), so it is off.
+8. A reviewer measured the gap to the stock figure. From that: head 14% larger, shorter neck, legs and arms,
+   longer torso (shoulder to hip against hip to floor is now 0.62, the reference about 0.64), capri leggings,
+   and the hair redrawn as a full mass that comes forward over the forehead with a lock in front of the ear.
+9. Found that the pelvis had been tilted about 25 degrees forward in every pose since round 1, because the
+   bone's resting lean was taken for upright. This was the main reason for the rear sticking out and the stiff
+   back. Torso angles now count from the natural posture. Also larger feet, a sheen in the hair, flatter shading.
 
 ## Open problems
 
-- **Hair.** Still reads as a cap. Painting the scalp and inflating it cannot make a real hairstyle. Next idea:
-  model the hair as its own mesh (a shaped volume with a clear outline, parted and swept, bun at the nape),
-  judged against set-3.
-- **Proportions.** Linyeir: they do not make a lot of sense. Not yet pinned down which ones, so ask her, and
-  compare against the stock figure limb by limb (head size, torso length, leg length, hip width).
-- **Hips in deep bends.** A squat with level thighs still gives a rear that is too large. Next idea: MPFB's
-  `default` rig, which has extra bones for the hip and twist bones in the limbs. It has different bone names
-  (`upperleg01.L` and so on), so `pose`, `LIMBS` and the pose tables need adapting.
-- Hands on the floor look stiff. The armhole is cut deep when the arm is raised. Feet may be too small.
-- Whether MPFB is the right base at all is an open question. If the fuller rig does not fix the hips and the
-  proportions, look for another base body.
+- **Verdict on round 9 is open.** Hair and proportions were the rejected points.
+- **Squat.** The rear is still rounder than in the reference chair pose, though no longer a balloon.
+- **Forward fold and downward dog.** Head, hair and arms clump into one shape, and the knees bend in the fold.
+  These are pose problems more than body problems.
+- **Hair colour** comes from the app palette (a muted plum) and is duller than the reference's indigo.
+- Hands on the floor look stiff. The face has no lips or nose detail, on purpose so far.
+- The reviewers contradict each other on details (bun size, lock in front of the ear). Where they did, the
+  heads in `sources/yoga-poses/set-3.jpg` decided, because Linyeir named that sheet as the hair reference.
 
 ## Working method that helped
 
