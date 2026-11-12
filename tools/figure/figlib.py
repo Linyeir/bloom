@@ -34,8 +34,8 @@ SHAPES = {
     # made her read as a different body type instead of as a stylised figure
     "torso/torso-scale-vert-incr": 0.2, "legs/lowerlegs-height-decr": 0.15,
     # Soft waist, modest hips, a thigh fuller than the shin, a visible calf
-    "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.3,
-    "legs/l-upperleg-fat-incr": 0.3, "legs/r-upperleg-fat-incr": 0.3, "legs/measure-calf-circ-incr": 0.3,
+    "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.8,
+    "legs/l-upperleg-fat-incr": 0.7, "legs/r-upperleg-fat-incr": 0.7, "legs/measure-calf-circ-incr": 0.3,
     # Short, sturdy neck
     "neck/neck-scale-vert-decr": 0.5, "neck/neck-scale-depth-incr": 0.4, "neck/neck-scale-horiz-incr": 0.4,
 }

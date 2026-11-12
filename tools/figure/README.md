@@ -3,7 +3,7 @@
 Draws the exercise figure for Bloom: one 3D character is posed in Blender and rendered as a flat 2D
 illustration. The app would later only play the rendered frames.
 
-**Status on 12 November 2026: the look is not approved yet.** Round 12 renders six test poses from one
+**Status on 12 November 2026: the look is not approved yet.** Round 13 renders six test poses from one
 character. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
 Rounds 7 to 10 changed the skeleton, the hair, the proportions and the posture in answer to that. She
 accepted the hair on the head in round 9. In round 10 she accepted the bun and the proportions. Round 11 fixes the squat
@@ -46,7 +46,7 @@ and then numpy is missing.
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3, 6, 9, 10, 11 and 12 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6, 9, 10, 11, 12 and 13 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -80,9 +80,16 @@ Stills of rounds 1, 3, 6, 9, 10, 11 and 12 are in `design/figure/pilot/`.
     over the toes; the fold rounds the whole back. Lesson: pose by matching a reference drawing limb by limb,
     not from a mental picture of the exercise, and never leave pelvis and torso bolt upright.
 
+13. Linyeir: lunge and fold better, squat still bad, with a photo of a real deep squat as the guide. From the
+    photo: thighs level, knees forward over the toes, rear and thigh one teardrop with a smooth underside.
+    Tested rear and thigh shape, hip-bend sharing, skin relaxation and pelvis lean side by side. What
+    mattered: a fuller thigh with a flatter rear (`SHAPES`), and the pelvis tucked under (leaning much less
+    than the back), which removes the shelf below the waist. Hip-bend sharing and relaxation strength made
+    no visible difference.
+
 ## Open problems
 
-- **Verdict on round 12 is open.** Hair on the head, bun and proportions are accepted.
+- **Verdict on round 13 is open.** Lunge and fold were called better in round 12, the squat is redone. Hair on the head, bun and proportions are accepted.
 - Feet read small and blunt at the ankle, hands on the floor are flat paddles (both from the last reviewer).
 - The forward fold is readable but looser than the reference's tight fold, with the legs leaning.
 - **Hair colour** comes from the app palette (a muted plum) and is duller than the reference's indigo.

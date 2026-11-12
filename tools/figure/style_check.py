@@ -25,11 +25,13 @@ POSES = {
         "clavicle_l": (70, 1.0), "upperarm_l": (108, 0.0), "lowerarm_l": (104, -0.10), "hand_l": (100, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (108, 0.0), "lowerarm_r": (104, 0.10), "hand_r": (100, 0.10),
     }, (0.0, 0.565), {"foot_l": (0.36, 0.0), "foot_r": (-0.62, 0.0)}),
-    # Chair pose: the knees travel forward over the toes, the shins lean, the torso leans with a lifted chest
+    # Deep squat, posed after a photo: thighs level, knees forward over the toes, shins leaning, the back
+    # leaning forward. The pelvis tucks under and leans much less than the back, which is what keeps the rear
+    # from forming a shelf below the waist
     "squat": ({
-        "pelvis": 68, "spine_01": 68, "spine_02": 72, "spine_03": 77, "spine_04": 80, "neck_01": 86, "head": 92,
+        "pelvis": 78, "spine_01": 64, "spine_02": 60, "spine_03": 60, "spine_04": 64, "neck_01": 78, "head": 92,
         **BOTH(upperarm=14, lowerarm=18, hand=18),
-    }, (-0.13, 0.53), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+    }, (-0.12, 0.47), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
     # Forward fold: hips over the heels, the back rounded all the way, head towards the shins, hands by the feet
     "forward_fold": ({
         "pelvis": 0, "spine_01": -22, "spine_02": -46, "spine_03": -70, "spine_04": -84, "neck_01": -90, "head": -92,
