@@ -3,10 +3,11 @@
 Draws the exercise figure for Bloom: one 3D character is posed in Blender and rendered as a flat 2D
 illustration. The app would later only play the rendered frames.
 
-**Status on 12 November 2026: the look is not approved yet.** Round 10 renders six test poses from one
+**Status on 12 November 2026: the look is not approved yet.** Round 11 renders six test poses from one
 character. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
 Rounds 7 to 10 changed the skeleton, the hair, the proportions and the posture in answer to that. She
-accepted the hair on the head in round 9. Round 10 is waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
+accepted the hair on the head in round 9. In round 10 she accepted the bun and the proportions. Round 11 fixes the squat
+and the forward fold and is waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
 
 ## Run it
 
@@ -45,7 +46,7 @@ and then numpy is missing.
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3, 6, 9 and 10 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6, 9, 10 and 11 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -68,16 +69,20 @@ Stills of rounds 1, 3, 6, 9 and 10 are in `design/figure/pilot/`.
     too literally. Back to natural limb lengths, the head only 5% enlarged, a smaller bun, leggings to the
     ankle again. Lesson: do not match the reference's head count on a realistically shaped body.
 
+11. Linyeir accepted proportions and bun. Squat, forward fold and downward dog re-posed next to the matching
+    reference poses. The squat's rear had been a pose error: the torso stayed upright with an arched lower
+    back, where the reference hinges forward from the hips as one line. A reviewer judged squat and
+    downward dog good enough; the fold was opened up afterwards so head and arms hang clear of the legs.
+
 ## Open problems
 
-- **Verdict on round 10 is open.** The bun and the proportions were the rejected points of round 9.
-- **Squat.** The rear is still rounder than in the reference chair pose, though no longer a balloon.
-- **Forward fold and downward dog.** Head, hair and arms clump into one shape, and the knees bend in the fold.
-  These are pose problems more than body problems.
+- **Verdict on round 11 is open.** Hair on the head, bun and proportions are accepted.
+- Feet read small and blunt at the ankle, hands on the floor are flat paddles (both from the last reviewer).
+- The forward fold is readable but looser than the reference's tight fold, with the legs leaning.
 - **Hair colour** comes from the app palette (a muted plum) and is duller than the reference's indigo.
-- Hands on the floor look stiff. The face has no lips or nose detail, on purpose so far.
-- The reviewers contradict each other on details (bun size, lock in front of the ear). Where they did, the
-  heads in `sources/yoga-poses/set-3.jpg` decided, because Linyeir named that sheet as the hair reference.
+- The face has no lips or nose detail, on purpose so far.
+- Reviewers contradict each other on details and tend to over-literal fixes (see round 8 and 10). Treat their
+  notes as a list of things to look at, not as instructions.
 
 ## Working method that helped
 

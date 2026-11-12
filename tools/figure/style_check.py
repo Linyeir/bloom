@@ -23,20 +23,22 @@ POSES = {
         "clavicle_l": (70, 1.0), "upperarm_l": (103, 0.0), "lowerarm_l": (100, -0.10), "hand_l": (97, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (103, 0.0), "lowerarm_r": (100, 0.10), "hand_r": (97, 0.10),
     }, (0.03, 0.52), {"foot_l": (0.36, 0.0), "foot_r": (-0.52, 0.0)}),
+    # Chair pose: the torso hinges forward from the hips as one line, the hips sit back behind the heels
     "squat": ({
-        "pelvis": 74, "spine_01": 72, "spine_02": 68, "spine_03": 66, "neck_01": 76, "head": 90,
-        **BOTH(upperarm=10, lowerarm=12, hand=12),
-    }, (-0.17, 0.60), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+        "pelvis": 58, "spine_01": 60, "spine_02": 60, "spine_03": 60, "neck_01": 72, "head": 88,
+        **BOTH(upperarm=8, lowerarm=12, hand=12),
+    }, (-0.27, 0.60), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+    # Full fold: belly towards the thighs, head hanging by the shins, hands on the floor by the feet
     "forward_fold": ({
-        "pelvis": 24, "spine_01": 0, "spine_02": -28, "spine_03": -48, "neck_01": -56, "head": -64,
-        **BOTH(hand=-30),
-    }, (-0.06, 0.74), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.26, 0.0), "hand_r": (0.26, 0.0)}),
+        "pelvis": -40, "spine_01": -52, "spine_02": -60, "spine_03": -66, "neck_01": -70, "head": -80,
+        **BOTH(hand=-10),
+    }, (-0.13, 0.74), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.34, 0.0), "hand_r": (0.34, 0.0)}),
     "plank": ({
         "pelvis": 14, "spine_01": 14, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
         **BOTH(foot=-66, ball=-22, hand=0),
     }, (0.0, 0.31), {"foot_l": (-0.77, 0.0), "foot_r": (-0.77, 0.0), "hand_l": (0.52, 0.0), "hand_r": (0.52, 0.0)}),
     "downward_dog": ({
-        "pelvis": -46, "spine_01": -46, "spine_02": -46, "spine_03": -46, "neck_01": -46, "head": -48,
+        "pelvis": -46, "spine_01": -46, "spine_02": -46, "spine_03": -46, "neck_01": -44, "head": -40,
         **BOTH(hand=0),
     }, (0.0, 0.74), {"foot_l": (-0.42, 0.0), "foot_r": (-0.42, 0.0), "hand_l": (0.92, 0.0), "hand_r": (0.92, 0.0)}),
 }
