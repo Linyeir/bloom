@@ -46,7 +46,7 @@ and then numpy is missing.
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3, 6, 9, 10, 11, 12 and 13 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6, 9, 10, 11, 12, 13 and 15 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -86,6 +86,19 @@ Stills of rounds 1, 3, 6, 9, 10, 11, 12 and 13 are in `design/figure/pilot/`.
     mattered: a fuller thigh with a flatter rear (`SHAPES`), and the pelvis tucked under (leaning much less
     than the back), which removes the shelf below the waist. Hip-bend sharing and relaxation strength made
     no visible difference.
+
+14. Rounds 14 and 15 (12 November). Squat: Linyeir agreed the sharp belly-thigh notch, the short thigh and the
+    ball rear were what looked wrong, and pointed out that in a squat the legs spread so the belly tucks
+    between the thighs. Added: leg turn-out in `pose` (third value in `plant`, squat uses 30 degrees), a
+    Smooth modifier from waist to knee after posing with the lost thickness put back on the thighs only
+    (`HipSmooth`, `HipFull`), a longer thigh bone, longer slimmer feet, a crisp line between near and far
+    leg. A strict reviewer gate failed 5 of 6 poses on round 14 and passed all 6 on round 15.
+    Still named by that reviewer and NOT yet solved: the squat's front hip crease is a small hard corner.
+    Tried without success: turn-out 36 and 40, pelvis lean 70, hips lower (0.43). Untested idea left in
+    the code: `BLOOM_SOFT=1` softens the edge of the thigh fullness and seemed to smooth a small kink at
+    the top of the hip in the downward dog; check it on all six poses before adopting it.
+    Round 15 has NOT been shown to Linyeir as a finished round. Working rules agreed with her: fix every
+    defect you can name before showing, and do not bring up animation until she approves the look herself.
 
 ## Open problems
 

@@ -33,14 +33,17 @@ SHAPES = {
     # Close to natural adult proportions. Shortening the limbs further, to match the reference's head count,
     # made her read as a different body type instead of as a stylised figure
     "torso/torso-scale-vert-incr": 0.2, "legs/lowerlegs-height-decr": 0.15,
+    "legs/upperlegs-height-incr": 0.4,
     # Soft waist, modest hips, a thigh fuller than the shin, a visible calf
     "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.8,
-    "legs/l-upperleg-fat-incr": 0.7, "legs/r-upperleg-fat-incr": 0.7, "legs/measure-calf-circ-incr": 0.3,
+    "legs/l-upperleg-fat-incr": 0.5, "legs/r-upperleg-fat-incr": 0.5, "legs/measure-calf-circ-incr": 0.3,
+    # Longer, slimmer feet with a finer ankle, as the reference draws them
+    "feet/l-foot-scale-depth-incr": 0.6, "feet/r-foot-scale-depth-incr": 0.6, "feet/measure-ankle-circ-decr": 0.4,
     # Short, sturdy neck
     "neck/neck-scale-vert-decr": 0.5, "neck/neck-scale-depth-incr": 0.4, "neck/neck-scale-horiz-incr": 0.4,
 }
 # Stylisation on the skeleton: a larger head and smaller hands than a real body has
-BONE_SCALE = {"head": 1.05, "hand_l": 0.95, "hand_r": 0.95, "foot_l": 1.06, "foot_r": 1.06}
+BONE_SCALE = {"head": 1.05, "hand_l": 0.95, "hand_r": 0.95}
 
 
 def lin(hex_):
@@ -153,6 +156,30 @@ def build_character(palette="lavender", macro=None, shapes=None):
     relax = body.modifiers.new("Relax", "CORRECTIVE_SMOOTH")
     relax.factor, relax.iterations, relax.smooth_type = float(os.environ.get("BLOOM_RELAX", "0.7")), 20, "LENGTH_WEIGHTED"
     relax.rest_source, relax.vertex_group = "ORCO", "relax"
+    # Hips: after posing, smooth the outline between waist and mid-thigh. At a deep hip bend plain skinning
+    # leaves a sharp notch where belly meets thigh and a ball at the rear; smoothing fills the one and
+    # flattens the other, which is what skin and muscle do on a real body
+    co = np.array([v.co[:] for v in body.data.vertices])
+    hip_z = rig.data.bones["thigh0_l"].head_local.z
+    zone = np.clip((1.0 - np.abs(co[:, 2] - (hip_z - 0.13)) / 0.36) * 2.0, 0.0, 1.0)   # waist to knee
+    zone = zone * zone * (3 - 2 * zone) * (_weights(body, lambda n: n.startswith(ARM_KEYS)) < 0.3)
+    group = body.vertex_groups.new(name="hipzone")
+    for i, w in enumerate(zone):
+        if w > 0:
+            group.add([i], float(w), "REPLACE")
+    hips = body.modifiers.new("HipSmooth", "SMOOTH")
+    hips.factor, hips.iterations, hips.vertex_group = 0.5, 200, "hipzone"
+    # Smoothing also thins what it smooths, so the lost thickness is put back
+    # ... on the thighs only. Adding it to the rear as well made the rear overhang the waist
+    thigh = _weights(body, lambda n: n.startswith("thigh"))
+    group = body.vertex_groups.new(name="thighfull")
+    soft = np.clip(thigh, 0.0, 1.0) ** 1.5 if os.environ.get("BLOOM_SOFT") else np.clip(thigh * 1.5 - 0.25, 0.0, 1.0)
+    for i, w in enumerate(zone * soft):
+        if w > 0:
+            group.add([i], float(w), "REPLACE")
+    full = body.modifiers.new("HipFull", "DISPLACE")
+    full.vertex_group, full.direction, full.mid_level = "thighfull", "NORMAL", 0.0
+    full.strength = 0.028
     sub = body.modifiers.new("Smooth", "SUBSURF")
     sub.levels = sub.render_levels = 1
     sub.show_viewport = False  # keeps the vertex order when the posed mesh is measured
@@ -239,6 +266,10 @@ def _paint_fields(body, rig, eye):
     bone = {b.name: b for b in rig.data.bones}
     arm = _weights(body, lambda n: n.startswith(ARM_KEYS))
     far = _weights(body, lambda n: n.endswith("_r"))
+    # Legs: a crisp line between near and far leg instead of a soft fade across the crotch
+    crotch = bone["thigh0_l"].head_local.z - 0.06
+    legs_far = np.clip(0.5 - x / 0.012, 0.0, 1.0) * np.clip((crotch + 0.03 - z) / 0.03, 0.0, 1.0)
+    far = np.where(z < crotch + 0.03, np.maximum(legs_far, far * np.clip((z - crotch) / 0.03, 0.0, 1.0)), far)
     skull = _family(rig, "head")
     head = _weights(body, lambda n: n in skull)
     ankle = bone["foot_l"].head_local.z
@@ -490,8 +521,12 @@ def pose(fig, aims, hips=None, plant=None, fingers=True):
     upright posture, less leans forward, more leans back. hips is (forward, height) of the point
     between the hip joints in metres. plant maps "foot_l", "hand_r" and so on to (forward, lift): where the
     ankle or wrist is and how far that foot or hand is off the ground. Those limbs are solved so that it
-    really rests there. Without plant, the whole figure is set down on its lowest point."""
-    target = {k: [f, fig.joint_height[k.split("_")[0]] + lift, lift] for k, (f, lift) in (plant or {}).items()}
+    really rests there. A third value turns a leg out by that many degrees, knee and foot together, as the
+    legs do in a squat; forward is still measured in her side view. Without plant, the whole figure is set down on its lowest point."""
+    target = {}
+    for k, v in (plant or {}).items():
+        out = math.radians(v[2]) if len(v) > 2 else 0.0          # turn-out: knee and foot point outwards
+        target[k] = [v[0], fig.joint_height[k.split("_")[0]] + v[1], v[1], out if k.endswith("_l") else -out]
     for _ in range(5 if target else 1):
         _apply(fig, aims, hips, target, fingers)
         for k, t in target.items():
@@ -499,6 +534,12 @@ def pose(fig, aims, hips=None, plant=None, fingers=True):
     if not target:
         fig.rig.location.z -= lowest(fig)
         bpy.context.view_layer.update()
+
+
+def _turned(angle, out):
+    """direction(angle), swung outwards around the vertical by out (radians, positive to her left)."""
+    a = math.radians(angle)
+    return Vector((math.cos(a) * math.sin(out), -math.cos(a) * math.cos(out), math.sin(a))).normalized()
 
 
 def _way(pb):
@@ -538,7 +579,7 @@ def _apply(fig, aims, hips, target, fingers):
             if end:
                 t = target[end + "_" + side]
                 at = rig.matrix_world @ pb.head
-                swing = direction(math.degrees(math.atan2(t[1] - at.z, t[0] + at.y)))
+                swing = _turned(math.degrees(math.atan2(t[1] - at.z, (t[0] + at.y) / math.cos(t[3]))), t[3])
             elif long + "_" + side in aims:
                 swing = _want(aims[long + "_" + side])
             else:
@@ -549,14 +590,15 @@ def _apply(fig, aims, hips, target, fingers):
             l1, l2 = fig.length[part], fig.length[LIMBS[end][1]]
             t = target[end + "_" + side]
             at = rig.matrix_world @ pb.head
-            f, z = t[0] + at.y, t[1] - at.z
+            f, z = (t[0] + at.y) / math.cos(t[3]), t[1] - at.z
             d = min(math.hypot(f, z), l1 + l2 - 1e-4)
             bend = math.acos(max(-1.0, min(1.0, (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d))))
             up = math.atan2(z, f) + bend_side * bend          # knees bend forward, elbows back
-            _aim(pb, direction(math.degrees(up)), (low.head - pb.head).normalized())
+            _aim(pb, _turned(math.degrees(up), t[3]), (low.head - pb.head).normalized())
             at = rig.matrix_world @ low.head
             nxt = bones[end + "_" + side]
-            _aim(low, direction(math.degrees(math.atan2(t[1] - at.z, t[0] + at.y))), (nxt.head - low.head).normalized())
+            down = math.degrees(math.atan2(t[1] - at.z, f - math.cos(up) * l1))
+            _aim(low, _turned(down, t[3]), (nxt.head - low.head).normalized())
         elif end:
             continue                                         # the lower bone was solved with the upper one
         elif name in aims and name.startswith(TORSO):
@@ -571,7 +613,7 @@ def _apply(fig, aims, hips, target, fingers):
                 have = (bones[nxt + "_" + side].head - pb.head).normalized()
             _aim(pb, _want(aims[name]), have)
         elif part in ("foot", "ball") and "foot_" + side in target:
-            _aim(pb, direction(fig.rest_angle[name]))
+            _aim(pb, _turned(fig.rest_angle[name], target["foot_" + side][3]))
     if fingers:
         for side in ("l", "r"):
             hand = rig.pose.bones["hand_" + side]

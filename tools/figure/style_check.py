@@ -24,21 +24,21 @@ POSES = {
         "foot_r": -52, "ball_r": -14,
         "clavicle_l": (70, 1.0), "upperarm_l": (108, 0.0), "lowerarm_l": (104, -0.10), "hand_l": (100, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (108, 0.0), "lowerarm_r": (104, 0.10), "hand_r": (100, 0.10),
-    }, (0.0, 0.565), {"foot_l": (0.36, 0.0), "foot_r": (-0.62, 0.0)}),
-    # Deep squat, posed after a photo: thighs level, knees forward over the toes, shins leaning, the back
-    # leaning forward. The pelvis tucks under and leans much less than the back, which is what keeps the rear
-    # from forming a shelf below the waist
+    }, (0.02, 0.535), {"foot_l": (0.41, 0.0), "foot_r": (-0.62, 0.0)}),
+    # Deep squat, posed after a photo: thighs level, knees forward over the toes and turned out, so the belly
+    # drops between the thighs and the near thigh covers the hip crease. The pelvis tucks under and leans
+    # much less than the back, which keeps the rear from forming a shelf below the waist
     "squat": ({
-        "pelvis": 78, "spine_01": 64, "spine_02": 60, "spine_03": 60, "spine_04": 64, "neck_01": 78, "head": 92,
+        "pelvis": 78, "spine_01": 72, "spine_02": 64, "spine_03": 57, "spine_04": 56, "neck_01": 74, "head": 92,
         **BOTH(upperarm=14, lowerarm=18, hand=18),
-    }, (-0.12, 0.47), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+    }, (-0.18, 0.455), {"foot_l": (0.0, 0.0, 30), "foot_r": (0.0, 0.0, 30)}),
     # Forward fold: hips over the heels, the back rounded all the way, head towards the shins, hands by the feet
     "forward_fold": ({
-        "pelvis": 0, "spine_01": -22, "spine_02": -46, "spine_03": -70, "spine_04": -84, "neck_01": -90, "head": -92,
+        "pelvis": -4, "spine_01": -26, "spine_02": -50, "spine_03": -70, "spine_04": -78, "neck_01": -76, "head": -70,
         **BOTH(hand=-10),
-    }, (-0.14, 0.73), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.27, 0.0), "hand_r": (0.27, 0.0)}),
+    }, (-0.10, 0.74), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.19, 0.0), "hand_r": (0.19, 0.0)}),
     "plank": ({
-        "pelvis": 14, "spine_01": 14, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
+        "pelvis": 19, "spine_01": 15, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
         **BOTH(foot=-66, ball=-22, hand=0),
     }, (0.0, 0.31), {"foot_l": (-0.77, 0.0), "foot_r": (-0.77, 0.0), "hand_l": (0.52, 0.0), "hand_r": (0.52, 0.0)}),
     "downward_dog": ({
@@ -60,7 +60,7 @@ k = (fig.length["thigh"] + fig.length["calf"]) / 0.602
 for name in names:
     aims, hips, plant = POSES[name]
     hips = hips and (hips[0] * k, hips[1] * k)
-    plant = plant and {key: (f * k, lift) for key, (f, lift) in plant.items()}
+    plant = plant and {key: (v[0] * k,) + tuple(v[1:]) for key, v in plant.items()}
     F.pose(fig, aims, hips, plant)
     front, back, top = F.extent(fig)
     cam.location.y = -(front + back) / 2      # centre her in the picture
