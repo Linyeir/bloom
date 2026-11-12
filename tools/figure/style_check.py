@@ -17,22 +17,24 @@ BOTH = lambda **kw: {k + s: v for k, v in kw.items() for s in ("_l", "_r")}  # n
 # name: (aims, hips, plant), see figlib.pose. Hips None keeps the standing height.
 POSES = {
     "stand": (ARMS_DOWN, None, None),
+    # High lunge: hips well above the front knee, the pelvis tipped forward so the back leg and the lower
+    # back make one long line, the chest lifted
     "high_lunge": ({
-        "pelvis": 90, "spine_01": 92, "spine_02": 92, "spine_03": 90, "neck_01": 80, "head": 88,
+        "pelvis": 80, "spine_01": 90, "spine_02": 97, "spine_03": 101, "spine_04": 100, "neck_01": 94, "head": 92,
         "foot_r": -52, "ball_r": -14,
-        "clavicle_l": (70, 1.0), "upperarm_l": (103, 0.0), "lowerarm_l": (100, -0.10), "hand_l": (97, -0.10),
-        "clavicle_r": (70, -1.0), "upperarm_r": (103, 0.0), "lowerarm_r": (100, 0.10), "hand_r": (97, 0.10),
-    }, (0.03, 0.52), {"foot_l": (0.36, 0.0), "foot_r": (-0.52, 0.0)}),
-    # Chair pose: the torso hinges forward from the hips as one line, the hips sit back behind the heels
+        "clavicle_l": (70, 1.0), "upperarm_l": (108, 0.0), "lowerarm_l": (104, -0.10), "hand_l": (100, -0.10),
+        "clavicle_r": (70, -1.0), "upperarm_r": (108, 0.0), "lowerarm_r": (104, 0.10), "hand_r": (100, 0.10),
+    }, (0.0, 0.565), {"foot_l": (0.36, 0.0), "foot_r": (-0.62, 0.0)}),
+    # Chair pose: the knees travel forward over the toes, the shins lean, the torso leans with a lifted chest
     "squat": ({
-        "pelvis": 58, "spine_01": 60, "spine_02": 60, "spine_03": 60, "neck_01": 72, "head": 88,
-        **BOTH(upperarm=8, lowerarm=12, hand=12),
-    }, (-0.27, 0.60), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
-    # Full fold: belly towards the thighs, head hanging by the shins, hands on the floor by the feet
+        "pelvis": 68, "spine_01": 68, "spine_02": 72, "spine_03": 77, "spine_04": 80, "neck_01": 86, "head": 92,
+        **BOTH(upperarm=14, lowerarm=18, hand=18),
+    }, (-0.13, 0.53), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0)}),
+    # Forward fold: hips over the heels, the back rounded all the way, head towards the shins, hands by the feet
     "forward_fold": ({
-        "pelvis": -40, "spine_01": -52, "spine_02": -60, "spine_03": -66, "neck_01": -70, "head": -80,
+        "pelvis": 0, "spine_01": -22, "spine_02": -46, "spine_03": -70, "spine_04": -84, "neck_01": -90, "head": -92,
         **BOTH(hand=-10),
-    }, (-0.13, 0.74), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.34, 0.0), "hand_r": (0.34, 0.0)}),
+    }, (-0.14, 0.73), {"foot_l": (0.0, 0.0), "foot_r": (0.0, 0.0), "hand_l": (0.27, 0.0), "hand_r": (0.27, 0.0)}),
     "plank": ({
         "pelvis": 14, "spine_01": 14, "spine_02": 14, "spine_03": 14, "neck_01": 12, "head": 8,
         **BOTH(foot=-66, ball=-22, hand=0),
