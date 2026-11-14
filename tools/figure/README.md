@@ -3,8 +3,8 @@
 Draws the exercise figure for Bloom: one 3D character is posed in Blender and rendered as a flat 2D
 illustration. The app would later only play the rendered frames.
 
-**Status on 12 November 2026: the look is not approved yet.** Round 13 renders six test poses from one
-character. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
+**Status on 13 November 2026: the look is not approved yet.** Round 16 renders six test poses from one
+character and waits for Linyeir's verdict on all six. Round 6 was rejected by Linyeir (hairstyle not close to adequate, body proportions make no sense).
 Rounds 7 to 10 changed the skeleton, the hair, the proportions and the posture in answer to that. She
 accepted the hair on the head in round 9. In round 10 she accepted the bun and the proportions. Round 11 fixes the squat
 and the forward fold and is waiting for her verdict. Nothing is animated, and nothing is in the app, which still shows the breathing circle.
@@ -46,7 +46,7 @@ and then numpy is missing.
 
 ## What was tried, round by round
 
-Stills of rounds 1, 3, 6, 9, 10, 11, 12, 13 and 15 are in `design/figure/pilot/`.
+Stills of rounds 1, 3, 6, 9, 10, 11, 12, 13, 15 and 17 are in `design/figure/pilot/`.
 
 1. First still (high lunge). Anatomy fine, but slim and naturalistic, hair painted flat on the skull.
 2. Curvier, bolder gradients, fuller hair, feet planted. The hips overshot and the hair became a helmet.
@@ -100,9 +100,76 @@ Stills of rounds 1, 3, 6, 9, 10, 11, 12, 13 and 15 are in `design/figure/pilot/`
     Round 15 has NOT been shown to Linyeir as a finished round. Working rules agreed with her: fix every
     defect you can name before showing, and do not bring up animation until she approves the look herself.
 
+16. Round 16 (13 November) rounded the outline of the finished picture around the hips. Linyeir: squat and
+    downward dog got worse. Dropped; the code went back to round 15.
+
+17. Round 17 (13 November), worked on step by step with Linyeir, each step shown. Base is round 15 plus,
+    from a trial she liked ("g1 both"): buttock volume no longer cut to 20 % (`buttocks-volume-decr` 0.3) and
+    the hip smoothing at the front only (smoothing the back melted rear and thigh into one balloon). Then:
+    leggings start at the hip, more chest and a narrower waist, fists in front of the chest (`fist_l`/`fist_r`
+    in `pose`), the far leg turned out less and set back so its thigh hides behind the near one, and a
+    shallower squat. `BLOOM_VIEW="10,-5"` renders from 10 degrees above, turned 5 degrees.
+    **Main finding:** an X-ray view (the skeleton drawn over the render, with named points) showed that the
+    short top bone of the thigh (`thigh0`, hip joint to the start of the long thigh bone) was aimed at the
+    foot, not the knee (since round 7, `SHARE`). With the leg straight that makes no difference; in a deep
+    hip bend it put a kink into the thigh about 10 cm below the hip joint, so the thigh started far below the
+    end of the back. That is why squat and lunge looked wrong round after round, and many earlier fixes to
+    rear and hip only covered it up. It is now aimed at the knee (elbow for the arm), so the thigh is one
+    straight line from hip to knee. Stand, fold, plank and dog hardly change.
+    **Leg lengths** then re-set by measurement, one method for all three pictures (Linyeir's illustration,
+    her photo, the render): a grid over each, shoulder, hip, knee and ankle of the near leg placed by eye
+    (hip point as Linyeir placed it, in the middle of the glute and thigh mass), lengths divided by the
+    torso (shoulder to hip). Illustration thigh 0.84, shin 0.78; photo 0.99, 0.98; render now 0.94, 0.88.
+    Values in the skeleton itself come out higher than by eye; only the by-eye numbers compare.
+    Shorter torso and longer legs: `torso-scale-vert-decr` 0.5, `upperlegs-height-incr` 1.0,
+    `lowerlegs-height-incr` 0.7. This changes all poses.
+    **Thigh taper** (`ThighTaper`): extra fullness that is greatest at the hip joint and falls in a straight
+    line to nothing at the knee (0.04); the round-14 thickening (`HipFull`) is off. Checked in numbers: the
+    thigh's thickness in slices from hip to knee was a tube without correction (15.0 to 12.2 cm), even with
+    a drop at the end with `HipFull` (19.x, then 16.6, 14.3), and now falls about 1 cm per slice (20.7 to
+    12.9). Tried and dropped: thinning the lower thigh (a notch above every straight knee, folded skin on a
+    bent one) and a fullness that ended at two thirds (Linyeir: two widths, not a taper). 0.06 bulges at
+    the front of the standing thigh.
+    **Squat pose** (14 November): the knee was folded to about 40 degrees, with the shin lying flat and
+    tucked under the thigh; photo and illustration show 65 to 70 (by eye, the same three points on each:
+    hip, knee, ankle). Hips moved back and up (`(-0.195, 0.328)`), thigh about level: now about 70.
+    Linyeir: the pose looks much better. The references and comparison pictures are kept in
+    `sources/squat-refs/` of the worktree (git-ignored, third-party art, never commit).
+    Note: scratch files in /tmp do not survive between sessions (Blender profile, reference crops, helper
+    scripts were lost once). Re-run setup.sh, and ask Linyeir for the squat illustration and photo again.
+
 ## Open problems
 
-- **Verdict on round 13 is open.** Lunge and fold were called better in round 12, the squat is redone. Hair on the head, bun and proportions are accepted.
+- **Accepted for now (13 November), as rendered in round 15:** stand, forward fold, plank, downward dog. They
+  are the baseline: any change that alters them is shown to Linyeir before and after, side by side.
+- **Squat, 14 November:** proportions, taper (0.04) and pose are fine for Linyeir. Agreed and still open:
+  the widest part must be the glute, not the thigh below it; the top line of the thigh must run smoothly
+  into the hip (the thigh reads as a separate part); the thigh ends at the knee like a sausage. Then the
+  hollow lower back and the glute fold. The taper left a slight bulge at the front of the standing thigh
+  below the waistband. High lunge after that. Round 16 was dropped.
+- **Plank and downward dog no longer fit the longer legs and shorter torso** (bent arms, head near the
+  floor in the dog); the forward fold's hands float. Their pose tables need re-tuning for the new body.
+- Round 17 changes the body for all poses (chest, waist, leggings, leg and torso length): the four accepted poses
+  need her look before and after.
+- **Way of working from here, agreed with Linyeir:** one pose at a time. First a visual analysis only (the
+  render next to a reference photo, what looks wrong in plain words, her problem first), and only once the
+  look to change is clearly defined, the technical options.
+- **Squat, agreed visual definition (13 November)**, against a stock squat illustration from the side
+  (panel B, deep squat with fists at the chest; Linyeir has it, not in the repo):
+  1. The thigh tapers: wide at the hip, narrow at the knee (now a tube of even thickness).
+  2. The glute is a mass of its own, with a visible fold where it meets the back of the thigh (now rear and
+     thigh are one round balloon).
+  3. The lower back is hollow, so the rear sits higher and further back (now flat or tucked under).
+  4. Waist curve: a slightly bigger chest so one sees where the stomach starts, a narrow waist, hips that
+     widen.
+  5. The leggings start lower, at the hip.
+  6. A smaller, sharper knee.
+  7. Pose: deeper, leaning further forward, shins tilted forward, and the arms as in the illustration
+     (fists in front of the chest).
+  Points 4 and 5 change all poses: show the four accepted ones before and after.
+  Squat renders for her from now on: camera 10 degrees from above, figure turned -5 degrees (a little of
+  her back towards the viewer).
+- Hair on the head, bun and proportions are accepted.
 - Feet read small and blunt at the ankle, hands on the floor are flat paddles (both from the last reviewer).
 - The forward fold is readable but looser than the reference's tight fold, with the legs leaning.
 - **Hair colour** comes from the app palette (a muted plum) and is duller than the reference's indigo.

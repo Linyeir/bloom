@@ -27,15 +27,17 @@ SKIN1, SKIN2, SKIN3 = "FAD8C6", "EFB8A0", "DE9F88"
 # Body proportions (MPFB macro sliders, 0..1) and detail shapes on top of them (0..1 each)
 MACRO = {
     "gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.50, "proportions": 0.5, "height": 0.45,
-    "cupsize": 0.52, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
+    "cupsize": 0.68, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.34, "african": 0.33},
 }
 SHAPES = {
     # Close to natural adult proportions. Shortening the limbs further, to match the reference's head count,
     # made her read as a different body type instead of as a stylised figure
-    "torso/torso-scale-vert-incr": 0.2, "legs/lowerlegs-height-decr": 0.15,
-    "legs/upperlegs-height-incr": 0.4,
+    # Round 17: shorter torso, longer legs, set by measuring a squat illustration and a squat photo (thigh about
+    # 0.9 and shin about 0.88 of the torso, shoulder to hip, in the side view; between the two references)
+    "torso/torso-scale-vert-decr": 0.5, "legs/lowerlegs-height-incr": 0.7,
+    "legs/upperlegs-height-incr": 1.0,
     # Soft waist, modest hips, a thigh fuller than the shin, a visible calf
-    "torso/measure-waist-circ-decr": 0.2, "buttocks/buttocks-volume-decr": 0.8,
+    "torso/measure-waist-circ-decr": 0.5, "buttocks/buttocks-volume-decr": 0.3,
     "legs/l-upperleg-fat-incr": 0.5, "legs/r-upperleg-fat-incr": 0.5, "legs/measure-calf-circ-incr": 0.3,
     # Longer, slimmer feet with a finer ankle, as the reference draws them
     "feet/l-foot-scale-depth-incr": 0.6, "feet/r-foot-scale-depth-incr": 0.6, "feet/measure-ankle-circ-decr": 0.4,
@@ -73,6 +75,9 @@ class Figure:
         # Limb lengths between joints: thigh is knee to the hip end of its long bone, and so on
         joints = (("thigh", "calf"), ("calf", "foot"), ("upperarm", "lowerarm"), ("lowerarm", "hand"))
         self.length = {a: (bone[b + "_l"].head_local - bone[a + "_l"].head_local).length for a, b in joints}
+        # ... and the whole upper segment, from the hip or shoulder joint itself (the short joint bone included)
+        self.full = {a: (bone[b + "_l"].head_local - bone[a + "0_l"].head_local).length
+                     for a, b in (("thigh", "calf"), ("upperarm", "lowerarm"))}
         self.end_verts = {}
         for s in ("l", "r"):
             self.end_verts["foot_" + s] = _weights(body, lambda n, s=s: n in ("foot_" + s, "ball_" + s)) > 0.5
@@ -163,8 +168,12 @@ def build_character(palette="lavender", macro=None, shapes=None):
     hip_z = rig.data.bones["thigh0_l"].head_local.z
     zone = np.clip((1.0 - np.abs(co[:, 2] - (hip_z - 0.13)) / 0.36) * 2.0, 0.0, 1.0)   # waist to knee
     zone = zone * zone * (3 - 2 * zone) * (_weights(body, lambda n: n.startswith(ARM_KEYS)) < 0.3)
+    # ... at the front only: smoothing the back as well melted rear and thigh into one balloon and took away
+    # the fold under the glute
+    jy = rig.data.bones["thigh0_l"].head_local.y
+    front = zone * np.clip((jy + 0.03 - co[:, 1]) / 0.06, 0.0, 1.0)
     group = body.vertex_groups.new(name="hipzone")
-    for i, w in enumerate(zone):
+    for i, w in enumerate(front):
         if w > 0:
             group.add([i], float(w), "REPLACE")
     hips = body.modifiers.new("HipSmooth", "SMOOTH")
@@ -179,7 +188,25 @@ def build_character(palette="lavender", macro=None, shapes=None):
             group.add([i], float(w), "REPLACE")
     full = body.modifiers.new("HipFull", "DISPLACE")
     full.vertex_group, full.direction, full.mid_level = "thighfull", "NORMAL", 0.0
-    full.strength = 0.028
+    full.strength = 0.0   # off: it thickened the thigh evenly and ended in a step; ThighTaper replaces it
+    # The thigh tapers from the hip to the knee: extra fullness that is greatest at the hip joint and falls in a
+    # straight line to nothing at the knee. (A fullness that ended part-way down read as two widths with a
+    # step between them; thinning the lower thigh instead left a notch above every straight knee.)
+    taper = np.zeros(len(co))
+    for s in ("l", "r"):
+        h = np.array(rig.data.bones["thigh0_" + s].head_local)      # hip joint
+        t = np.array(rig.data.bones["calf_" + s].head_local)        # knee
+        along = (co - h) @ (t - h) / np.dot(t - h, t - h)           # 0 at the hip joint, 1 at the knee
+        side = co[:, 0] * (1 if s == "l" else -1) > 0
+        on = _weights(body, lambda n, s=s: n in ("thigh_" + s, "thigh0_" + s))
+        taper = np.maximum(taper, np.clip(1.0 - along, 0.0, 1.0) * side * np.clip(on, 0, 1))
+    group = body.vertex_groups.new(name="thighTaper")
+    for i, w in enumerate(taper):
+        if w > 0:
+            group.add([i], float(w), "REPLACE")
+    tp = body.modifiers.new("ThighTaper", "DISPLACE")
+    tp.vertex_group, tp.direction, tp.mid_level = "thighTaper", "NORMAL", 0.0
+    tp.strength = 0.04
     sub = body.modifiers.new("Smooth", "SUBSURF")
     sub.levels = sub.render_levels = 1
     sub.show_viewport = False  # keeps the vertex order when the posed mesh is measured
@@ -276,7 +303,7 @@ def _paint_fields(body, rig, eye):
     hip = bone["thigh0_l"].head_local.z
     chest = bone["spine_03"].head_local.z
     neck = bone["neck_01"].head_local.z
-    waist = hip + 0.60 * (chest - hip) + 0.05          # high waist
+    waist = hip + 0.40 * (chest - hip) + 0.02          # leggings start at the hip
     under = chest + 0.14 * (neck - chest)               # lower edge of the top, on the ribs
     top = chest + 0.66 * (neck - chest)                 # neckline
     # Leggings: from above the ankle to the waist. Arms and hands stay bare
@@ -577,9 +604,16 @@ def _apply(fig, aims, hips, target, fingers):
         if part in SHARE:
             # The short bone at the hip or shoulder takes part of the swing, which spreads the bend
             if end:
+                # Aimed at where the knee (or elbow) will be, so that both bones of the thigh form one straight
+                # line from the hip joint to the knee. Aiming it at the foot, as before round 17, put a kink
+                # into the thigh right below the hip in every deep hip bend
                 t = target[end + "_" + side]
                 at = rig.matrix_world @ pb.head
-                swing = _turned(math.degrees(math.atan2(t[1] - at.z, (t[0] + at.y) / math.cos(t[3]))), t[3])
+                l1, l2 = fig.full[long], fig.length[LIMBS[end][1]]
+                f, z = (t[0] + at.y) / math.cos(t[3]), t[1] - at.z
+                d = min(math.hypot(f, z), l1 + l2 - 1e-4)
+                bend = math.acos(max(-1.0, min(1.0, (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d))))
+                swing = _turned(math.degrees(math.atan2(z, f) + LIMBS[end][2] * bend), t[3])
             elif long + "_" + side in aims:
                 swing = _want(aims[long + "_" + side])
             else:
@@ -619,10 +653,19 @@ def _apply(fig, aims, hips, target, fingers):
             hand = rig.pose.bones["hand_" + side]
             d = (rig.pose.bones["middle_01_" + side].head - hand.head).normalized()
             tip = hand.head + d * 0.26
+            fist = aims.get("fist_" + side, 0.0)
+            # Across the knuckles, from index to pinky: the axis a fist curls around
+            across = (rig.pose.bones["pinky_01_" + side].head - rig.pose.bones["index_01_" + side].head).normalized()
+            sign = 1.0 if side == "l" else -1.0
             for name in order:
                 if name.endswith("_" + side) and any(k in name for k in ("index", "middle", "ring", "pinky")):
                     pb = rig.pose.bones[name]
-                    _aim(pb, (tip - pb.head).normalized() if name[-4:-2] == "01" else d)
+                    if fist:
+                        # each joint of the finger bends further: a closed hand
+                        bend = {"01": 75.0, "02": 170.0, "03": 250.0}[name[-4:-2]] * fist
+                        _aim(pb, Quaternion(across, math.radians(bend) * sign) @ d)
+                    else:
+                        _aim(pb, (tip - pb.head).normalized() if name[-4:-2] == "01" else d)
     bpy.context.view_layer.update()
 
 
@@ -680,6 +723,19 @@ def setup_render(size=(900, 900), width_m=2.3, center=(0.0, 0.98), samples=48):
     ob.rotation_euler = (math.radians(90), 0, math.radians(90))
     sc.camera = ob
     return ob
+
+
+def turn(fig, cam, above=0.0, turn=0.0):
+    """Looks at her from `above` degrees higher than the side view, with her turned by `turn` degrees around
+    the vertical (negative: a little of her back towards the viewer). Call after pose, and with no angles
+    to go back to the plain side view before the next pose, since pose expects her unturned."""
+    fig.rig.rotation_euler.z = math.radians(turn)
+    e = math.radians(above)
+    height = cam.get("height", cam.location.z)
+    cam["height"] = height
+    cam.rotation_euler = (math.radians(90) - e, 0, math.radians(90))
+    cam.location.x, cam.location.z = 10 * math.cos(e), height + 10 * math.sin(e)
+    bpy.context.view_layer.update()
 
 
 def render(path):

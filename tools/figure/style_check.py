@@ -1,6 +1,8 @@
 """Style check: stills of a few very different poses, to judge the look before anything is animated.
     tools/figure/blender.sh --python tools/figure/style_check.py -- <out dir> [palette] [pose ...]
 Writes <out dir>/<pose>.png. Without pose names it renders all of them.
+BLOOM_VIEW="<degrees from above>,<turn>" changes the view, for example "10,-5": the camera 10 degrees above
+her, and she turned 5 degrees so that a little of her back faces the viewer. BLOOM_RES sets the picture size.
 """
 import os
 import sys
@@ -25,13 +27,16 @@ POSES = {
         "clavicle_l": (70, 1.0), "upperarm_l": (108, 0.0), "lowerarm_l": (104, -0.10), "hand_l": (100, -0.10),
         "clavicle_r": (70, -1.0), "upperarm_r": (108, 0.0), "lowerarm_r": (104, 0.10), "hand_r": (100, 0.10),
     }, (0.02, 0.535), {"foot_l": (0.41, 0.0), "foot_r": (-0.62, 0.0)}),
-    # Deep squat, posed after a photo: thighs level, knees forward over the toes and turned out, so the belly
-    # drops between the thighs and the near thigh covers the hip crease. The pelvis tucks under and leans
-    # much less than the back, which keeps the rear from forming a shelf below the waist
+    # Squat: the thighs about level and the hips well behind the heels, so the knee opens to roughly 65-70
+    # degrees as in the reference photo and illustration (a tighter fold tucks the shin under the thigh).
+    # The pelvis tipped forward, fists in front of the chest, the legs turned out
     "squat": ({
-        "pelvis": 78, "spine_01": 72, "spine_02": 64, "spine_03": 57, "spine_04": 56, "neck_01": 74, "head": 92,
-        **BOTH(upperarm=14, lowerarm=18, hand=18),
-    }, (-0.18, 0.455), {"foot_l": (0.0, 0.0, 30), "foot_r": (0.0, 0.0, 30)}),
+        "pelvis": 35, "spine_01": 45, "spine_02": 47, "spine_03": 47, "spine_04": 48, "neck_01": 70, "head": 95,
+        # the far fist a little lower and further back, so the two fists read as two
+        "upperarm_l": (-70, 0.15), "upperarm_r": (-78, -0.15), "lowerarm_l": 40, "lowerarm_r": 30,
+        "hand_l": 60, "hand_r": 50, **BOTH(fist=1.0),
+        # the far leg turned out less and set back, so seen from above its thigh hides behind the near one
+    }, (-0.195, 0.328), {"foot_l": (0.0, 0.0, 25), "foot_r": (-0.05, 0.0, 5)}),
     # Forward fold: hips over the heels, the back rounded all the way, head towards the shins, hands by the feet
     "forward_fold": ({
         "pelvis": -4, "spine_01": -26, "spine_02": -50, "spine_03": -70, "spine_04": -78, "neck_01": -76, "head": -70,
@@ -54,7 +59,8 @@ names = args[2:] or list(POSES)
 
 F.reset()
 fig = F.build_character(palette)
-cam = F.setup_render()
+cam = F.setup_render(size=(int(os.environ.get("BLOOM_RES", "900")),) * 2)
+view = [float(v) for v in os.environ.get("BLOOM_VIEW", "0,0").split(",")]
 # The pose tables were tuned for a leg of 0.602 m between hip bone and ankle. Scale them to her legs
 k = (fig.length["thigh"] + fig.length["calf"]) / 0.602
 for name in names:
@@ -62,7 +68,9 @@ for name in names:
     hips = hips and (hips[0] * k, hips[1] * k)
     plant = plant and {key: (v[0] * k,) + tuple(v[1:]) for key, v in plant.items()}
     F.pose(fig, aims, hips, plant)
+    F.turn(fig, cam, *view)
     front, back, top = F.extent(fig)
     cam.location.y = -(front + back) / 2      # centre her in the picture
     F.render(os.path.join(out, name + ".png"))
+    F.turn(fig, cam)
     print("WROTE", name, "front %.2f back %.2f top %.2f" % (front, back, top))
