@@ -30,6 +30,7 @@ class SessionEnvironment(private val context: Context) {
     private val power = context.getSystemService(PowerManager::class.java)
 
     private var focusRequest: AudioFocusRequest? = null
+    private var hasFocus = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var appliedVolume = -1
 
@@ -71,8 +72,8 @@ class SessionEnvironment(private val context: Context) {
     // ---------- Quiet mode (Q37) ----------
 
     /**
-     * Turns on Bloom's own Do Not Disturb rule: priority mode that only lets media through (no calls,
-     * not even repeat callers, no messages, alarms or system sounds). An own rule rather than
+     * Turns on Bloom's own Do Not Disturb rule: priority mode that only lets media and alarms through (no
+     * calls, not even repeat callers, no messages or system sounds). Alarms always ring, so nobody misses one. An own rule rather than
      * setInterruptionFilter, because Android restores the previous state by itself when the rule ends,
      * and from Android 15 on setInterruptionFilter behaves like that anyway.
      */
@@ -94,13 +95,23 @@ class SessionEnvironment(private val context: Context) {
     }
 
     private fun ruleId(): String? {
-        prefs.getString(KEY_RULE, null)?.let { id ->
-            if (runCatching { notifications.getAutomaticZenRule(id) }.getOrNull() != null) return id
-        }
         val policy = ZenPolicy.Builder()
             .disallowAllSounds()
             .allowMedia(true)
+            .allowAlarms(true)
             .build()
+        prefs.getString(KEY_RULE, null)?.let { id ->
+            val existing = runCatching { notifications.getAutomaticZenRule(id) }.getOrNull() ?: return@let
+            // A rule from an older version still holds alarms back. Updated once, so later changes the user
+            // makes to the rule in the Android settings stay.
+            if (prefs.getInt(KEY_POLICY, 0) < POLICY_VERSION) {
+                existing.zenPolicy = policy
+                runCatching { notifications.updateAutomaticZenRule(id, existing) }
+                    .onSuccess { updated -> if (updated) prefs.edit(commit = true) { putInt(KEY_POLICY, POLICY_VERSION) } }
+                    .onFailure { Log.w(TAG, "Do Not Disturb rule not updated", it) }
+            }
+            return id
+        }
         val rule = AutomaticZenRule(
             "Bloom",
             null,
@@ -113,7 +124,12 @@ class SessionEnvironment(private val context: Context) {
         return runCatching { notifications.addAutomaticZenRule(rule) }
             .onFailure { Log.w(TAG, "Do Not Disturb rule not created", it) }
             .getOrNull()
-            ?.also { prefs.edit(commit = true) { putString(KEY_RULE, it) } }
+            ?.also {
+                prefs.edit(commit = true) {
+                    putString(KEY_RULE, it)
+                    putInt(KEY_POLICY, POLICY_VERSION)
+                }
+            }
     }
 
     // ---------- Audio focus ----------
@@ -125,6 +141,10 @@ class SessionEnvironment(private val context: Context) {
             .setWillPauseWhenDucked(false)
             .setOnAudioFocusChangeListener { change ->
                 when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> hasFocus = false
+                    AudioManager.AUDIOFOCUS_GAIN -> hasFocus = true
+                }
+                when (change) {
                     AudioManager.AUDIOFOCUS_LOSS -> onLoss(false)
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> onLoss(true)
                     AudioManager.AUDIOFOCUS_GAIN -> onGain()
@@ -132,12 +152,23 @@ class SessionEnvironment(private val context: Context) {
             }
             .build()
         focusRequest = request
-        audio.requestAudioFocus(request)
+        hasFocus = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    /**
+     * Before resuming: asks for focus again if another app took it, so that app stops playing.
+     * Returns false when Android refuses, for example during a call.
+     */
+    fun regainFocus(): Boolean {
+        val request = focusRequest ?: return true
+        if (!hasFocus) hasFocus = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return hasFocus
     }
 
     fun abandonFocus() {
         focusRequest?.let { audio.abandonAudioFocusRequest(it) }
         focusRequest = null
+        hasFocus = false
     }
 
     // ---------- Wake Lock ----------
@@ -167,6 +198,10 @@ class SessionEnvironment(private val context: Context) {
         const val KEY_VOLUME = "volume_before"
         const val KEY_QUIET = "quiet_active"
         const val KEY_RULE = "zen_rule_id"
+        const val KEY_POLICY = "zen_policy_version"
+
+        /** Raise when the policy in [ruleId] changes, so existing rules are updated. */
+        const val POLICY_VERSION = 1
         val CONDITION: Uri = Uri.parse("condition://net.linyeir.bloom/session")
     }
 }

@@ -58,8 +58,10 @@ class SessionEngine(
         _state.value = _state.value.copy(paused = true)
     }
 
+    /** Continues, and sends what became due while paused (the first line of a step that was skipped to). */
     fun resume() {
         _state.value = _state.value.copy(paused = false)
+        if (started) fireDue(_state.value.stepElapsedMs)
     }
 
     fun togglePause() = if (_state.value.paused) resume() else pause()
@@ -97,7 +99,7 @@ class SessionEngine(
 
     private fun fireDue(t: Long) {
         val s = _state.value
-        if (s.finished) return
+        if (s.finished || s.paused) return
         val events = plan.steps[s.stepIndex].events
         while (nextEvent < events.size && events[nextEvent].atMs <= t) {
             onEvent(events[nextEvent].event)

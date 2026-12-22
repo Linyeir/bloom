@@ -44,7 +44,7 @@
     <string name="onb_hello_text">One quiet notification on the days you choose.</string>
     <string name="onb_allow">Allow</string>
     <string name="onb_quiet_title">Quiet while you practise</string>
-    <string name="onb_quiet_text">Calls and messages can wait for half an hour. Afterwards everything goes back to how it was. Android asks you once to allow this.</string>
+    <string name="onb_quiet_text">Calls and messages can wait while you practise. Alarms still come through. Afterwards everything goes back to how it was. Android asks you once to allow this.</string>
     <string name="onb_open_settings">Open settings</string>
     <string name="onb_voice_title">Pick a voice</string>
     <string name="onb_voice_text">You can change this anytime in settings. Both say the same lines.</string>

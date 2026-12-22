@@ -120,6 +120,7 @@ class SessionController(
         reps = IntArray(newPlan.steps.size) { newPlan.steps[it].grow?.target ?: 0 }
         passed = 0
         endedEarly = false
+        pausedByFocus = false
         starts = LongArray(newPlan.steps.size).also { arr ->
             var acc = 0L
             newPlan.steps.forEachIndexed { i, step -> arr[i] = acc; acc += step.durationMs }
@@ -177,17 +178,21 @@ class SessionController(
         }
     }
 
+    /** Quiet mode ends while paused, so a forgotten session never holds back calls or messages. */
     fun pause() = engine?.let {
         if (it.state.value.paused) return@let
         it.pause()
         voice.pause()
+        environment.quietOff()
         environment.releaseAwake()
         publish(it)
     }
 
     fun resume() = engine?.let {
+        if (it.state.value.paused && !it.state.value.finished && !environment.regainFocus()) return@let
         pausedByFocus = false
         if (!it.state.value.paused || it.state.value.finished) return@let
+        if (settings.current.quietMode) environment.quietOn()
         it.resume()
         voice.resume()
         _ui.value?.let { u -> environment.holdAwake(remainingTotalMs(u) + WAKE_MARGIN_MS) }
@@ -297,7 +302,7 @@ class SessionController(
         released = true
         environment.abandonFocus()
         environment.quietOff()
-        environment.restoreVolume()?.let { adjusted -> settings.update { it.copy(voiceVolume = adjusted) } }
+        environment.restoreVolume()?.let { adjusted -> settings.update { it.withLoudestVolume(adjusted) } }
         environment.releaseAwake()
     }
 

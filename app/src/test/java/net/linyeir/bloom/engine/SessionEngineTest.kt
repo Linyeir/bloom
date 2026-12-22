@@ -69,6 +69,23 @@ class SessionEngineTest {
     }
 
     @Test
+    fun skippingWhilePausedStaysQuietUntilResume() {
+        val log = mutableListOf<String>()
+        val e = engine(log)
+        e.start()
+        e.pause()
+        e.next()
+        assertEquals(1, e.state.value.stepIndex)
+        assertTrue(e.state.value.paused)
+        assertEquals(listOf("a0"), log)
+        e.resume()
+        assertEquals(listOf("a0", "b0"), log)
+        e.pause()
+        e.resume() // nothing is said twice
+        assertEquals(listOf("a0", "b0"), log)
+    }
+
+    @Test
     fun skipAndPrevious() {
         val log = mutableListOf<String>()
         val e = engine(log)

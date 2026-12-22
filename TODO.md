@@ -33,6 +33,11 @@ Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first, it al
 ## Still to check on the phone
 
 - [ ] Controls work from the lock screen, the notification and headphones.
+- [ ] Pausing turns quiet mode off (the Do Not Disturb icon disappears) and resuming turns it on again.
+- [ ] An alarm set in the clock app rings during a session with quiet mode on. Bloom pauses for it.
+- [ ] Skipping while paused stays silent, and the new step's line comes after resuming.
+- [ ] Changing the volume during a session keeps the balance of voice and gong the next time.
+- [ ] Start music in another app during a session, then resume Bloom: the music stops.
 - [ ] The reminder arrives on time and "Begin" starts Wake.
 - [ ] The meditation countdowns sound cleanly cut.
 

@@ -27,6 +27,17 @@ data class Settings(
     /** Done days as epoch days (LocalDate.toEpochDay), kept even with the week dots hidden (Q40). */
     val doneDays: Set<Long> = emptySet(),
 ) {
+    /**
+     * The volume was changed to [level] during a session. The media channel follows the louder slider,
+     * so both move together: the louder one lands on [level] and their balance stays the same.
+     */
+    fun withLoudestVolume(level: Float): Settings {
+        val target = level.coerceIn(0f, 1f)
+        val loudest = maxOf(voiceVolume, gongVolume)
+        if (loudest <= 0f) return copy(voiceVolume = target, gongVolume = target)
+        return copy(voiceVolume = voiceVolume / loudest * target, gongVolume = gongVolume / loudest * target)
+    }
+
     companion object {
         val HOLD_RANGE = 20..60
     }
