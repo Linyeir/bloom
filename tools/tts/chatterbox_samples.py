@@ -73,7 +73,7 @@ def main():
     voices = [("default", None)] + [(p.stem, str(p)) for p in sorted((HERE / "voices").glob("*.wav"))]
     if args.voices:
         voices = [v for v in voices if v[0] in args.voices]
-    print("Stimmen:", [v for v, _ in voices])
+    print("Voices:", [v for v, _ in voices])
     OUT.mkdir(exist_ok=True)
     gap = np.zeros(int(sr * 0.9), dtype=np.float32)
     rows = []

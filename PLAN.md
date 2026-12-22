@@ -1,6 +1,6 @@
 # Bloom · Concept
 
-Last updated 3 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes and says nothing about progress. Where things stand is in `HANDOVER.md`, open work and open decisions are in `TODO.md`. The original question-by-question record (Q1 to Q100, still cited in code comments) is archived in `docs/decisions.md`.
+Last updated 3 October 2026. This document describes what Bloom is and why it is built the way it is. It is updated whenever the concept changes and says nothing about progress. Where things stand is in `HANDOVER.md`, open work and open decisions are in `TODO.md`. How the code implements all this is in `ARCHITECTURE.md`. The original question-by-question record (Q1 to Q100, still cited in code comments) is kept privately by the project owner and is not part of the repository.
 
 ## 1. The idea
 
@@ -93,7 +93,7 @@ Bloom is light only, in soft pastels without pure white, like morning light. The
 
 The icon is flower E: big round petals cut by the horizon, three petals visible, one hue told apart only by tints. It follows the chosen palette, and there is a single-colour version for themed icons on Android 13 and later. The SVGs are in `design/icon/`.
 
-Every exercise gets a small animated figure in style I, based on the reference images in `sources/yoga-poses/`. She faces left in profile and is drawn from filled shapes with soft diagonal gradients and no outlines: slim long limbs, a bun, closed eyes, natural skin, a sports bra and high-waisted leggings with a slightly darker waistband. Hip and thigh are one organic shape, the far limbs are a shade darker than the near ones, and the palms meet above the head with a hint of fingers. Outfit and mat take the palette (`t25` to `fig` to `strong`), the hair stays a dark plum, and behind her sit a soft blob in `dim`, ghost leaves in `t1`, tall teal leaves and a small potted plant. Two reference drawings, Stretching Palms and a high lunge, are in `design/figure/`. Technically it is a jointed puppet built from vector paths. Two to four poses per exercise describe the joint angles, and the app interpolates between them. The meditation and Settle show the breathing circle instead of a figure.
+Every exercise gets a small animated figure in style I, based on third-party stock reference images that are kept locally and never committed. She faces left in profile and is drawn from filled shapes with soft diagonal gradients and no outlines: slim long limbs, a bun, closed eyes, natural skin, a sports bra and high-waisted leggings with a slightly darker waistband. Hip and thigh are one organic shape, the far limbs are a shade darker than the near ones, and the palms meet above the head with a hint of fingers. Outfit and mat take the palette (`t25` to `fig` to `strong`), the hair stays a dark plum, and behind her sit a soft blob in `dim`, ghost leaves in `t1`, tall teal leaves and a small potted plant. Two reference drawings, Stretching Palms and a high lunge, are in `design/figure/`. Technically it is a jointed puppet built from vector paths. Two to four poses per exercise describe the joint angles, and the app interpolates between them. The meditation and Settle show the breathing circle instead of a figure.
 
 Mockups of all screens live in the design canvas "Morning App Mockup". An export with a picture of every screen and the mockup sources is in `design/mockup/`.
 
@@ -121,7 +121,7 @@ The app synthesises the gong and countdown tones in code, so there are no sound 
 - **Grow.** `GrowPlanner` holds the rules of the six weeks (targets, adaptation, check-ins) without any Android code. `GrowPlanBuilder` turns the next session or check-in into a normal session plan, so Grow shares the background session, media controls, quiet mode and volume handling with the other programs. Set steps wait for "Done" instead of a timer. The cycle is stored as one JSON value in its own DataStore.
 - **Storage.** Jetpack DataStore on the device, no cloud backup. A backup is one readable JSON file (done days as dates) that the user saves and opens through the system file picker. Missing fields keep their defaults, values out of range are brought back into range, so an older or hand-edited file cannot break the app.
 - **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
-- **Tests.** Unit tests for the engine, the planner, week dots and reminder times. The UI is tested by hand on the Fairphone.
+- **Tests.** Unit tests for the engine, the planners, week dots, reminder times, fun facts and backup. The UI is tested by hand on the Fairphone.
 - **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. The signing key stays on the PC. Forgejo Actions might take over later.
 - **Releases.** `tools/release.sh X.Y.Z` raises the version, builds the signed APK, tags `vX.Y.Z`, pushes and uploads the APK as a Forgejo release, which Obtainium picks up. `--dry-run` shows what would happen. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
 
@@ -158,10 +158,10 @@ The Long variant adds the full morning yoga (spinal waves through child's pose, 
 | [10 min Morning Yoga for Beginners](https://www.youtube.com/watch?v=VaoV1PrYft4) | SarahBethYoga | 10:00 | 15 chapters from spinal waves to child's pose | yes |
 | [Kaya Sthairyam (Stillness of the body)](https://www.youtube.com/watch?v=yv2or8jPfLg) | Dr. K / HealthyGamerGG (re-upload) | 7:57 | none | yes |
 
-Transcripts and metadata are in `sources/transcripts/`. The videos and stills are kept locally only. To fetch the videos again (in a normal terminal):
+Transcripts, metadata, videos and stills are kept locally by the project owner (`sources/`, not in git). To fetch the videos again, run this from the repository root:
 
 ```bash
-cd ~/Projects/health_app && mkdir -p sources/videos
+mkdir -p sources/videos
 for id in O38rtX9Luds QaKuVOhikaY VaoV1PrYft4 yv2or8jPfLg; do
   yt-dlp -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mp4 \
          --sleep-requests 3 -o "sources/videos/%(id)s.%(ext)s" \

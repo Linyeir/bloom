@@ -1,4 +1,4 @@
-# Source material (videos, stills, reference images), local only
+# Source material (videos, stills, third-party reference images) and the private decision record, local only
 sources/
 docs/
 
@@ -18,6 +18,13 @@ build/
 app/build/
 local.properties
 tools/android-env.sh
+captures/
+.cxx/
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
 
 # Signing keys stay on the PC
 keystore.properties

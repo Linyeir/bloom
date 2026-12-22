@@ -8,6 +8,7 @@ Usage:   python3 tools/build_content.py            JSON + audio
          python3 tools/build_content.py --no-audio JSON only
 Takes:   content/audio/selection.json (from review_takes.py). Without a choice, take 1 is used.
 Trims:   content/audio/trims.json (start and end in seconds, only for the take named there).
+Pruning: Opus files in the assets that no line uses any more are deleted (unless --no-audio).
 
 Segments: very short lines such as a countdown often come out as noise when generated alone.
 So the whole countdown is one sentence under `segments:` in the YAML, and cues point to a piece of it
@@ -230,6 +231,24 @@ def build_audio(all_keys, segments):
             print("  ! " + p)
 
 
+def prune_audio(keys, segments):
+    """Deletes Opus files in the assets that no line uses any more, for example after a text was reworded.
+
+    Every reworded line gets a new key, so without this the old file would stay in the APK forever.
+    Works without content/audio/raw, because the expected names come from the YAML alone.
+    """
+    expected = {f"{k}.ogg" for k in keys} | {f"{k}_s{i}.ogg" for k, n in segments.items() for i in range(n)}
+    root = ASSETS / "audio"
+    if not root.exists():
+        return
+    for vdir in sorted(p for p in root.iterdir() if p.is_dir()):
+        stale = sorted(p for p in vdir.glob("*.ogg") if p.name not in expected)
+        for p in stale:
+            p.unlink()
+        if stale:
+            print(f"Audio {vdir.name}: removed {len(stale)} unused files")
+
+
 def build_fun_facts(out_dir):
     """content/funfacts.yaml → funfacts.json: only the texts per program, sources stay in the YAML."""
     src = CONTENT / "funfacts.yaml"
@@ -264,6 +283,7 @@ def main():
     (out_dir / "app.json").write_text(json.dumps({"lines": app_keys}), encoding="utf-8")
     build_fun_facts(out_dir)
     if not args.no_audio:
+        prune_audio(keys, segments)
         build_audio(keys, segments)
 
 

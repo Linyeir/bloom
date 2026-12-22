@@ -24,17 +24,15 @@ The images are what to look at. The sources are for exact values: colours, spaci
 | Onboarding | `Onboarding`, `onb-2` to `onb-7` | Seven steps: welcome, colours, week dots, reminder, quiet mode, voice, volume |
 | Figure style I | `Figures` | The reference figure in two poses. The SVGs are also in `design/figure/` |
 | Move | start, exercise, breather, program menu | |
-| Grow | start, pick your three, starting test, set, switch, last round, feedback, result | Not built in the app yet |
+| Grow | start, pick your three, starting test, set, switch, last round, feedback, result | |
 | Settle | start, menu, heaviness, warmth with controls, forehead in Sky, coming back, settings | `Autogenic.dc.html` is the component behind them |
 
 ## Mockup and app
 
-The mockup is the target. A few things in it are not in the app yet:
+The mockup is the target. Grow, the Settle look (circle colour per formula, progress marks) and the fun facts on the done screen are built. Still missing in the app:
 
 - Figures. The app shows a breathing circle wherever the mockup shows a figure.
-- Grow. All of its screens.
-- Settle. The circle colour per formula and the small progress marks at the top.
-- Fun facts. The app's done screen has no fun fact yet.
+- The app icon following the chosen palette. The app always uses the lavender icon.
 
 Where the mockup and `PLAN.md` disagree, `PLAN.md` wins.
 
@@ -42,4 +40,4 @@ Where the mockup and `PLAN.md` disagree, `PLAN.md` wins.
 
 Each `*.dc.html` file is plain HTML with `{{…}}` placeholders and a small `Component` class at the bottom that fills them. The files load a `support.js` runtime that belongs to the design tool and is not part of this repository. Without that runtime a browser shows the raw template. To read values, open the files in an editor. To see the result, use the PNGs.
 
-Linyeir has the live canvas. If the design changes there, export it here again: the `source/` files, the screenshots and `overview.png`.
+The project owner has the live canvas. If the design changes there, export it here again: the `source/` files, the screenshots and `overview.png`.

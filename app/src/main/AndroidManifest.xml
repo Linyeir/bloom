@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Session im Vordergrund, auch bei gesperrtem Bildschirm (Q10, Q63) -->
+    <!-- Session in the foreground, also with the screen locked (Q10, Q63) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Ruhemodus während der Session (Q37) -->
+    <!-- Quiet mode (Do Not Disturb) during a session (Q37) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <!-- Morgen-Erinnerung (Q5, Q66) -->
+    <!-- Morning reminder (Q5, Q66) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Optionales Vibrieren beim Gong (Q56) -->
+    <!-- Optional vibration with the gong (Q56) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application

@@ -52,7 +52,7 @@ class ToneSynth {
      * partials here sit at the inharmonic ratios of a gong or singing bowl. Each one is a pair of
      * slightly detuned sines that beat slowly, which gives the shimmer. A soft mallet (18 ms),
      * upper partials that bloom a little later, and a short muffled thump of filtered noise.
-     * The prototype is `gong.py` (see TODO), so the sound can be checked without building.
+     * The prototype is `tools/gong.py`, which renders the same sound as a WAV, so it can be judged without building.
      */
     private fun gongSamples(): ShortArray {
         // ratio to the base, amplitude, decay per second, beat in Hz, bloom time in seconds
