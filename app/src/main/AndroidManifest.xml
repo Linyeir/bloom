@@ -40,6 +40,11 @@
             </intent-filter>
         </service>
 
+        <!-- Ends quiet mode if Bloom was killed during a session -->
+        <receiver
+            android:name=".session.QuietGuardReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".reminder.ReminderReceiver"
             android:exported="false">

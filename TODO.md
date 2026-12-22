@@ -34,7 +34,8 @@ Last updated 3 October 2026. New to the project? Read `HANDOVER.md` first, it al
 
 - [ ] Controls work from the lock screen, the notification and headphones.
 - [ ] Pausing turns quiet mode off (the Do Not Disturb icon disappears) and resuming turns it on again.
-- [ ] An alarm set in the clock app rings during a session with quiet mode on. Bloom pauses for it.
+- [ ] An alarm set in the clock app stays silent during a session, and rings while the session is paused.
+- [ ] Quiet mode ends within about ten minutes when Bloom is killed during a session (`adb shell run-as net.linyeir.bloom.debug sh -c 'kill -9 $(pidof net.linyeir.bloom.debug)'`).
 - [ ] Skipping while paused stays silent, and the new step's line comes after resuming.
 - [ ] Changing the volume during a session keeps the balance of voice and gong the next time.
 - [ ] Start music in another app during a session, then resume Bloom: the music stops.

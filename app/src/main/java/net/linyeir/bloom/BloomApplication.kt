@@ -48,6 +48,7 @@ class BloomApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        endQuietModeOnCrash()
         ReminderReceiver.ensureChannel(this)
         container.scope.launch(Dispatchers.Default) { container.tones.prepare() }
         // Reschedule the reminder whenever its settings change.
@@ -57,6 +58,15 @@ class BloomApplication : Application() {
                 .map { Triple(it.reminderOn, it.reminderMinutes, it.reminderDays) }
                 .distinctUntilChanged()
                 .collect { container.reminders.schedule(container.settings.current) }
+        }
+    }
+
+    /** A crash during a session must not leave the phone silent. */
+    private fun endQuietModeOnCrash() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { container.session.environment.quietOff() }
+            previous?.uncaughtException(thread, error)
         }
     }
 }

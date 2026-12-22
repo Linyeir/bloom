@@ -1,14 +1,18 @@
 package net.linyeir.bloom.session
 
+import android.app.AlarmManager
 import android.app.AutomaticZenRule
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.os.PowerManager
+import android.os.SystemClock
 import android.service.notification.Condition
 import android.service.notification.ZenPolicy
 import android.util.Log
@@ -21,12 +25,13 @@ import kotlin.math.roundToInt
  * media volume (Q42), audio focus and a wake lock for the locked screen.
  *
  * The previous state is noted in SharedPreferences. If the process dies in the middle of a session,
- * [recover] cleans up on the next app start.
+ * [recover] cleans up on the next app start, which [QuietGuardReceiver] brings about within minutes.
  */
 class SessionEnvironment(private val context: Context) {
     private val prefs = context.getSharedPreferences("session_env", Context.MODE_PRIVATE)
     private val audio = context.getSystemService(AudioManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
+    private val alarms = context.getSystemService(AlarmManager::class.java)
     private val power = context.getSystemService(PowerManager::class.java)
 
     private var focusRequest: AudioFocusRequest? = null
@@ -72,8 +77,8 @@ class SessionEnvironment(private val context: Context) {
     // ---------- Quiet mode (Q37) ----------
 
     /**
-     * Turns on Bloom's own Do Not Disturb rule: priority mode that only lets media and alarms through (no
-     * calls, not even repeat callers, no messages or system sounds). Alarms always ring, so nobody misses one. An own rule rather than
+     * Turns on Bloom's own Do Not Disturb rule: priority mode that only lets media through (no calls,
+     * not even repeat callers, no messages, alarms or system sounds). An own rule rather than
      * setInterruptionFilter, because Android restores the previous state by itself when the rule ends,
      * and from Android 15 on setInterruptionFilter behaves like that anyway.
      */
@@ -81,6 +86,7 @@ class SessionEnvironment(private val context: Context) {
         if (!hasQuietAccess) return
         val id = ruleId() ?: return
         prefs.edit(commit = true) { putBoolean(KEY_QUIET, true) }
+        scheduleGuard()
         runCatching { notifications.setAutomaticZenRuleState(id, Condition(CONDITION, "Bloom", Condition.STATE_TRUE)) }
             .onFailure { Log.w(TAG, "Quiet mode not turned on", it) }
     }
@@ -88,30 +94,40 @@ class SessionEnvironment(private val context: Context) {
     fun quietOff() {
         if (!prefs.getBoolean(KEY_QUIET, false)) return
         prefs.edit(commit = true) { remove(KEY_QUIET) }
+        alarms.cancel(guardIntent())
         if (!hasQuietAccess) return
         val id = prefs.getString(KEY_RULE, null) ?: return
         runCatching { notifications.setAutomaticZenRuleState(id, Condition(CONDITION, "Bloom", Condition.STATE_FALSE)) }
             .onFailure { Log.w(TAG, "Quiet mode not turned off", it) }
     }
 
+    /**
+     * The guard went off (see [QuietGuardReceiver]). If the process had died, starting it again has already
+     * run [recover] and quiet mode is off. Otherwise the session is still running and the guard goes on.
+     */
+    fun onGuard() {
+        if (prefs.getBoolean(KEY_QUIET, false)) scheduleGuard()
+    }
+
+    /** Inexact, so it needs no exact-alarm permission. It also works while the phone is idle. */
+    private fun scheduleGuard() {
+        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + GUARD_MS, guardIntent())
+    }
+
+    private fun guardIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context, 0,
+        Intent(context, QuietGuardReceiver::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     private fun ruleId(): String? {
+        prefs.getString(KEY_RULE, null)?.let { id ->
+            if (runCatching { notifications.getAutomaticZenRule(id) }.getOrNull() != null) return id
+        }
         val policy = ZenPolicy.Builder()
             .disallowAllSounds()
             .allowMedia(true)
-            .allowAlarms(true)
             .build()
-        prefs.getString(KEY_RULE, null)?.let { id ->
-            val existing = runCatching { notifications.getAutomaticZenRule(id) }.getOrNull() ?: return@let
-            // A rule from an older version still holds alarms back. Updated once, so later changes the user
-            // makes to the rule in the Android settings stay.
-            if (prefs.getInt(KEY_POLICY, 0) < POLICY_VERSION) {
-                existing.zenPolicy = policy
-                runCatching { notifications.updateAutomaticZenRule(id, existing) }
-                    .onSuccess { updated -> if (updated) prefs.edit(commit = true) { putInt(KEY_POLICY, POLICY_VERSION) } }
-                    .onFailure { Log.w(TAG, "Do Not Disturb rule not updated", it) }
-            }
-            return id
-        }
         val rule = AutomaticZenRule(
             "Bloom",
             null,
@@ -124,12 +140,7 @@ class SessionEnvironment(private val context: Context) {
         return runCatching { notifications.addAutomaticZenRule(rule) }
             .onFailure { Log.w(TAG, "Do Not Disturb rule not created", it) }
             .getOrNull()
-            ?.also {
-                prefs.edit(commit = true) {
-                    putString(KEY_RULE, it)
-                    putInt(KEY_POLICY, POLICY_VERSION)
-                }
-            }
+            ?.also { prefs.edit(commit = true) { putString(KEY_RULE, it) } }
     }
 
     // ---------- Audio focus ----------
@@ -198,10 +209,7 @@ class SessionEnvironment(private val context: Context) {
         const val KEY_VOLUME = "volume_before"
         const val KEY_QUIET = "quiet_active"
         const val KEY_RULE = "zen_rule_id"
-        const val KEY_POLICY = "zen_policy_version"
-
-        /** Raise when the policy in [ruleId] changes, so existing rules are updated. */
-        const val POLICY_VERSION = 1
+        const val GUARD_MS = 5 * 60_000L
         val CONDITION: Uri = Uri.parse("condition://net.linyeir.bloom/session")
     }
 }

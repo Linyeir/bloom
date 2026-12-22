@@ -178,7 +178,7 @@ class SessionController(
         }
     }
 
-    /** Quiet mode ends while paused, so a forgotten session never holds back calls or messages. */
+    /** Quiet mode ends while paused, so a forgotten session never holds back alarms or calls. */
     fun pause() = engine?.let {
         if (it.state.value.paused) return@let
         it.pause()
