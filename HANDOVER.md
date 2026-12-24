@@ -22,7 +22,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | Tests | 51 unit tests in `app/src/test/`: engine, plan builder, week dots, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup. No UI or instrumented tests. GitHub Actions runs them on every push to `main` and every pull request |
 | Design | Mockups for every screen in `design/mockup/` |
 | Figures | Style and two reference poses are drawn in `design/figure/`. The puppet is not in the app yet, which shows a breathing circle instead |
-| Release | A push to the branch `release` builds, signs and publishes through GitHub Actions. Missing: the signing key (`tools/setup_signing.sh`), the Obtainium entry. No release has been published |
+| Release | A push to the branch `release` builds, signs and publishes through GitHub Actions. 0.1.0 was the first release (24 December 2026). Missing: the Obtainium entry |
 
 ## First steps for a new team
 
@@ -43,7 +43,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | `content/drafts/` | yes | Short notes per program: what changed after the takes were chosen and why some lines are worded as they are. New lines are drafted here first |
 | `content/audio/lines.json` | yes | Catalogue of every spoken line (key, text, mood, where it is used), written by the generator |
 | `content/audio/selection.json`, `trims.json`, `notes.json` | yes | Choices from the review page: chosen take per line and voice, trims, notes |
-| `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `release.sh` (version, changelog, starts the release on GitHub), `version.py` and `collect_release.sh` (used by the release workflow), `setup_signing.sh` (signing key and GitHub secrets), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
+| `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `version.py`, `collect_release.sh` and `publish_release.sh` (steps of the release workflow), `setup_signing.sh` (signing key and GitHub secrets), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
 | `design/` | yes | App icon in three palettes (`icon/`), figure style (`figure/`), mockup export (`mockup/`, see its README) |
 | `content/audio/raw/` | no | All raw takes (about 360 MB, WAV), only on the project owner's PC. Needed for new picks and trims, not for building |
 | `sources/` | no | Source video transcripts, videos, stills, and third-party stock images the figure style is based on. Never commit the stock images |
@@ -57,7 +57,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 - **To build and test:** a Linux PC with `uv` and `ffmpeg`, and any Android 12+ phone with USB debugging. Android Studio works too but is not required. The real target is a Fairphone 6 with /e/OS and microG, so test on a phone without Google services if you can.
 - **To make new voice lines:** an NVIDIA GPU with CUDA 12.8 support (the takes so far were made on an RTX 5070 Ti). Without one, write the text and let the project owner generate and review the takes.
 - **For texts:** every line is reviewed before it goes into the YAML. Put drafts in `content/drafts/` and ask the project owner.
-- **To release:** run `tools/setup_signing.sh` once. It creates the key, `keystore.properties` for local release builds, and the GitHub secrets, and needs the GitHub CLI logged in (`gh auth login`). Back up `~/.config/bloom`: without that key phones reject every update. Then `tools/release.sh X.Y.Z --dry-run`.
+- **To release:** run `tools/setup_signing.sh` once. It creates the key, `keystore.properties` for local release builds, and the GitHub secrets, and needs the GitHub CLI logged in (`gh auth login`). Back up `~/.config/bloom`: without that key phones reject every update. Then merge `main` into `release` on GitHub, see "Releasing" in `README.md`.
 
 ## How content becomes the app
 

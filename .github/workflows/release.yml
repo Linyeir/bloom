@@ -1,7 +1,8 @@
-# Publishes a release for every push to the branch `release`.
+# Publishes a release for every push to the branch `release`, usually a merged pull request from main.
 #
-# The version comes from app/build.gradle.kts, the release notes from CHANGELOG.md. tools/release.sh prepares
-# both and pushes. A push without a new version stops in the first job and publishes nothing.
+# tools/version.py picks the version and turns the "Unreleased" section of CHANGELOG.md into the release notes.
+# Only when the tests and the build have passed, tools/publish_release.sh commits both, sets the tag, publishes the
+# release and brings the commit back to main and release. (Pushes made with the workflow's own token start no new run.)
 # Needs the secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD, see tools/setup_signing.sh.
 name: Release
 
@@ -17,19 +18,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
+  prepare:
     name: Version and changelog
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
+      sha: ${{ steps.source.outputs.sha }}
       version: ${{ steps.version.outputs.version }}
       code: ${{ steps.version.outputs.code }}
     steps:
+      # The tip of the branch, not the pushed commit: a run that had to wait then includes the release before it.
       - uses: actions/checkout@v7
         with:
+          ref: release
           fetch-depth: 0
-      - id: version
-        run: python3 tools/version.py check >> "$GITHUB_OUTPUT"
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: The signing key is set up
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -39,14 +43,26 @@ jobs:
             echo "::error::The secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD are missing. Run tools/setup_signing.sh once."
             exit 1
           fi
+      - id: version
+        run: python3 tools/version.py prepare >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: version-files
+          path: |
+            CHANGELOG.md
+            app/build.gradle.kts
+          if-no-files-found: error
+          retention-days: 7
 
   tests:
     name: Unit tests
-    needs: check
+    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -55,18 +71,23 @@ jobs:
 
   build:
     name: Signed APK
-    needs: check
+    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      VERSION: ${{ needs.check.outputs.version }}
-      CODE: ${{ needs.check.outputs.code }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CODE: ${{ needs.prepare.outputs.code }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          name: version-files
       - name: Unpack the signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -95,22 +116,24 @@ jobs:
 
   publish:
     name: GitHub release
-    needs: [check, tests, build]
+    needs: [prepare, tests, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.check.outputs.version }}
+      VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: version-files
       - uses: actions/download-artifact@v8
         with:
           name: release-files
           path: dist
-      - name: Create the tag and the release
-        run: |
-          python3 tools/version.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
-          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Bloom $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - run: tools/publish_release.sh "$VERSION"

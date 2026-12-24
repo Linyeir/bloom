@@ -60,8 +60,6 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 
 ## Release
 
-- [ ] Create the signing key with `tools/setup_signing.sh` and back up `~/.config/bloom`.
-- [ ] First release with `tools/release.sh 0.1.0` (try `--dry-run` first).
 - [ ] Set up Obtainium.
 
 ## Later, maybe

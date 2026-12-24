@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in Bloom, newest first. Add a line under "Unreleased" with every change people can notice. `tools/release.sh` turns that section into the next version and its release notes.
+What changed in Bloom, newest first. Add a line under "Unreleased" with every change people can notice. The next release turns that section into its release notes.
 
 ## Unreleased
 

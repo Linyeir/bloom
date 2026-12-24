@@ -1,11 +1,14 @@
-"""Version and changelog of Bloom. Used by tools/release.sh and the release workflow.
+"""Version and changelog of Bloom, used by the release workflow (.github/workflows/release.yml).
 
-  python3 tools/version.py check            is this commit ready to be released? prints version and code
+  python3 tools/version.py prepare          pick the next version and write it into the project
+                                            (add --dry-run to only see the version and the release notes)
   python3 tools/version.py notes X.Y.Z      the changelog section of a version, as release notes
-  python3 tools/version.py bump X.Y.Z       set the version and turn "Unreleased" into its section
-                                            (add --dry-run to only print the result)
+  python3 tools/version.py adopt X.Y.Z      take over a version released from the tag vX.Y.Z on a branch that has
+                                            moved on: its new "Unreleased" entries stay unreleased
 
-The version lives in app/build.gradle.kts (versionName, versionCode), the notes in CHANGELOG.md.
+The next version is versionName in app/build.gradle.kts if that is newer than the last release, otherwise the
+last release with its final number raised by one. The "Unreleased" section of CHANGELOG.md becomes the section of
+the new version. If it is empty, the commit subjects since the last release are used.
 """
 import datetime
 import os
@@ -55,18 +58,6 @@ def section(text, title):
     return m and m.group(1).strip()
 
 
-def check():
-    version, code = read_version(GRADLE.read_text(encoding="utf-8"))
-    last = last_release()
-    if last and number(version) <= number(last[0]):
-        fail(f"Version {version} is not newer than the last release {last[0]}. Run tools/release.sh X.Y.Z to prepare a new one.")
-    if last and code <= last[1]:
-        fail(f"versionCode {code} must be higher than {last[1]}, or phones will not install the update.")
-    if not section(CHANGELOG.read_text(encoding="utf-8"), version):
-        fail(f'CHANGELOG.md has no entries under "## {version}".')
-    print(f"version={version}\ncode={code}")
-
-
 def notes(version):
     body = section(CHANGELOG.read_text(encoding="utf-8"), version)
     if not body:
@@ -74,46 +65,73 @@ def notes(version):
     print(body)
 
 
-def bump(version, dry):
+def next_version(name, code, last):
+    """(version, versionCode) of the next release. Phones only install updates with a higher versionCode."""
+    if not last or number(name) > number(last[0]):
+        version = name
+    else:
+        major, minor, patch = number(last[0])
+        version = f"{major}.{minor}.{patch + 1}"
+    return version, max(code, last[1] + 1) if last else code
+
+
+def prepare(dry):
     gradle, log = GRADLE.read_text(encoding="utf-8"), CHANGELOG.read_text(encoding="utf-8")
-    _, code = read_version(gradle)
     last = last_release()
-    if last and number(version) <= number(last[0]):
-        fail(f"{version} is not newer than the last release {last[0]}.")
-    if last:
-        code = max(code, last[1] + 1)
-    if section(log, version) is not None:
-        fail(f"CHANGELOG.md already has a section {version}.")
-    body = section(log, "Unreleased")
+    if last and subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", f"v{last[0]}", "HEAD"]).returncode:
+        fail(f"This commit does not contain the last release v{last[0]}. Merge that tag first.")
+    version, code = next_version(*read_version(gradle), last)
+    number(version)
+    body, done = section(log, "Unreleased"), section(log, version)
     if body is None:
         fail('CHANGELOG.md has no section "## Unreleased".')
-    if not body:
+    if done and body:
+        fail(f'CHANGELOG.md has entries under "## Unreleased" and "## {version}", which is not released yet. Merge the two.')
+    if not body and not done:
         # Nothing written down: fall back to the commit subjects.
-        span = [f"v{last[0]}..HEAD"] if last else ["HEAD"]
-        body = git("log", "--no-merges", "--pretty=- %s", *span).strip()
-    if not body:
-        fail("Nothing has changed since the last release.")
-    print(f"Bloom {version} (versionCode {code})\n\n{body}")
+        body = git("log", "--no-merges", "--pretty=- %s", f"v{last[0]}..HEAD" if last else "HEAD").strip()
+        if not body:
+            fail(f"Nothing has changed since the last release {last[0]}.")
     if dry:
+        print(f"Bloom {version} (versionCode {code})\n\n{done or body}")
         return
-    head, rest = re.split(r"^## Unreleased.*\n", log, maxsplit=1, flags=re.M)
-    older = re.search(r"^## ", rest, re.M)
-    older = rest[older.start():] if older else ""
-    today = datetime.date.today().isoformat()
-    log = f"{head}## Unreleased\n\n## {version} ({today})\n\n{body}\n" + (f"\n{older}" if older else "")
-    gradle = NAME.sub(rf'\g<1>"{version}"', CODE.sub(rf"\g<1>{code}", gradle))
-    CHANGELOG.write_text(log, encoding="utf-8")
-    GRADLE.write_text(gradle, encoding="utf-8")
+    if not done:
+        head, rest = re.split(r"^## Unreleased.*\n", log, maxsplit=1, flags=re.M)
+        older = re.search(r"^## ", rest, re.M)
+        older = "\n" + rest[older.start():] if older else ""
+        today = datetime.date.today().isoformat()
+        CHANGELOG.write_text(f"{head}## Unreleased\n\n## {version} ({today})\n\n{body}\n{older}", encoding="utf-8")
+    GRADLE.write_text(NAME.sub(rf'\g<1>"{version}"', CODE.sub(rf"\g<1>{code}", gradle)), encoding="utf-8")
+    print(f"version={version}\ncode={code}")
+
+
+def adopt(version):
+    theirs, gradle = git("show", f"v{version}:CHANGELOG.md"), GRADLE.read_text(encoding="utf-8")
+    log = CHANGELOG.read_text(encoding="utf-8")
+    if section(log, version) is None:
+        released = section(theirs, version)
+        title = re.search(rf"^## {re.escape(version)}(?: .*)?$", theirs, re.M).group(0)
+        gone = {line for line in released.splitlines() if line.strip()}
+        left = "\n".join(line for line in (section(log, "Unreleased") or "").splitlines() if line not in gone)
+        left = re.sub(r"\n{3,}", "\n\n", left).strip()
+        head, rest = re.split(r"^## Unreleased.*\n", log, maxsplit=1, flags=re.M)
+        older = re.search(r"^## ", rest, re.M)
+        older = "\n" + rest[older.start():] if older else ""
+        left = f"{left}\n\n" if left else ""
+        CHANGELOG.write_text(f"{head}## Unreleased\n\n{left}{title}\n\n{released}\n{older}", encoding="utf-8")
+    name, code = read_version(gradle)
+    new_code = read_version(git("show", f"v{version}:app/build.gradle.kts"))[1]
+    name = version if number(name) < number(version) else name
+    GRADLE.write_text(NAME.sub(rf'\g<1>"{name}"', CODE.sub(rf"\g<1>{max(code, new_code)}", gradle)), encoding="utf-8")
 
 
 def main(args):
-    dry = "--dry-run" in args
-    args = [a for a in args if a != "--dry-run"]
-    if args == ["check"]:
-        check()
-    elif len(args) == 2 and args[0] in ("notes", "bump"):
-        number(args[1])
-        notes(args[1]) if args[0] == "notes" else bump(args[1], dry)
+    if args in (["prepare"], ["prepare", "--dry-run"]):
+        prepare(dry=len(args) == 2)
+    elif len(args) == 2 and args[0] == "notes":
+        notes(args[1])
+    elif len(args) == 2 and args[0] == "adopt":
+        adopt(args[1])
     else:
         sys.exit(__doc__)
 
