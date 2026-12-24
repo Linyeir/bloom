@@ -30,7 +30,9 @@ data class BackupFile(
 data class BackupSettings(
     val palette: String = Settings().palette,
     val voice: String = Settings().voice,
-    val showDots: Boolean = Settings().showDots,
+    val weekView: String? = null,
+    /** The older switch, still written so an older Bloom can read the file. */
+    val showDots: Boolean? = null,
     val reminderOn: Boolean = Settings().reminderOn,
     val reminderMinutes: Int = Settings().reminderMinutes,
     /** 1 = Monday … 7 = Sunday. */
@@ -60,7 +62,8 @@ object Backup {
             settings = BackupSettings(
                 palette = settings.palette,
                 voice = settings.voice,
-                showDots = settings.showDots,
+                weekView = settings.weekView.id,
+                showDots = settings.weekView != WeekView.Hidden,
                 reminderOn = settings.reminderOn,
                 reminderMinutes = settings.reminderMinutes,
                 reminderDays = settings.reminderDays.map { it.value }.sorted(),
@@ -90,7 +93,7 @@ object Backup {
             onboarded = true,
             palette = b.palette.takeIf { it in PALETTES } ?: d.palette,
             voice = b.voice.takeIf { it in VOICES } ?: d.voice,
-            showDots = b.showDots,
+            weekView = WeekView.of(b.weekView, oldDots = b.showDots),
             reminderOn = b.reminderOn,
             reminderMinutes = b.reminderMinutes.coerceIn(0, 24 * 60 - 1),
             reminderDays = b.reminderDays.filter { it in 1..7 }.map(DayOfWeek::of).toSet(),

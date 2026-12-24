@@ -2,8 +2,10 @@ package net.linyeir.bloom
 
 import android.app.NotificationManager
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.linyeir.bloom.grow.Group
 import net.linyeir.bloom.grow.GrowNext
@@ -37,7 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import net.linyeir.bloom.reminder.ReminderReceiver
 import net.linyeir.bloom.settings.Settings
+import net.linyeir.bloom.ui.Phrases
 import net.linyeir.bloom.ui.screens.DoneScreen
+import net.linyeir.bloom.ui.screens.LaterScreen
 import net.linyeir.bloom.ui.screens.OnboardingScreen
 import net.linyeir.bloom.ui.screens.SessionScreen
 import net.linyeir.bloom.ui.screens.SettingsScreen
@@ -50,7 +56,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Every screen draws behind the bars and picks light or dark icons itself (SystemBars)
+        enableEdgeToEdge(SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         setContent { BloomApp(container) }
         if (savedInstanceState == null) handle(intent)
     }
@@ -82,7 +89,7 @@ private fun BloomApp(c: AppContainer) {
     BloomTheme(Palettes.byId(current?.palette ?: "lavender")) {
         // Only the background until the settings are loaded, so onboarding never flashes up.
         if (current == null) {
-            Box(Modifier.fillMaxSize().background(Palettes.byId("lavender").bg))
+            Box(Modifier.fillMaxSize().background(Palettes.Lavender.dawn.rings.first()))
         } else {
             BloomContent(c, current)
         }
@@ -101,7 +108,7 @@ private fun BloomContent(c: AppContainer, s: Settings) {
         grow && (ui.finished || ui.step.grow?.kind == GrowStepKind.Closing) -> GrowFinish(c, ui)
         ui.finished -> {
             val fact = remember(ui.programId) { c.funFacts.pick(ui.programId) }
-            DoneScreen(funFact = fact) { c.session.stop() }
+            DoneScreen(funFact = fact, onHome = { c.session.stop() })
         }
         grow -> {
             BackHandler { c.session.end() }
@@ -133,7 +140,7 @@ private fun BloomContent(c: AppContainer, s: Settings) {
 }
 
 /** Where the home screen is: the start screen, settings, or one of Grow's own screens. */
-private enum class HomeScreen { Start, Settings, GrowPick, GrowStartingPoint, GrowResult }
+private enum class HomeScreen { Start, Later, Settings, GrowPick, GrowStartingPoint, GrowResult }
 
 @Composable
 private fun Home(c: AppContainer, s: Settings) {
@@ -207,11 +214,17 @@ private fun Home(c: AppContainer, s: Settings) {
                 )
             }
         }
+        HomeScreen.Later -> {
+            // The next time Bloom opens it is a new day, or a new moment
+            LifecycleEventEffect(Lifecycle.Event.ON_STOP) { screen = HomeScreen.Start }
+            LaterScreen { screen = HomeScreen.Start }
+        }
         HomeScreen.Start -> StartScreen(
             programs = programs,
             settings = s,
             onSettings = { screen = HomeScreen.Settings },
             onBegin = { programId, variantId -> c.session.start(programId, variantId) },
+            onLater = { screen = HomeScreen.Later },
             growCard = growCard(planner, growSaved, growState),
             onBeginGrow = {
                 val st = growState
@@ -230,12 +243,14 @@ private fun Home(c: AppContainer, s: Settings) {
 @Composable
 private fun growCard(planner: GrowPlanner, saved: GrowSaved?, state: net.linyeir.bloom.grow.GrowState?): GrowCard? {
     if (saved == null) return null
-    if (state == null) return GrowCard(stringResource(R.string.grow_card_pick_title), stringResource(R.string.grow_card_pick_text), null)
-    val names = Group.entries.joinToString(" · ") { planner.exercise(state, it).title }
+    if (state == null) return GrowCard(R.string.start_grow_first, emptyList(), stringResource(R.string.grow_note_first))
+    val names = Phrases.listOfTitles(Group.entries.map { planner.exercise(state, it).title })
     return when (val next = planner.next(state)) {
-        is GrowNext.Session -> GrowCard(stringResource(R.string.grow_week_day, next.week, next.day), names, planner.sessionMinutes())
-        is GrowNext.CheckIn -> GrowCard(stringResource(R.string.grow_check_in), names, CHECK_IN_MINUTES)
-        GrowNext.Finished -> GrowCard(stringResource(R.string.grow_card_finished_title), stringResource(R.string.grow_card_finished_text), null)
+        is GrowNext.Session -> GrowCard(
+            R.string.start_grow_session, listOf(next.week, next.day), stringResource(R.string.grow_note_minutes, names, planner.sessionMinutes()),
+        )
+        is GrowNext.CheckIn -> GrowCard(R.string.start_grow_check_in, emptyList(), stringResource(R.string.grow_note_minutes, names, CHECK_IN_MINUTES))
+        GrowNext.Finished -> GrowCard(R.string.start_grow_finished, emptyList(), stringResource(R.string.grow_note_finished))
     }
 }
 
@@ -270,7 +285,7 @@ private fun GrowFinish(c: AppContainer, ui: SessionUi) {
             },
         )
         phase == FinishPhase.Done || outcome == null || !outcome.complete || state == null ->
-            DoneScreen(funFact = fact) { c.session.stop() }
+            DoneScreen(funFact = fact, onHome = { c.session.stop() })
         !outcome.checkIn -> GrowFeedbackScreen(planner.program.feedback) { feeling ->
             endIfRunning()
             c.grow.save(planner.afterSession(state, outcome.lastSet, feeling))

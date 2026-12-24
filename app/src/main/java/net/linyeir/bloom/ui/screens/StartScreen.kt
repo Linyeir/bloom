@@ -1,31 +1,25 @@
 package net.linyeir.bloom.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,211 +28,293 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import net.linyeir.bloom.R
 import net.linyeir.bloom.content.Program
+import net.linyeir.bloom.content.Variant
 import net.linyeir.bloom.engine.PlanBuilder
 import net.linyeir.bloom.engine.PlanOptions
 import net.linyeir.bloom.grow.GrowPlanBuilder
-import kotlin.random.Random
 import net.linyeir.bloom.settings.Dot
 import net.linyeir.bloom.settings.DotState
 import net.linyeir.bloom.settings.Settings
 import net.linyeir.bloom.settings.WeekDots
+import net.linyeir.bloom.settings.WeekView
+import net.linyeir.bloom.ui.Phrases
+import net.linyeir.bloom.ui.scene.Scene
+import net.linyeir.bloom.ui.theme.BloomPalette
 import net.linyeir.bloom.ui.theme.BloomType
 import net.linyeir.bloom.ui.theme.LocalPalette
-import java.time.LocalDate
-import java.time.LocalTime
+import net.linyeir.bloom.ui.theme.Sky
+import java.time.LocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.random.Random
 
+const val WAKE = "morning"
+const val MOVE = "move"
+const val SETTLE = "autogenic"
+
+/** The light a program happens in. */
+fun BloomPalette.skyFor(programId: String): Sky = when (programId) {
+    WAKE -> dawn
+    SETTLE -> dusk
+    else -> day
+}
+
+private enum class Choosing { Nothing, Program, Length }
+
+/**
+ * An invitation in one sentence. The practice and its length are words in it that can be tapped, the sun is
+ * "Begin" and its reflection "Maybe later", both the same size.
+ */
 @Composable
 fun StartScreen(
     programs: List<Program>,
     settings: Settings,
     onSettings: () -> Unit,
     onBegin: (programId: String, variantId: String) -> Unit,
-    /** The card Grow shows instead of variants (week and day, or the first pick). */
+    onLater: () -> Unit,
+    /** What Grow says instead of a length (week and day, or the first pick). */
     growCard: GrowCard? = null,
     onBeginGrow: () -> Unit = {},
-    /** The program the menu starts on, for example after returning from Grow's setup. */
+    /** The program the start screen comes back to, for example after Grow's setup. */
     initialProgramId: String? = null,
     onProgramChange: (String) -> Unit = {},
+    now: LocalDateTime = remember { LocalDateTime.now() },
 ) {
-    val p = LocalPalette.current
     var programId by rememberSaveable { mutableStateOf(initialProgramId ?: programs.first().id) }
     val program = programs.firstOrNull { it.id == programId } ?: programs.first()
     val isGrow = program.id == GrowPlanBuilder.PROGRAM_ID
     var variantId by rememberSaveable(programId) { mutableStateOf(program.variants.firstOrNull()?.id ?: "") }
-    var menuOpen by remember { mutableStateOf(false) }
-    val today = remember { LocalDate.now() }
-    val freshStart = WeekDots.isFreshStart(today, settings.doneDays)
-    val freshLines = stringArrayResource(R.array.fresh_start)
-    val freshLine = remember(today) { freshLines.random() }
+    var choosing by rememberSaveable { mutableStateOf(Choosing.Nothing) }
 
-    Column(
-        Modifier.fillMaxSize().background(p.bg).systemBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
-    ) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+    // The length follows the hold length and the steps switched off
+    @Composable
+    fun minutes(v: Variant) = remember(program.id, v.id, settings.holdSeconds, settings.skippedSteps) {
+        val plan = PlanBuilder.build(program, v.id, Random(0), PlanOptions(settings.holdSeconds, settings.skippedSteps))
+        ((plan.totalMs + 30_000) / 60_000).toInt()
+    }
+
+    when (choosing) {
+        Choosing.Program -> ChoiceScreen(
+            lead = stringResource(R.string.choose_program),
+            options = programs.map { Option(it.id, menuName(it), it.subtitle) },
+            selected = program.id,
+            onClose = { choosing = Choosing.Nothing },
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Program menu as a dropdown (Q72, Q92)
-                Box(Modifier.weight(1f)) {
-                    Row(
-                        Modifier
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(p.t1)
-                            .clickable(role = Role.Button) { menuOpen = true }
-                            .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(program.title, style = BloomType.label.copy(fontSize = BloomType.label.fontSize * 1.13f), color = p.strong)
-                        Glyph(GlyphKind.Chevron, p.strong, 18.dp)
-                    }
-                    // Rounded panel as in the mockup: 22 dp corners, soft shadow, rounded rows, current one tinted
-                    DropdownMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false },
-                        modifier = Modifier.width(270.dp).padding(horizontal = 8.dp),
-                        offset = DpOffset(0.dp, 8.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        containerColor = p.card,
-                        tonalElevation = 0.dp,
-                        shadowElevation = 10.dp,
-                    ) {
-                        programs.forEach { prog ->
-                            val on = prog.id == programId
-                            Column(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 1.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(if (on) p.t1 else Color.Transparent)
-                                    .selectable(selected = on, role = Role.RadioButton) {
-                                        programId = prog.id
-                                        menuOpen = false
-                                        onProgramChange(prog.id)
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(prog.title, style = BloomType.cardTitle.copy(fontSize = 19.sp), color = p.ink)
-                                Text(prog.subtitle, style = BloomType.body.copy(fontSize = 14.sp, lineHeight = 18.sp), color = p.muted)
-                            }
-                        }
-                    }
-                }
-                val settingsLabel = stringResource(R.string.settings)
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(p.card)
-                        .clickable(role = Role.Button, onClick = onSettings)
-                        .semantics { contentDescription = settingsLabel },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Glyph(GlyphKind.Gear, p.ink, 22.dp)
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-                val overline = if (LocalTime.now().hour < 12) stringResource(R.string.weekday_morning, weekday) else weekday
-                Text(overline.uppercase(), style = BloomType.overline, color = p.muted)
-                Text(stringResource(R.string.good_morning), style = BloomType.display, color = p.ink)
-            }
-
-            if (settings.showDots) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.this_week).uppercase(), style = BloomType.overline, color = p.muted)
-                    WeekDotsRow(WeekDots.week(today, settings.doneDays))
-                }
-            }
-            if (freshStart) {
-                Text(freshLine, style = BloomType.body, color = p.ink)
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.todays_practice).uppercase(), style = BloomType.overline, color = p.muted)
-                if (isGrow && growCard != null) GrowCardView(growCard)
-                if (!isGrow) program.variants.forEach { v ->
-                    // Recompute the length with the hold length and the steps switched off
-                    val minutes = remember(program.id, v.id, settings.holdSeconds, settings.skippedSteps) {
-                        val plan = PlanBuilder.build(program, v.id, Random(0), PlanOptions(settings.holdSeconds, settings.skippedSteps))
-                        ((plan.totalMs + 30_000) / 60_000).toInt()
-                    }
-                    val selected = v.id == variantId
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(if (selected) p.t2 else p.card)
-                            .border(2.dp, if (selected) p.strong else p.line, RoundedCornerShape(22.dp))
-                            .clickable(role = Role.RadioButton) { variantId = v.id }
-                            .semantics { this.selected = selected }
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                            Text(v.title, style = BloomType.cardTitle, color = p.ink)
-                            Text(stringResource(R.string.minutes_short, minutes), style = BloomType.label, color = p.ink)
-                        }
-                        Text(program.subtitle, style = BloomType.body.copy(fontSize = BloomType.body.fontSize * 0.88f), color = p.muted)
-                    }
-                }
-            }
+            programId = it
+            onProgramChange(it)
+            choosing = Choosing.Nothing
         }
-
-        Spacer(Modifier.height(16.dp))
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SoftButton(stringResource(R.string.begin), onClick = { if (isGrow) onBeginGrow() else onBegin(program.id, variantId) })
+        Choosing.Length -> ChoiceScreen(
+            lead = stringResource(R.string.choose_length),
+            options = program.variants.map { Option(it.id, stringResource(R.string.about_minutes, minutes(it)), variantNote(it.id)) },
+            selected = variantId,
+            onClose = { choosing = Choosing.Nothing },
+        ) {
+            variantId = it
+            choosing = Choosing.Nothing
         }
-        Spacer(Modifier.height(8.dp))
+        Choosing.Nothing -> {
+            val variant = program.variants.firstOrNull { it.id == variantId } ?: program.variants.firstOrNull()
+            val hello = stringResource(if (now.hour in 4..11) R.string.hello_morning else R.string.hello_you)
+            val sentence = when {
+                isGrow -> growCard?.let { stringResource(it.sentence, hello, *it.args.toTypedArray()) } ?: stringResource(R.string.start_grow, hello)
+                program.id == SETTLE -> stringResource(R.string.start_settle, variant?.let { minutes(it) } ?: 0)
+                program.id == MOVE -> stringResource(R.string.start_move, hello, variant?.let { minutes(it) } ?: 0)
+                else -> stringResource(R.string.start_wake, hello, variant?.let { minutes(it) } ?: 0)
+            }
+            val note = when {
+                isGrow -> growCard?.note
+                program.id == SETTLE -> stringResource(R.string.start_settle_note)
+                else -> null
+            }
+            Invitation(
+                sky = LocalPalette.current.skyFor(program.id),
+                sentence = sentence,
+                taps = listOf({ choosing = Choosing.Program }, { if (program.variants.size > 1) choosing = Choosing.Length }),
+                note = note,
+                settings = settings,
+                now = now,
+                onSettings = onSettings,
+                onBegin = { if (isGrow) onBeginGrow() else onBegin(program.id, variantId) },
+                onLater = onLater,
+            )
+        }
     }
 }
 
-/** Monday to Sunday. Done: filled without a ring (Q57), today: dashed ring, otherwise a thin ring. */
 @Composable
-fun WeekDotsRow(dots: List<Dot>, modifier: Modifier = Modifier) {
+private fun Invitation(
+    sky: Sky,
+    sentence: String,
+    taps: List<() -> Unit>,
+    note: String?,
+    settings: Settings,
+    now: LocalDateTime,
+    onSettings: () -> Unit,
+    onBegin: () -> Unit,
+    onLater: () -> Unit,
+) {
     val p = LocalPalette.current
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        dots.forEach { dot ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                DotCircle(dot.state)
+    Scene(
+        sky, 480f,
+        art = { rings(480f, listOf(400f, 310f, 226f, 158f)); petals(480f, 6f); sun(480f, 90f) },
+        surface = { reflection(90f, 6f) },
+        above = { size ->
+            Column(Modifier.fillMaxSize().padding(bottom = size.unit * 172)) {
+                Box(Modifier.fillMaxWidth().padding(end = 14.dp)) {
+                    RoundButton(GlyphKind.Sliders, stringResource(R.string.settings), onSettings, sky.ink, Modifier.align(Alignment.CenterEnd))
+                }
+                Sentence(sentence, sky.ink, Modifier.padding(start = 24.dp, end = 20.dp, top = 6.dp).weight(1f, fill = false), taps)
+            }
+            HalfSun(stringResource(R.string.begin), size.unit.value, p.ink, upper = true, onClick = onBegin)
+        },
+    ) { size ->
+        HalfSun(stringResource(R.string.maybe_later), size.unit.value, p.ink, upper = false, onClick = onLater)
+        Column(
+            Modifier.fillMaxSize().padding(top = size.unit * 104, bottom = 24.dp).padding(horizontal = 24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
+        ) {
+            note?.let { Text(it, style = BloomType.body, color = p.onWater) }
+            Week(settings, now)
+        }
+    }
+}
+
+/** The sun above the horizon and its reflection below it, each a button of the same size. */
+@Composable
+private fun BoxScope.HalfSun(text: String, unit: Float, color: Color, upper: Boolean, onClick: () -> Unit) {
+    val r = (90 * unit).dp
+    val shape = if (upper) RoundedCornerShape(topStart = r, topEnd = r) else RoundedCornerShape(bottomStart = r, bottomEnd = r)
+    Box(
+        Modifier
+            .align(if (upper) Alignment.BottomCenter else Alignment.TopCenter)
+            .size(width = r * 2, height = r)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(top = if (upper) r * 0.24f else 0.dp, bottom = if (upper) 0.dp else r * 0.24f, start = 12.dp, end = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Sentence(text, color, style = BloomType.button.copy(fontSize = 26.sp), min = 14.sp, align = TextAlign.Center) }
+}
+
+/** The week, the way it was chosen. Only days with a session are ever mentioned. */
+@Composable
+private fun Week(settings: Settings, now: LocalDateTime) {
+    val p = LocalPalette.current
+    val today = now.toLocalDate()
+    val week = WeekDots.week(today, settings.doneDays)
+    val freshLines = stringArrayResource(R.array.fresh_start)
+    val freshLine = remember(today) { freshLines.random() }
+    if (WeekDots.isFreshStart(today, settings.doneDays)) {
+        Text(freshLine, style = BloomType.body.copy(fontSize = 20.sp), color = p.onWater)
+    } else if (settings.weekView == WeekView.Sentence) {
+        weekSentence(week, now)?.let { Text(it, style = BloomType.body.copy(fontSize = 20.sp), color = p.onWater) }
+    }
+    if (settings.weekView == WeekView.Lights) WeekLights(week)
+}
+
+@Composable
+private fun weekSentence(week: List<Dot>, now: LocalDateTime): String? {
+    val done = week.filter { it.state == DotState.Done }
+    val today = now.toLocalDate()
+    return when {
+        done.isEmpty() -> null
+        done.all { it.day == today } -> stringResource(R.string.week_only_today)
+        else -> stringResource(R.string.week_sentence, Phrases.doneDays(week, today, stringResource(R.string.today)))
+    }
+}
+
+/** Monday to Sunday as glints on the water: a strip of light for each done day, today in bold. */
+@Composable
+fun WeekLights(week: List<Dot>, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
+    val done = week.filter { it.state == DotState.Done }.map { it.day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH) }
+    val spoken = if (done.isEmpty()) stringResource(R.string.this_week) else stringResource(R.string.week_sentence, Phrases.list(done))
+    Row(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.SpaceBetween) {
+        week.forEach { dot ->
+            Column(Modifier.width(36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(30.dp, 6.dp).background(if (dot.state == DotState.Done) p.light else Color.Transparent, CircleShape))
                 Text(
-                    dot.day.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
-                    style = BloomType.overline, color = p.muted,
+                    dot.day.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.ENGLISH), style = BloomType.small,
+                    fontWeight = if (dot.state == DotState.Today) FontWeight.Bold else FontWeight.Medium,
+                    color = if (dot.state == DotState.Open) p.soft else p.onWater,
                 )
             }
         }
     }
 }
 
+// ---------------------------------------------------------------- choosing
+
+private class Option(val id: String, val title: String, val note: String?)
+
+/** "Today, let's …" and "We could take …": the rest of the sentence is a list on the water. */
 @Composable
-fun DotCircle(state: DotState, modifier: Modifier = Modifier) {
+private fun ChoiceScreen(lead: String, options: List<Option>, selected: String, onClose: () -> Unit, onPick: (String) -> Unit) {
     val p = LocalPalette.current
-    when (state) {
-        DotState.Done -> Box(modifier.size(30.dp).background(p.t3, CircleShape))
-        DotState.Today -> Canvas(modifier.size(30.dp)) {
-            val w = 2.dp.toPx()
-            drawCircle(
-                p.strong, radius = size.minDimension / 2 - w / 2,
-                style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-            )
+    BackHandler(onBack = onClose)
+    Scene(
+        p.dawn, 252f,
+        art = { rings(252f, listOf(400f, 310f, 226f, 158f)); petals(252f, 3.4f); sun(252f, 46f) },
+        surface = { glints(p.light, 100f, 66f) },
+        above = {
+            Column {
+                SceneTopBar(p.dawn.ink, label = stringResource(R.string.back), onClick = onClose)
+                Sentence(lead, p.dawn.ink, Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
+            }
+        },
+    ) {
+        OnWater {
+            Column(
+                Modifier.fillMaxSize().padding(top = 48.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) { options.forEach { o -> ChoiceRow(o.title, o.note, o.id == selected, { onPick(o.id) }, style = BloomType.choice.copy(fontSize = 32.sp)) } }
         }
-        DotState.Open -> Box(modifier.size(30.dp).border(2.dp, p.line, CircleShape))
+    }
+}
+
+@Composable
+private fun menuName(program: Program): String = when (program.id) {
+    WAKE -> stringResource(R.string.menu_wake)
+    MOVE -> stringResource(R.string.menu_move)
+    SETTLE -> stringResource(R.string.menu_settle)
+    GrowPlanBuilder.PROGRAM_ID -> stringResource(R.string.menu_grow)
+    else -> program.title
+}
+
+@Composable
+private fun variantNote(id: String): String? = when (id) {
+    "standard" -> stringResource(R.string.length_standard)
+    "long" -> stringResource(R.string.length_long)
+    else -> null
+}
+
+// ---------------------------------------------------------------- maybe later
+
+/** A kind goodbye. The sun goes back below the horizon and nothing is asked. A tap comes back to the start. */
+@Composable
+fun LaterScreen(onBack: () -> Unit) {
+    val p = LocalPalette.current
+    val label = stringResource(R.string.tap_to_come_back)
+    Scene(
+        p.dawn, 520f,
+        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = label, onClick = onBack),
+        art = { rings(530f, listOf(430f, 340f, 250f, 170f)); sun(530f, 74f) },
+        surface = { glints(p.light, 110f, 76f, 44f) },
+        above = { Sentence(stringResource(R.string.later), p.dawn.ink, Modifier.padding(horizontal = 24.dp).padding(top = 54.dp)) },
+    ) {
+        Text(label, style = BloomType.small, color = p.soft, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(24.dp))
     }
 }

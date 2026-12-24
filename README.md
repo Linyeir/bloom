@@ -26,7 +26,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 - **It invites, it never nags.** No streaks to lose, no "you missed three days", no guilt. If you take a break, Bloom just says *"Today is a lovely place to begin again."* The wording was written with people with demand avoidance (PDA) in mind.
 - **Quiet while you practise.** Bloom can hold calls and messages for the length of a session and restores everything afterwards. It also sets a comfortable volume and keeps running with the screen locked.
 - **Private by design.** Everything stays on your phone. No account, no analytics, no Google services needed. It runs happily on de-Googled Android such as /e/OS.
-- **Made with care.** Three soft pastel palettes, hand-tuned typography, two voices to choose from, and an icon that changes colour with your palette.
+- **Made with care.** Every screen is the same quiet place, a sun over still water that rises while you move. Three palettes and two voices to choose from.
 
 ## Status
 
@@ -34,7 +34,7 @@ Bloom is in early development. The content and most of the app are written, but 
 
 ## Building from source
 
-You need Linux, `uv` and `ffmpeg`. Android Studio is not required. A setup script installs JDK 21, the Android SDK, Gradle and the fonts into `~/.local/share/bloom-toolchain`, without root.
+You need Linux, `uv` and `ffmpeg`. Android Studio is not required. A setup script installs JDK 21, the Android SDK and Gradle into `~/.local/share/bloom-toolchain`, without root.
 
 ```bash
 tools/setup_android.sh            # once
@@ -74,7 +74,8 @@ content/           programs as YAML, text drafts, audio choices
 tools/             build scripts and the voice pipeline
 design/icon/       the app icon in all three palettes
 design/figure/     reference drawings of the exercise figure
-design/mockup/     a picture of every screen, exported from the design canvas
+design/app-screens.png  what the app looks like
+design/mockup/     the first design from October 2026, kept for reference
 ```
 
 ## Credits
@@ -88,7 +89,7 @@ Wake retells, in its own words, the routines from these videos:
 
 Move follows Klika & Jordan (2013), Grow builds on current strength training research (see `PLAN.md`), and Settle follows J. H. Schultz.
 
-The voices are made with Chatterbox (MIT) from short samples of the synthetic Kokoro voices af_bella and af_nicole (Apache-2.0). The fonts are Fraunces and Nunito (SIL Open Font License).
+The voices are made with Chatterbox (MIT) from short samples of the synthetic Kokoro voices af_bella and af_nicole (Apache-2.0). The font is Alegreya Sans by Juan Pablo del Peral (SIL Open Font License).
 
 ## License
 

@@ -1,0 +1,8 @@
+<!-- Sky and water of the icon, lavender -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#B7A5E3" android:pathData="M0,0 H108 V108 H0 Z" />
+    <path android:fillColor="#C9B4EA" android:pathData="M8,64 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0" />
+    <path android:fillColor="#F3CDDD" android:pathData="M20,64 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0" />
+    <path android:fillColor="#5D4A92" android:pathData="M0,64 H108 V108 H0 Z" />
+</vector>

@@ -16,12 +16,12 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | Texts and programs | All four programs are in `content/programs/*.yaml`, and all texts are approved. A line with a chosen take counts as approved |
 | Voice takes | **Done.** A take is chosen for every line of all four programs in both voices (Bella and Nicole) |
 | Audio in the app | **Current.** 237 Opus files per voice in `app/src/main/assets/audio/`, one per line in use. Unused files from reworded lines were removed in November, and `build_content.py` now prunes them automatically |
-| App code | About 5,200 lines of Kotlin. All four programs run on the engine, with background session, quiet mode, volume handling, reminder, onboarding, settings (with Grow, backup and About), fun facts on the done screen and the Settle look from the mockup |
-| Builds | **The debug APK builds and all 47 unit tests pass** with Gradle (checked on 10 November 2026). Everything since 3 October (Grow, fun facts, backup, the Settle look, the fixes from the first phone test) compiles against the real libraries but has **not run on a phone yet** |
+| App code | About 5,800 lines of Kotlin. All four programs run on the engine, with background session, quiet mode, volume handling, reminder, onboarding, settings (with Grow, backup and About), fun facts on the done screen. All screens got a new look in December: sky, sun and water instead of cards on beige (`PLAN.md` section 6) |
+| Builds | **The debug APK builds and all 60 unit tests pass** with Gradle (checked on 24 December 2026). Everything since 3 October (Grow, fun facts, backup, the new look, the fixes from the first phone test) compiles against the real libraries but has **not run on a phone yet** |
 | Phone test | One test on the Fairphone on 3 October, before Grow and the later features. Works: the session with a locked screen, quiet mode, volume set and restore, onboarding with both permissions. Not checked yet: lock screen and headphone controls, the reminder, the countdown cuts, and everything listed under "Next up" in `TODO.md` |
-| Tests | 47 unit tests in `app/src/test/`: engine, plan builder, week dots, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup. No UI or instrumented tests, no CI |
-| Design | Mockups for every screen in `design/mockup/` |
-| Figures | Style and two reference poses are drawn in `design/figure/`. The puppet is not in the app yet, which shows a breathing circle instead |
+| Tests | 60 unit tests in `app/src/test/`: engine, plan builder, week dots, on-screen sentences, palette contrast, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup. No UI or instrumented tests, no CI |
+| Design | The current screens are in `design/app-screens.png`. `design/mockup/` shows the first design from October |
+| Figures | Style and two reference poses are drawn in `design/figure/` and stand in the app (Stretching Palms and lunges). The puppet is not built yet, every other exercise shows the breathing sun |
 | Release | `tools/release.sh` is written and was tried against a stand-in server. Missing: the signing key, a Forgejo token, the Obtainium entry. No release has been published |
 
 ## First steps for a new team
@@ -44,7 +44,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | `content/audio/lines.json` | yes | Catalogue of every spoken line (key, text, mood, where it is used), written by the generator |
 | `content/audio/selection.json`, `trims.json`, `notes.json` | yes | Choices from the review page: chosen take per line and voice, trims, notes |
 | `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `release.sh` (version, signed APK, tag, Forgejo release), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
-| `design/` | yes | App icon in three palettes (`icon/`), figure style (`figure/`), mockup export (`mockup/`, see its README) |
+| `design/` | yes | App icon in three palettes (`icon/`), figure style (`figure/`), the current screens (`app-screens.png`), first mockups (`mockup/`, see its README) |
 | `content/audio/raw/` | no | All raw takes (about 360 MB, WAV), only on the project owner's PC. Needed for new picks and trims, not for building |
 | `sources/` | no | Source video transcripts, videos, stills, and third-party stock images the figure style is based on. Never commit the stock images |
 | `docs/` | no | The private decision record from the planning phase (see below) |

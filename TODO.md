@@ -1,6 +1,6 @@
 # Bloom · To do
 
-Last updated 10 November 2026. New to the project? Read `HANDOVER.md` first, it also says where things stand. Done items are removed, so this list only shows what is open. The concept behind all of this is in `PLAN.md`.
+Last updated 24 December 2026. New to the project? Read `HANDOVER.md` first, it also says where things stand. Done items are removed, so this list only shows what is open. The concept behind all of this is in `PLAN.md`.
 
 ## User defined
 
@@ -10,11 +10,15 @@ Last updated 10 November 2026. New to the project? Read `HANDOVER.md` first, it 
 
 - [ ] **Push.** Make sure the forge has the latest `main` (on 10 November the commit `98f146c` was only local).
 - [ ] **Check the fixes from the first phone test.** The debug APK builds and the unit tests pass. Run `tools/build_apk.sh --install` and check:
-  - [ ] The reminder time opens Bloom's own time wheels instead of the old system dialog, in onboarding step 4 and in the settings.
-  - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, variant cards, switches, the time field and the session controls.
+  - [ ] The reminder time opens its own screen with two wheels, in onboarding step 4 and in the settings.
+  - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, switches, the two halves of the sun and the session controls.
   - [ ] The gong sounds like a gong and not like a piano. It rings longer than before, so listen to it against the first spoken line after it. To tune it, change `tools/gong.py`, listen to the WAV, then carry the values over to `ToneSynth.kt`.
-  - [ ] The settings gear matches the mockup.
-  - [ ] The program menu is a rounded panel with rounded rows, the current program tinted.
+- [ ] **Look at the new design on the phone.** So far it was only seen as rendered pictures.
+  - [ ] "Begin" and "Maybe later" are easy to tell apart and to hit, and so are the underlined words.
+  - [ ] The sun rises smoothly during a Wake session, and the breathing circle runs without stutter.
+  - [ ] Status bar and navigation bar icons are readable on every screen.
+  - [ ] Settle and the meditation are dark enough for a dark room.
+  - [ ] The launcher icon looks right, also as a themed icon.
 - [ ] **Try Grow on the phone.**
   - [ ] Grow is in the program menu. The first "Begin" opens "Pick your three", then "Your starting point", and "Start week 1" begins the session.
   - [ ] Warm-up, then fifteen sets: the big number with + and −, "Done" (also from headphones or the lock screen), the switch countdown with three ticks, "Ready" to skip it.
@@ -22,8 +26,8 @@ Last updated 10 November 2026. New to the project? Read `HANDOVER.md` first, it 
   - [ ] Plank or wall sit: the timer counts down in sets one to four and ends with the gong, counts up in the last set.
   - [ ] "How did today feel?" appears while the closing line plays. Afterwards the start screen shows the next day.
   - [ ] Ending a session early leaves the plan as it is.
-  - [ ] A check-in shows "Squats  18 → 26". After the last one, "Six weeks." with "Another round" and "New exercises".
-- [ ] **Check Settle and the done screen.** The formula in large type with marks at the top, the circle colour per formula, a fun fact after each session, and a line fading out when ending early. The check button ends Settle early and goes straight to coming back.
+  - [ ] A check-in shows "Squats  18 → 26". After the last one, "Six weeks. Look how far you've come." with "Another round" and "New exercises".
+- [ ] **Check Settle and the done screen.** The formula in large type with marks at the top, the colour per formula, a fun fact after each session, and a line fading out when ending early. The check button ends Settle early and goes straight to coming back.
 - [ ] **Check the new settings.**
   - [ ] Grow shows the current cycle and "Pick new exercises". Picking and backing out leaves the cycle as it was.
   - [ ] "Save a backup" writes `bloom-backup-<date>.json`. "Restore a backup" asks first and brings back the settings, done days and Grow. Try it once with a file from another app too.
@@ -50,13 +54,15 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 - [ ] Add more "begin again" lines for after a break. So far there is only "Today is a lovely place to begin again." (`strings.xml`, `fresh_start`). Claude sent five candidates, Linyeir picks. On screen only, no takes needed.
 - [ ] Fun facts: 35 live in `content/funfacts.yaml`, 28 of them still `checked: false`. The study pages were blocked from Claude's side on 3 October, so the citations are confirmed but not the claims. Before the first release, check them against the papers (Claude again, or Linyeir with a library login). The goal is 30 to 50, so more are optional.
 
+- [ ] The on-screen texts of the new look (start sentences, "Maybe later", done screen, onboarding, settings) in `strings.xml`. Linyeir reads them once for tone.
+
 ## App features
 
 - [ ] A debug-only shortcut that jumps straight to a Grow check-in, to test it without waiting two weeks. Waiting for Linyeir's yes or no.
 
 ## Visual design
 
-- [ ] **Figures.** The refined style I is drawn (`design/figure/`). Next: split it into puppet parts with joints, then define two to four poses per exercise (about 16 for Wake, 12 for Move, 13 for Grow). Until then the app shows a breathing circle as a placeholder.
+- [ ] **Figures.** The refined style I is drawn (`design/figure/`), and its two poses are in the app. Next: split it into puppet parts with joints, then define two to four poses per exercise (about 16 for Wake, 12 for Move, 13 for Grow). Until then the other exercises show the breathing sun.
 - [ ] **Icon follows the palette.** Three icon variants through activity aliases.
 
 ## Tooling

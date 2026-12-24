@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bloom · Takes</title>
 <style>
-@font-face { font-family: Fraunces; src: url(/font/fraunces.ttf); font-weight: 100 900; }
-@font-face { font-family: Nunito; src: url(/font/nunito.ttf); font-weight: 200 1000; }
+@font-face { font-family: "Alegreya Sans"; src: url(/font/alegreya_sans_regular.ttf); font-weight: 400; }
+@font-face { font-family: "Alegreya Sans"; src: url(/font/alegreya_sans_medium.ttf); font-weight: 500; }
+@font-face { font-family: "Alegreya Sans"; src: url(/font/alegreya_sans_bold.ttf); font-weight: 700; }
 
 :root {
   --bg: #FBF5EE; --card: #FFFBF6; --ink: #3E3550; --muted: #6B6279; --line: #EAE0D6;
@@ -19,7 +20,7 @@ body[data-pal=sky] { --bg: #F8F5EF; --card: #FFFCF8; --ink: #2E3950; --muted: #5
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: Nunito, system-ui, sans-serif; font-size: 16px;
+body { background: var(--bg); color: var(--ink); font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 16px;
   transition: background .4s, color .4s; min-height: 100vh; }
 button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
@@ -27,7 +28,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 .side { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 18px; max-height: calc(100vh - 40px); overflow-y: auto; padding-right: 4px; }
 .total { display: flex; align-items: center; gap: 14px; }
-.total b { font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 600; display: block; }
+.total b { font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 26px; font-weight: 600; display: block; }
 .total span { color: var(--muted); font-size: 13px; font-weight: 600; }
 .sidepart h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
 .grp { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 5px 8px; border-radius: 12px; font-size: 14px; }
@@ -38,7 +39,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 .grp.ok .lbl { color: var(--muted); }
 
 header { display: flex; align-items: center; gap: 18px; }
-header h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 30px; margin: 0; }
+header h1 { font-family: "Alegreya Sans", system-ui, sans-serif; font-weight: 600; font-size: 30px; margin: 0; }
 header .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .grow { flex: 1; }
 .pals { display: flex; gap: 8px; }
@@ -70,7 +71,7 @@ header .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .chip { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted);
   background: var(--bg); padding: 5px 10px; border-radius: 10px; }
 .chip.mood-calm { background: var(--a3); } .chip.mood-warm { background: var(--a2); } .chip.mood-neutral { background: var(--t1); }
-.text { font-family: Fraunces, Georgia, serif; font-size: 30px; line-height: 1.3; margin: 18px 0 24px; font-weight: 500; }
+.text { font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 30px; line-height: 1.3; margin: 18px 0 24px; font-weight: 500; }
 
 .take { display: grid; grid-template-columns: 44px 1fr 52px auto; gap: 14px; align-items: center;
   padding: 10px 12px; border-radius: 20px; margin-bottom: 8px; transition: background .2s; }
@@ -109,18 +110,18 @@ canvas { width: 100%; height: 48px; display: block; cursor: pointer; }
 .ghost { padding: 9px 14px; border-radius: 14px; color: var(--muted); font-weight: 700; }
 .ghost:hover { background: var(--bg); color: var(--ink); }
 .ghost.redo.on { background: var(--a2); color: var(--ink); }
-kbd { font-family: Nunito, sans-serif; font-size: 12px; font-weight: 800; background: var(--bg); border: 1px solid var(--line);
+kbd { font-family: "Alegreya Sans", sans-serif; font-size: 12px; font-weight: 800; background: var(--bg); border: 1px solid var(--line);
   border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; margin-left: 4px; color: var(--muted); }
 
 .done { text-align: center; padding: 48px 20px 30px; }
-.done h2 { font-family: Fraunces, Georgia, serif; font-size: 36px; margin: 12px 0 6px; }
+.done h2 { font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 36px; margin: 12px 0 6px; }
 .done p { color: var(--muted); margin: 0 0 22px; }
 .done .next { padding: 12px 24px; border-radius: 26px; background: var(--t2); color: var(--strong); font-weight: 800; font-size: 17px; }
 
 .keys { margin-top: 28px; color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 
 .toast { position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: var(--strong); color: var(--card); font-family: Fraunces, Georgia, serif; font-size: 20px; padding: 12px 24px;
+  background: var(--strong); color: var(--card); font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 20px; padding: 12px 24px;
   border-radius: 24px; transition: .3s; box-shadow: 0 10px 30px rgba(60, 40, 80, .2); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .petal { position: fixed; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; z-index: 9;

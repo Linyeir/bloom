@@ -1,16 +1,13 @@
+<!-- Flower E as a rising sun: three petals above the horizon, light on the water below -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group>
-        <clip-path android:pathData="M0,0 H108 V70 H0 Z" />
-        <path android:fillColor="#EDE6FA" android:pathData="M51.4,78.9 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
-        <path android:fillColor="#EDE6FA" android:pathData="M32.6,78.9 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
-        <path android:fillColor="#D9CCF4" android:pathData="M57.2,61.1 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
-        <path android:fillColor="#D9CCF4" android:pathData="M26.799999999999997,61.1 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
-        <path android:fillColor="#C8B9EC" android:pathData="M42,50 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
-        <path android:fillColor="#B7A5E3" android:pathData="M44,66 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
-        <path android:fillColor="#6B579C" android:pathData="M49,66 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+        <clip-path android:pathData="M0,0 H108 V64 H0 Z" />
+        <path android:fillColor="#B7A5E3" android:pathData="M54,46.4 m-13.2,0 a13.2,13.2 0 1,0 26.4,0 a13.2,13.2 0 1,0 -26.4,0" />
+        <path android:fillColor="#A591D8" android:pathData="M70.7,58.6 m-13.2,0 a13.2,13.2 0 1,0 26.4,0 a13.2,13.2 0 1,0 -26.4,0" />
+        <path android:fillColor="#A591D8" android:pathData="M37.3,58.6 m-13.2,0 a13.2,13.2 0 1,0 26.4,0 a13.2,13.2 0 1,0 -26.4,0" />
+        <path android:fillColor="#FFEFC8" android:pathData="M54,64 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
     </group>
-    <path android:strokeColor="#6B579C" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M22,70 H86" />
-    <path android:strokeColor="#D9CCF4" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M38,78 H70" />
-    <path android:strokeColor="#EDE6FA" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M46,85 H62" />
+    <path android:strokeColor="#FFE9BE" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M41,72 H67" />
+    <path android:strokeColor="#FFE9BE" android:strokeAlpha="0.6" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M47,79 H61" />
 </vector>

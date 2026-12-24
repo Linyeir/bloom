@@ -2,6 +2,29 @@ package net.linyeir.bloom.settings
 
 import java.time.DayOfWeek
 
+/** How the start screen shows the week. Days without a session are never mentioned in any of them. */
+enum class WeekView(val id: String) {
+    /** "You were here on Monday and Tuesday." */
+    Sentence("sentence"),
+
+    /** One glint on the water for each done day. */
+    Lights("lights"),
+    Hidden("hidden");
+
+    companion object {
+        /**
+         * Before the third choice there was only a switch for the week dots, in the settings and in backups.
+         * Whoever had dots gets the lights, whoever had them off sees nothing, as before.
+         */
+        fun of(id: String?, oldDots: Boolean?): WeekView =
+            entries.firstOrNull { it.id == id } ?: when (oldDots) {
+                true -> Lights
+                false -> Hidden
+                null -> Sentence
+            }
+    }
+}
+
 /**
  * All settings of the app (Q39, Q42, Q46, Q56, Q65). The defaults apply until onboarding or the
  * settings save something else.
@@ -10,7 +33,7 @@ data class Settings(
     val onboarded: Boolean = false,
     val palette: String = "lavender",
     val voice: String = "bella",
-    val showDots: Boolean = true,
+    val weekView: WeekView = WeekView.Sentence,
     val reminderOn: Boolean = false,
     /** Minutes since midnight. */
     val reminderMinutes: Int = 6 * 60 + 45,
@@ -24,7 +47,7 @@ data class Settings(
     val vibration: Boolean = false,
     /** Steps switched off in the settings, as "program/step". */
     val skippedSteps: Set<String> = emptySet(),
-    /** Done days as epoch days (LocalDate.toEpochDay), kept even with the week dots hidden (Q40). */
+    /** Done days as epoch days (LocalDate.toEpochDay), kept even with the week hidden (Q40). */
     val doneDays: Set<Long> = emptySet(),
 ) {
     /**

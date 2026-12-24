@@ -48,7 +48,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             onboarded = this[ONBOARDED] ?: d.onboarded,
             palette = this[PALETTE] ?: d.palette,
             voice = this[VOICE] ?: d.voice,
-            showDots = this[SHOW_DOTS] ?: d.showDots,
+            weekView = WeekView.of(this[WEEK_VIEW], oldDots = this[SHOW_DOTS]),
             reminderOn = this[REMINDER_ON] ?: d.reminderOn,
             reminderMinutes = this[REMINDER_MINUTES] ?: d.reminderMinutes,
             reminderDays = this[REMINDER_DAYS]?.mapNotNull { it.toIntOrNull()?.takeIf { v -> v in 1..7 }?.let(DayOfWeek::of) }?.toSet()
@@ -68,7 +68,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         this[ONBOARDED] = s.onboarded
         this[PALETTE] = s.palette
         this[VOICE] = s.voice
-        this[SHOW_DOTS] = s.showDots
+        this[WEEK_VIEW] = s.weekView.id
         this[REMINDER_ON] = s.reminderOn
         this[REMINDER_MINUTES] = s.reminderMinutes
         this[REMINDER_DAYS] = s.reminderDays.map { it.value.toString() }.toSet()
@@ -87,6 +87,9 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val PALETTE = stringPreferencesKey("palette")
         val VOICE = stringPreferencesKey("voice")
+        val WEEK_VIEW = stringPreferencesKey("week_view")
+
+        /** Only read, from before [WEEK_VIEW]. */
         val SHOW_DOTS = booleanPreferencesKey("show_dots")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
         val REMINDER_MINUTES = intPreferencesKey("reminder_minutes")

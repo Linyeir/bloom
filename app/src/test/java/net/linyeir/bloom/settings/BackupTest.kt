@@ -11,7 +11,7 @@ import java.time.LocalDate
 class BackupTest {
     private val today = LocalDate.of(2026, 10, 3)
     private val settings = Settings(
-        onboarded = true, palette = "sky", voice = "nicole", showDots = false, reminderOn = true,
+        onboarded = true, palette = "sky", voice = "nicole", weekView = WeekView.Lights, reminderOn = true,
         reminderMinutes = 7 * 60 + 15, reminderDays = setOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY),
         quietMode = false, keepScreenOn = false, voiceVolume = 0.6f, gongVolume = 0.4f, holdSeconds = 45,
         vibration = true, skippedSteps = setOf("autogenic/heart", "morning/yoga"),
@@ -49,6 +49,22 @@ class BackupTest {
         assertEquals(setOf(LocalDate.of(2026, 9, 30).toEpochDay()), back.settings.doneDays)
         assertTrue(back.settings.onboarded)
         assertNull(back.grow)
+    }
+
+    @Test
+    fun theOldSwitchForTheWeekDotsIsUnderstood() {
+        fun week(settings: String) = Backup.decode("""{"app":"bloom","settings":{$settings}}""")!!.settings.weekView
+        assertEquals(WeekView.Lights, week(""""showDots":true"""))
+        assertEquals(WeekView.Hidden, week(""""showDots":false"""))
+        assertEquals(WeekView.Sentence, week(""""palette":"rose""""))
+        assertEquals(WeekView.Sentence, week(""""weekView":"sentence","showDots":true"""))
+        assertEquals(WeekView.Hidden, week(""""weekView":"something new","showDots":false"""))
+    }
+
+    @Test
+    fun anOlderBloomFindsItsSwitchInTheFile() {
+        assertTrue(Backup.encode(settings, null, today).contains("\"showDots\": true"))
+        assertTrue(Backup.encode(settings.copy(weekView = WeekView.Hidden), null, today).contains("\"showDots\": false"))
     }
 
     @Test

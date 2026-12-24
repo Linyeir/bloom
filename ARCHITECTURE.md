@@ -43,8 +43,10 @@ All code is under `app/src/main/java/net/linyeir/bloom/`.
 | `audio` | `VoicePlayer` queues and plays the voice lines from the assets. `ToneSynth` synthesises the gong and the countdown tick | no |
 | `settings` | `Settings` (one immutable data class), `SettingsRepository` (DataStore), `WeekDots`, `Backup` (JSON export and import) | `Settings`, `WeekDots`, `Backup` yes |
 | `reminder` | `ReminderScheduler` sets the next alarm, `ReminderReceiver` shows the notification and reschedules, `ReminderTime` computes the next time | `ReminderTime` yes |
+| `ui` | `Phrases` builds the little sentences (lists, done days, time left in words) | **yes** |
+| `ui.scene` | `Scene` draws sky, sun, horizon, water and glints behind every screen. `Figure` holds the drawn poses as vector paths | no |
 | `ui.screens` | One file per screen or flow, plus shared pieces in `Components.kt` | no |
-| `ui.theme` | The three palettes, the fonts and `BloomTheme` | no |
+| `ui.theme` | The three palettes, the font and `BloomTheme` | palettes yes |
 
 The Android-free parts are exactly the parts with unit tests. Keep new logic there when you can.
 
@@ -98,7 +100,13 @@ There is no Navigation library. `MainActivity.BloomContent` chooses the screen f
 
 The back button during a session means "end". Screens take plain values and lambdas, not the container, except where they need several services (onboarding and settings).
 
-`BloomTheme` provides the chosen `BloomPalette` through a `CompositionLocal`. Use the palette's named tones (`bg`, `ink`, `t1` to `t3`, `strong` and so on), not Material colours. Fraunces is for headings, Nunito for body text, and both are variable fonts in `res/font/`. The design target for every screen is in `design/mockup/`.
+Almost every screen is a `Scene`: a sky (`palette.dawn`, `day` or `dusk`), a horizon, content above it and content on the water below. Positions are given in a 390 × 844 frame. Heights scale with the phone, circles keep their shape. `skyFor(programId)` picks the light.
+
+`BloomTheme` provides the chosen `BloomPalette` through a `CompositionLocal`. Use the palette's named tones (`ink`, `water`, `light`, `onWater`, `soft` and so on), not Material colours. Shared controls take their colours from `LocalTones` (`OnWater` or `OnGround`), so the same switch or slider works on the water and in the settings. `PaletteContrastTest` checks every text and ground pair, add new pairs there.
+
+`Sentence` draws the large text. Words in `[square brackets]` in `strings.xml` become underlined and tappable, and the text shrinks until it fits. The font is Alegreya Sans in three weights in `res/font/`. The current look is in `design/app-screens.png`.
+
+An exercise shows a figure when `Pose.of(stepId)` knows a drawing for it, otherwise the sun breathes.
 
 ## Reminder
 
@@ -125,7 +133,8 @@ These are the decisions a new developer is most likely to question. Each one was
 | **Ending after the halfway point still counts the day** | Kind rather than strict, in line with the tone rules | `COUNTS_FROM = 0.5f` in `SessionController` |
 | **No streaks, no missed-day counts, no nagging** | The app is written with people with demand avoidance (PDA) in mind. See `PLAN.md` section 2 | Applies to every string, notification and voice line. Only one reminder, never a second |
 | **Internal ids `morning` and `autogenic`** although the app says Wake and Settle | The programs were renamed late, and the ids are part of stored settings (`skippedSteps`) and backups | Never rename program or step ids. Change titles in the YAML instead |
-| **Portrait only, light only** | A calm, fixed layout that works with the phone on the floor | `screenOrientation="portrait"` in the manifest. No dark palette |
+| **Portrait only, no dark theme** | A calm, fixed layout that works with the phone on the floor. How light a screen is follows the program, not the system | `screenOrientation="portrait"` in the manifest. The meditation and Settle are always dark, everything else has its own light |
+| **`showDots` is still written to backups** next to `weekView` | An older Bloom can read a newer backup file | `WeekView.of` translates the old switch: on becomes lights, off becomes hidden, missing becomes the sentence |
 | **Distribution through Forgejo and Obtainium** | Self-hosted, no store account. F-Droid stays possible because there are no proprietary dependencies | `tools/release.sh` builds, tags and uploads. Debug builds use the `.debug` suffix and can be installed next to a release |
 
 ### About the "Q" numbers in comments
@@ -150,6 +159,6 @@ Many comments cite numbers such as `(Q37)` or `(Q62: no DI framework)`. They ref
 
 ## Testing
 
-- **Unit tests** (`app/src/test/`, 47 tests, plain JUnit 4): the engine, `PlanBuilder`, the Grow planner and plan builder, week dots, reminder times, the fun fact picker and backup parsing. Run them with `./gradlew testDebugUnitTest` or as part of `tools/build_apk.sh`.
+- **Unit tests** (`app/src/test/`, 60 tests, plain JUnit 4): the engine, `PlanBuilder`, the Grow planner and plan builder, week dots, on-screen sentences, palette contrast, reminder times, the fun fact picker and backup parsing. Run them with `./gradlew testDebugUnitTest` or as part of `tools/build_apk.sh`.
 - **No instrumented or UI tests yet.** Screens, the service, quiet mode, volume handling and the reminder are tested by hand on a phone. The manual checklist is in `TODO.md`. Espresso or Compose UI tests are an open item there too.
 - **No CI yet.** Forgejo Actions could run `./gradlew testDebugUnitTest assembleDebug` on every push.

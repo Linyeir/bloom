@@ -1,5 +1,7 @@
 # Bloom · Mockups
 
+> **This is the first design, from October 2026.** The app has looked different since December: sky, sun and water instead of cards on beige. See `../app-screens.png` for the current screens and `PLAN.md` section 6 for the idea. This folder stays as a reference for the flows, the figure style and the icon.
+
 Every screen of Bloom was designed as a clickable mockup in a Claude design canvas ("Morning App Mockup"). This folder is an export of that canvas from 3 October 2026, so the design is available without access to it.
 
 ![All phone screens](overview.png)
@@ -29,12 +31,7 @@ The images are what to look at. The sources are for exact values: colours, spaci
 
 ## Mockup and app
 
-The mockup is the target. Grow, the Settle look (circle colour per formula, progress marks) and the fun facts on the done screen are built. Still missing in the app:
-
-- Figures. The app shows a breathing circle wherever the mockup shows a figure.
-- The app icon following the chosen palette. The app always uses the lavender icon.
-
-Where the mockup and `PLAN.md` disagree, `PLAN.md` wins.
+The mockup is no longer the target for colours, fonts and layout. Where the mockup and `PLAN.md` disagree, `PLAN.md` wins. Still open from it: figures for most exercises, and an app icon that follows the chosen palette.
 
 ## Opening the sources
 

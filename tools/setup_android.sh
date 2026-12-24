@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup for building Bloom, without Android Studio and without root.
 # Installs into ~/.local/share/bloom-toolchain: JDK 21, the Android SDK (platform 36) and Gradle.
-# Also downloads the fonts (Fraunces, Nunito; OFL) and creates the Gradle wrapper.
+# Also creates the Gradle wrapper.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TC="${BLOOM_TOOLCHAIN:-$HOME/.local/share/bloom-toolchain}"
@@ -41,13 +41,7 @@ if [ ! -x "$TC/gradle/bin/gradle" ]; then
   unzip -q "$TC/gradle.zip" -d "$TC" && rm -rf "$TC/gradle" && mv "$TC/gradle-$GRADLE_VERSION" "$TC/gradle" && rm "$TC/gradle.zip"
 fi
 
-# 4. Fonts (Google Fonts, SIL Open Font License)
-FONTS="$ROOT/app/src/main/res/font"
-mkdir -p "$FONTS"
-[ -f "$FONTS/fraunces.ttf" ] || fetch "https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf" "$FONTS/fraunces.ttf"
-[ -f "$FONTS/nunito.ttf" ] || fetch "https://github.com/google/fonts/raw/main/ofl/nunito/Nunito%5Bwght%5D.ttf" "$FONTS/nunito.ttf"
-
-# 5. Project configuration
+# 4. Project configuration
 echo "sdk.dir=$ANDROID_HOME" > "$ROOT/local.properties"
 cat > "$ROOT/tools/android-env.sh" <<ENV
 # Load with 'source tools/android-env.sh'

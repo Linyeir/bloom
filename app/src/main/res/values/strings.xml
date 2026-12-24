@@ -1,28 +1,69 @@
 <resources>
     <string name="app_name">Bloom</string>
-    <string name="good_morning">Good morning</string>
     <string name="begin">Begin</string>
-    <string name="todays_practice">Today\'s practice</string>
     <string name="this_week">This week</string>
-    <string name="up_next">Up next</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="previous_step">Previous step</string>
     <string name="next_step">Next step</string>
     <string name="end_session">End session</string>
     <string name="finish_early">Finish early</string>
-    <string name="next_formula">Next formula</string>
     <string name="finish_early_settle">Finishing early still ends with coming back.</string>
-    <string name="breathe">Breathe</string>
-    <string name="stillness">Stillness</string>
     <string name="tap_for_controls">Tap anywhere for controls</string>
     <string name="lovely">Lovely.</string>
-    <string name="showed_up">You showed up for yourself this morning.</string>
-    <string name="did_you_know">Did you know?</string>
     <string name="back_home">Back home</string>
     <string name="back">Back</string>
-    <string name="minutes_short">%1$d min</string>
-    <string name="weekday_morning">%1$s morning</string>
+
+    <!-- The start screen. Words in [brackets] can be tapped: first the practice, then its length. %1$s is the greeting. -->
+    <string name="hello_morning">Good morning.</string>
+    <string name="hello_you">Hello, you.</string>
+    <string name="start_wake">%1$s If it feels good today, let’s [wake up] slowly, for [%2$d minutes].</string>
+    <string name="start_move">%1$s If it feels good today, let’s [move] a little, for %2$d minutes.</string>
+    <string name="start_settle">Hello, you. Whenever you like, let’s [settle down] for %1$d minutes.</string>
+    <string name="start_settle_note">Lie down or sit comfortably. The rest comes by itself.</string>
+    <string name="start_grow">%1$s If it feels good today, let’s [grow] a little.</string>
+    <string name="start_grow_first">%1$s If you like, let’s [grow] a little over the next six weeks.</string>
+    <string name="start_grow_session">%1$s If it feels good today, let’s [grow] a little. It’s week %2$d, day %3$d.</string>
+    <string name="start_grow_check_in">%1$s If it feels good today, let’s [grow] a little, with a check-in.</string>
+    <string name="start_grow_finished">%1$s Your six weeks are complete. Shall we [grow] on?</string>
+    <string name="grow_note_first">Pick three exercises to begin, whenever you like.</string>
+    <string name="grow_note_minutes">%1$s, about %2$d minutes.</string>
+    <string name="grow_note_finished">Another round, or new exercises.</string>
+    <string name="maybe_later">Maybe later</string>
+    <string name="later">Okay. Bloom is here whenever you like.</string>
+    <string name="tap_to_come_back">Tap anywhere to come back</string>
+    <string name="today">today</string>
+    <string name="week_sentence">You were here on %1$s.</string>
+    <string name="week_only_today">You were here today.</string>
+    <string name="choose_program">Today, let’s …</string>
+    <string name="menu_wake">wake up slowly</string>
+    <string name="menu_move">move a little</string>
+    <string name="menu_grow">grow stronger</string>
+    <string name="menu_settle">settle down</string>
+    <string name="choose_length">We could take …</string>
+    <string name="about_minutes">about %1$d minutes</string>
+    <string name="length_standard">Qigong, stretches and stillness</string>
+    <string name="length_long">All of that, with morning yoga</string>
+
+    <!-- During a session. The next step follows in lower case: "Under a minute, then circle arms." -->
+    <string name="time_then_next">%1$s, then %2$s.</string>
+    <string name="left_breaths">A few more breaths</string>
+    <string name="left_under_a_minute">Under a minute</string>
+    <string name="left_about_a_minute">About a minute</string>
+    <string name="left_minutes">About %1$d minutes</string>
+    <string name="then_next">Then %1$s.</string>
+    <string name="then_we_breathe">Then we breathe.</string>
+    <string name="breather">Breathe. Next up, %1$s.</string>
+    <string name="skip_breather">Skip breather</string>
+    <string name="get_ready">Get ready. First up, %1$s.</string>
+    <string name="start_now">Start now</string>
+    <string name="back_lead">Slowly, we come back.</string>
+    <string name="back_fists">Make fists, and bend your arms firmly.</string>
+    <string name="back_breath">Breathe in deeply.</string>
+    <string name="back_eyes">And open your eyes.</string>
+    <string name="done_morning">Lovely. That was your morning. The rest of the day can take its time.</string>
+    <string name="done_day">Lovely. That was your moment. The rest of the day can take its time.</string>
+    <string name="done_evening">Lovely. That was your moment. The evening can take its time.</string>
 
     <!-- After a break (Q33). Only add lines in this tone, never mention missed days. -->
     <string-array name="fresh_start">
@@ -32,24 +73,29 @@
     <!-- Onboarding (Q39, Q57) -->
     <string name="skip">Skip</string>
     <string name="onb_step">Step %1$d of %2$d</string>
-    <string name="onb_welcome">Wake up in your body before the day asks anything of you. Looser shoulders, a softer back, a calmer mind, and half an hour that belongs only to you.</string>
-    <string name="onb_lets_go">Let\'s go</string>
+    <string name="onb_welcome_title">Wake up in your body before the day asks anything of you.</string>
+    <string name="onb_welcome">Looser shoulders, a softer back, a calmer mind, and half an hour that belongs only to you.</string>
+    <string name="onb_lets_go">Let’s go</string>
     <string name="onb_next">Next</string>
-    <string name="onb_palette_title">Pick your colours</string>
-    <string name="onb_palette_text">Everything in Bloom follows this palette, the icon too.</string>
-    <string name="onb_dots_title">Your week, as little dots</string>
-    <string name="onb_dots_yes">I like dots</string>
-    <string name="onb_dots_no">Keep it simple</string>
-    <string name="onb_hello_title">A morning hello?</string>
-    <string name="onb_hello_text">One quiet notification on the days you choose.</string>
+    <string name="onb_palette_title">Which morning is yours?</string>
+    <string name="onb_palette_text">Everything in Bloom follows this sky.</string>
+    <string name="onb_week_title">Your week, how would you like to see it?</string>
+    <string name="week_as_sentence">In a sentence</string>
+    <string name="week_as_sentence_note">You were here on Monday and Tuesday.</string>
+    <string name="week_as_lights">As little lights</string>
+    <string name="week_as_lights_note">One glint on the water for each day.</string>
+    <string name="week_hidden">Not at all</string>
+    <string name="week_hidden_note">Bloom keeps it simple.</string>
+    <string name="onb_hello_title">Shall Bloom say hello at [%1$s]?</string>
+    <string name="onb_hello_text">One quiet notification on the days you choose, without a sound.</string>
     <string name="onb_allow">Allow</string>
-    <string name="onb_quiet_title">Quiet while you practise</string>
-    <string name="onb_quiet_text">Calls, messages and alarms can wait while you practise. Afterwards everything goes back to how it was. Android asks you once to allow this.</string>
+    <string name="onb_quiet_title">The world can wait while you practise.</string>
+    <string name="onb_quiet_text">Calls, messages and alarms stay quiet. Afterwards everything goes back to how it was. Android asks you once to allow this.</string>
     <string name="onb_open_settings">Open settings</string>
-    <string name="onb_voice_title">Pick a voice</string>
-    <string name="onb_voice_text">You can change this anytime in settings. Both say the same lines.</string>
-    <string name="onb_volume_title">A comfy volume</string>
-    <string name="onb_volume_text">This is the voice that guides you. Bloom remembers the volume and sets it for you each morning.</string>
+    <string name="onb_voice_title">Who would you like to listen to?</string>
+    <string name="onb_voice_text">Both say the same lines.</string>
+    <string name="onb_volume_title">And a comfy volume.</string>
+    <string name="onb_volume_text">Bloom remembers it and sets it for you each morning.</string>
     <string name="onb_done">Done</string>
     <string name="voice">Voice</string>
     <string name="gong">Gong</string>
@@ -59,18 +105,33 @@
     <string name="stop_sample">Stop %1$s sample</string>
     <string name="voice_bella">Bella</string>
     <string name="voice_nicole">Nicole</string>
+    <string name="voice_guides_you">guides you</string>
 
     <!-- Settings -->
     <string name="settings">Settings</string>
-    <string name="morning_reminder">Morning reminder</string>
-    <string name="time">Time</string>
+    <string name="settings_title">Make it yours</string>
+    <string name="settings_hello">Morning hello</string>
+    <string name="settings_session">While you practise</string>
+    <string name="settings_sound">Voice and gong</string>
+    <string name="settings_sky">Your sky</string>
+    <string name="settings_week">Your week</string>
+    <string name="week_shown_sentence">Shown [in a sentence].</string>
+    <string name="week_shown_lights">Shown [as little lights].</string>
+    <string name="week_shown_hidden">[Not shown].</string>
+    <string name="settings_wake">Wake, step by step</string>
+    <string name="settings_settle">Settle, step by step</string>
+    <string name="minutes_together">%1$d minutes together</string>
+    <string name="reminder_when">At [%1$s], on these days:</string>
+    <string name="time_title">When shall Bloom say hello?</string>
+    <string name="time_keep">Keep as it was</string>
+    <string name="morning_reminder">Say hello in the morning</string>
     <string name="hours">Hours</string>
     <string name="minutes">Minutes</string>
-    <string name="cancel">Cancel</string>
     <string name="done">Done</string>
-    <string name="quiet_mode">Quiet while you practise</string>
+    <string name="quiet_mode">Quiet mode</string>
+    <string name="quiet_note">Calls, messages and alarms wait.</string>
     <string name="quiet_needs_access">Android asks once to allow this.</string>
-    <string name="keep_screen_on">Keep screen on</string>
+    <string name="keep_screen_on">Keep the screen on</string>
     <string name="voice_volume">Voice volume</string>
     <string name="gong_volume">Gong volume</string>
     <string name="vibrate_with_gong">Vibrate with the gong</string>
@@ -78,11 +139,6 @@
     <string name="seconds_short">%1$d s</string>
     <string name="less">Less</string>
     <string name="more">More</string>
-    <string name="colours">Colours</string>
-    <string name="week_dots">Week dots</string>
-    <string name="steps_in">Steps · %1$s</string>
-    <string name="autogenic">Settle · autogenic training</string>
-    <string name="together">Together</string>
 
     <!-- Notifications (Q55, tone rules in PLAN.md section 2) -->
     <string name="channel_reminder">Morning hello</string>
@@ -99,58 +155,71 @@
     </string-array>
 
     <!-- Grow. Texts from the mockups, feedback lines come from grow.yaml -->
-    <string name="grow_about_minutes">~%1$d min</string>
-    <string name="grow_card_pick_title">Six weeks</string>
-    <string name="grow_card_pick_text">Pick three exercises to begin, whenever you like</string>
-    <string name="grow_card_finished_title">Six weeks done</string>
-    <string name="grow_card_finished_text">Another round, or new exercises</string>
-    <string name="grow_pick_overline">Grow · 6 weeks</string>
-    <string name="grow_pick_title">Pick your three</string>
-    <string name="grow_pick_text">One for legs, one for core, one for arms. They take turns, so each one rests while the others work.</string>
-    <string name="grow_legs">Legs</string>
-    <string name="grow_core">Core</string>
-    <string name="grow_arms">Arms</string>
-    <string name="grow_pick_note">Pull-ups need a bar. Plank and wall sit count seconds.</string>
-    <string name="grow_start_title">Your starting point</string>
+    <string name="grow_pick">For six weeks, let’s do [%1$s] for the legs, [%2$s] for the core and [%3$s] for the arms.</string>
+    <string name="grow_pick_text">They take turns, so each one rests while the others work.</string>
+    <string name="grow_for_legs">For the legs, we could do</string>
+    <string name="grow_for_core">For the core, we could do</string>
+    <string name="grow_for_arms">For the arms, we could do</string>
+    <string name="grow_note_legs">Wall sit counts seconds.</string>
+    <string name="grow_note_core">Plank counts seconds.</string>
+    <string name="grow_note_arms">Pull-ups need a bar.</string>
     <string name="grow_start_text">How many clean reps in a row feel good today? A guess is fine.</string>
     <string name="grow_reps_in_a_row">reps in a row</string>
     <string name="grow_seconds_in_one_go">seconds in one go</string>
     <string name="grow_start_week_one">Start week 1</string>
-    <string name="grow_week_day">Week %1$d · Day %2$d</string>
+    <string name="grow_week_day">Week %1$d, day %2$d</string>
     <string name="grow_check_in">Check-in</string>
-    <string name="grow_round">Round %1$d / %2$d</string>
-    <string name="grow_take_your_time">Take your time</string>
-    <string name="grow_last_round">Last round · as many as feel good</string>
-    <string name="grow_test_reps">As many clean reps as feel good</string>
-    <string name="grow_test_seconds">As long as feels good</string>
-    <string name="grow_reps">reps</string>
-    <string name="grow_seconds">seconds</string>
+    <string name="grow_round">%1$s round of %2$s</string>
+    <string name="grow_round_numbers">Round %1$d of %2$d</string>
+    <string name="grow_test_of">%1$d of %2$d</string>
+    <string-array name="ordinals">
+        <item>First</item>
+        <item>Second</item>
+        <item>Third</item>
+        <item>Fourth</item>
+        <item>Fifth</item>
+    </string-array>
+    <string-array name="numbers">
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+    </string-array>
+    <!-- Below a large number: "14", then "lunges. Take your time." -->
+    <string name="grow_set_reps">%1$s. Take your time.</string>
+    <string name="grow_set_seconds">seconds of %1$s. Take your time.</string>
+    <string name="grow_last_reps">%1$s, or as many as feel good.</string>
+    <string name="grow_last_seconds">seconds of %1$s, or as long as feels good.</string>
+    <string name="grow_last_round">Last round</string>
+    <string name="grow_test_reps">%1$s, as many clean ones as feel good.</string>
+    <string name="grow_test_seconds">seconds of %1$s, as long as feels good.</string>
     <string name="grow_less">One less, %1$s</string>
     <string name="grow_more">One more, %1$s</string>
     <string name="grow_timer_start">Start</string>
     <string name="grow_timer_stop">Stop</string>
     <string name="grow_timer_again">Again</string>
-    <string name="grow_switch">Switch</string>
-    <string name="grow_next">Next</string>
-    <string name="grow_one_rep">1 rep</string>
-    <string name="grow_n_reps">%1$d reps</string>
-    <string name="grow_n_seconds">%1$d seconds</string>
+    <string name="grow_switch">Switch. Next, %1$s.</string>
+    <string name="grow_switch_reps">Switch. Next, %1$d %2$s.</string>
+    <string name="grow_switch_seconds">Switch. Next, %1$d seconds of %2$s.</string>
+    <string name="grow_switch_one">Switch. Next, %1$s, just one.</string>
     <string name="grow_ready">Ready</string>
-    <string name="grow_nicely_done">Nicely done.</string>
-    <string name="grow_how_did_it_feel">How did today feel?</string>
+    <string name="grow_feedback">Nicely done. How did today feel?</string>
+    <string name="grow_from_to">%1$s, from %2$d to %3$d</string>
     <string name="grow_easy">Easy</string>
     <string name="grow_just_right">Just right</string>
     <string name="grow_tough">Tough</string>
     <string name="grow_continue">Continue</string>
-    <string name="grow_check_in_text">The next weeks are tuned to your new numbers.</string>
-    <string name="grow_six_weeks">Six weeks.</string>
-    <string name="grow_look_how_far">Look how far you\'ve come.</string>
+    <string name="grow_check_in_text">Lovely. The next weeks are tuned to your new numbers.</string>
+    <string name="grow_six_weeks">Six weeks. Look how far you’ve come.</string>
     <string name="grow_new_exercises">New exercises</string>
     <string name="grow_another_round">Another round</string>
 
     <!-- Settings: Grow and About -->
     <string name="settings_grow">Grow</string>
     <string name="grow_settings_none">Not started yet.</string>
+    <string name="grow_settings_where">%1$s, with %2$s.</string>
+    <string name="grow_settings_finished">Six weeks done</string>
     <string name="grow_settings_start">Pick your three</string>
     <string name="grow_settings_pick">Pick new exercises</string>
     <string name="grow_settings_pick_hint">Starts six new weeks from a new starting point. Nothing changes until you tap “Start week 1”.</string>
@@ -162,13 +231,13 @@
     <string name="backup_keep">Keep mine</string>
     <string name="backup_replace">Replace</string>
     <string name="backup_saved">Saved.</string>
-    <string name="backup_save_failed">That didn\'t work. Another folder might.</string>
+    <string name="backup_save_failed">That didn’t work. Another folder might.</string>
     <string name="backup_restored">Restored.</string>
-    <string name="backup_not_bloom">That file isn\'t a Bloom backup.</string>
+    <string name="backup_not_bloom">That file isn’t a Bloom backup.</string>
     <string name="about_title">About Bloom</string>
     <string name="about_version">Version %1$s. Free software under the GNU General Public License 3.0.</string>
-    <string name="about_fonts">Fonts: Fraunces and Nunito, under the SIL Open Font License.</string>
-    <string name="about_voices">Voices: made with Chatterbox (MIT) from the synthetic Kokoro voices af_bella and af_nicole (Apache 2.0). No real person\'s voice is used.</string>
+    <string name="about_fonts">Font: Alegreya Sans, under the SIL Open Font License.</string>
+    <string name="about_voices">Voices: made with Chatterbox (MIT) from the synthetic Kokoro voices af_bella and af_nicole (Apache 2.0). No real person’s voice is used.</string>
     <string name="about_routines">Wake retells routines by Qigong Meditation, MovementbyDavid, SarahBethYoga and Dr. K (HealthyGamerGG) in its own words. Move follows Klika and Jordan (2013), Settle follows J. H. Schultz.</string>
     <string name="about_source_code">Source code</string>
 </resources>
