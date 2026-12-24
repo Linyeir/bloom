@@ -317,7 +317,7 @@ private fun AboutBloom() {
     }
 }
 
-private const val SOURCE_URL = "https://forge.linyeir.net/lukasdohn/Bloom"
+private const val SOURCE_URL = "https://github.com/Linyeir/bloom"
 
 /** Settle formulas that can be left out: heartbeat (Q95) and forehead, for example with migraine (Q98). */
 private val SETTLE_OPTIONAL = setOf("heart", "forehead")
