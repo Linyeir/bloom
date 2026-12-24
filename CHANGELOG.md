@@ -4,6 +4,8 @@ What changed in Bloom, newest first. Add a line under "Unreleased" with every ch
 
 ## Unreleased
 
+## 0.2.0 (2026-12-24)
+
 Bloom has a new look. Every screen is now the same quiet place: a sky, a sun and still water.
 
 - The light follows what you do: dawn for Wake, a clear morning for Move and Grow, dusk for Settle. For everything with closed eyes the screen goes dark.
