@@ -1,0 +1,139 @@
+# Publishes a release for every push to the branch `release`, usually a merged pull request from main.
+#
+# tools/version.py picks the version and turns the "Unreleased" section of CHANGELOG.md into the release notes.
+# Only when the tests and the build have passed, tools/publish_release.sh commits both, sets the tag, publishes the
+# release and brings the commit back to main and release. (Pushes made with the workflow's own token start no new run.)
+# Needs the secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD, see tools/setup_signing.sh.
+name: Release
+
+on:
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Version and changelog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+      version: ${{ steps.version.outputs.version }}
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      # The tip of the branch, not the pushed commit: a run that had to wait then includes the release before it.
+      - uses: actions/checkout@v7
+        with:
+          ref: release
+          fetch-depth: 0
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: The signing key is set up
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD are missing. Run tools/setup_signing.sh once."
+            exit 1
+          fi
+      - id: version
+        run: python3 tools/version.py prepare >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: version-files
+          path: |
+            CHANGELOG.md
+            app/build.gradle.kts
+          if-no-files-found: error
+          retention-days: 7
+
+  tests:
+    name: Unit tests
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew testDebugUnitTest
+
+  build:
+    name: Signed APK
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CODE: ${{ needs.prepare.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          name: version-files
+      - name: Unpack the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bloom-release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/bloom-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=bloom"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+      - run: ./gradlew assembleRelease
+      - name: Remove the signing key
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/bloom-release.jks"
+      - name: Check the APK and collect the files
+        run: tools/collect_release.sh "$VERSION" "$CODE"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: GitHub release
+    needs: [prepare, tests, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: version-files
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: dist
+      - run: tools/publish_release.sh "$VERSION"

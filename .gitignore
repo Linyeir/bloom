@@ -37,5 +37,5 @@ CLAUDE.md
 # Claude's check without Gradle (see tools/offline-check/README.md), local only
 tools/offline-check/
 
-# Release APKs written by tools/release.sh
+# Release files written by tools/collect_release.sh
 dist/

@@ -8,7 +8,6 @@ Last updated 24 December 2026. New to the project? Read `HANDOVER.md` first, it 
 
 ## Next up
 
-- [ ] **Push.** Make sure the forge has the latest `main` (on 10 November the commit `98f146c` was only local).
 - [ ] **Check the fixes from the first phone test.** The debug APK builds and the unit tests pass. Run `tools/build_apk.sh --install` and check:
   - [ ] The reminder time opens its own screen with two wheels, in onboarding step 4 and in the settings.
   - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, switches, the two halves of the sun and the session controls.
@@ -65,15 +64,8 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 - [ ] **Figures.** The refined style I is drawn (`design/figure/`), and its two poses are in the app. Next: split it into puppet parts with joints, then define two to four poses per exercise (about 16 for Wake, 12 for Move, 13 for Grow). Until then the other exercises show the breathing sun.
 - [ ] **Icon follows the palette.** Three icon variants through activity aliases.
 
-## Tooling
-
-- [ ] CI on Forgejo Actions: run `./gradlew testDebugUnitTest assembleDebug` on every push.
-
 ## Release
 
-- [ ] Create a signing key (`keystore.properties`, stays on the PC).
-- [ ] Create a Forgejo token with repository read and write access and save it in `~/.config/bloom/forgejo-token`.
-- [ ] First release with `tools/release.sh 0.1.0` (try `--dry-run` first).
 - [ ] Set up Obtainium.
 
 ## Later, maybe

@@ -6,7 +6,7 @@ Last updated 24 December 2026. This document describes what Bloom is and why it 
 
 Bloom is an Android app that guides you through a calm morning routine. It replaces four YouTube videos (Qigong, five stretches, morning yoga and the Kaya Sthairyam meditation) with its own guided sequence of timers, spoken cues and a gong. Three more modes were added later, so Bloom now has four programs: Wake, Move, Grow and Settle.
 
-Bloom is built for Linyeir first. The target device is a Fairphone 6 running /e/OS 4.2 (Android 16) with microG, so nothing may depend on Google services. The app is distributed through a self-hosted Forgejo instance and Obtainium, possibly F-Droid later. All data stays on the device.
+Bloom is built for Linyeir first. The target device is a Fairphone 6 running /e/OS 4.2 (Android 16) with microG, so nothing may depend on Google services. The app is distributed through GitHub releases and Obtainium, possibly F-Droid later. All data stays on the device.
 
 ## 2. Tone and language
 
@@ -126,8 +126,8 @@ The app synthesises the gong and countdown tones in code, so there are no sound 
 - **Storage.** Jetpack DataStore on the device, no cloud backup. A backup is one readable JSON file (done days as dates) that the user saves and opens through the system file picker. Missing fields keep their defaults, values out of range are brought back into range, so an older or hand-edited file cannot break the app.
 - **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
 - **Tests.** Unit tests for the engine, the planners, the week, on-screen sentences, colour contrast, reminder times, fun facts and backup. The UI is tested by hand on the Fairphone.
-- **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. The signing key stays on the PC. Forgejo Actions might take over later.
-- **Releases.** `tools/release.sh X.Y.Z` raises the version, builds the signed APK, tags `vX.Y.Z`, pushes and uploads the APK as a Forgejo release, which Obtainium picks up. `--dry-run` shows what would happen. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
+- **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. GitHub Actions tests and builds every push to `main` and every pull request.
+- **Releases.** A merge from `main` into the branch `release` starts GitHub Actions, which raises the version, closes the changelog section, builds the signed APK, tags `vX.Y.Z` and publishes the release, which Obtainium picks up. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
 
 ## Appendix A. Where the Wake exercises come from
 

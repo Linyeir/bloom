@@ -19,14 +19,14 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | App code | About 5,800 lines of Kotlin. All four programs run on the engine, with background session, quiet mode, volume handling, reminder, onboarding, settings (with Grow, backup and About), fun facts on the done screen. All screens got a new look in December: sky, sun and water instead of cards on beige (`PLAN.md` section 6) |
 | Builds | **The debug APK builds and all 60 unit tests pass** with Gradle (checked on 24 December 2026). Everything since 3 October (Grow, fun facts, backup, the new look, the fixes from the first phone test) compiles against the real libraries but has **not run on a phone yet** |
 | Phone test | One test on the Fairphone on 3 October, before Grow and the later features. Works: the session with a locked screen, quiet mode, volume set and restore, onboarding with both permissions. Not checked yet: lock screen and headphone controls, the reminder, the countdown cuts, and everything listed under "Next up" in `TODO.md` |
-| Tests | 60 unit tests in `app/src/test/`: engine, plan builder, week dots, on-screen sentences, palette contrast, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup. No UI or instrumented tests, no CI |
+| Tests | 60 unit tests in `app/src/test/`: engine, plan builder, week dots, on-screen sentences, palette contrast, reminder times, Grow (progression, adaptation, check-ins, session plans), fun facts and backup. No UI or instrumented tests. GitHub Actions runs them on every push to `main` and every pull request |
 | Design | The current screens are in `design/app-screens.png`. `design/mockup/` shows the first design from October |
 | Figures | Style and two reference poses are drawn in `design/figure/` and stand in the app (Stretching Palms and lunges). The puppet is not built yet, every other exercise shows the breathing sun |
-| Release | `tools/release.sh` is written and was tried against a stand-in server. Missing: the signing key, a Forgejo token, the Obtainium entry. No release has been published |
+| Release | A push to the branch `release` builds, signs and publishes through GitHub Actions. 0.1.0 was the first release (24 December 2026). Missing: the Obtainium entry |
 
 ## First steps for a new team
 
-1. **Get it building.** Run `tools/setup_android.sh` once, then `tools/build_apk.sh`. If the forge is behind your local `main`, push first.
+1. **Get it building.** Run `tools/setup_android.sh` once, then `tools/build_apk.sh`. If GitHub is behind your local `main`, push first.
 2. **Put it on a phone.** `tools/build_apk.sh --install`, then work through "Next up" and "Still to check on the phone" in `TODO.md`. Grow, the newer settings and the done screen have never been seen on a device.
 3. **Try Grow for real.** A first session, a check-in and the end of a cycle. The checklist is in `TODO.md`.
 4. **Then the figures** (large), the palette icon and the release setup. Details are in `TODO.md`.
@@ -43,12 +43,12 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 | `content/drafts/` | yes | Short notes per program: what changed after the takes were chosen and why some lines are worded as they are. New lines are drafted here first |
 | `content/audio/lines.json` | yes | Catalogue of every spoken line (key, text, mood, where it is used), written by the generator |
 | `content/audio/selection.json`, `trims.json`, `notes.json` | yes | Choices from the review page: chosen take per line and voice, trims, notes |
-| `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `release.sh` (version, signed APK, tag, Forgejo release), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
+| `tools/` | yes | `setup_android.sh`, `build_apk.sh` (content, unit tests, APK), `version.py`, `collect_release.sh` and `publish_release.sh` (steps of the release workflow), `setup_signing.sh` (signing key and GitHub secrets), `build_content.py`, `gong.py` (renders the app's gong as WAV for listening), and the voice pipeline in `tools/tts/` |
 | `design/` | yes | App icon in three palettes (`icon/`), figure style (`figure/`), the current screens (`app-screens.png`), first mockups (`mockup/`, see its README) |
 | `content/audio/raw/` | no | All raw takes (about 360 MB, WAV), only on the project owner's PC. Needed for new picks and trims, not for building |
 | `sources/` | no | Source video transcripts, videos, stills, and third-party stock images the figure style is based on. Never commit the stock images |
 | `docs/` | no | The private decision record from the planning phase (see below) |
-| `keystore.properties`, `*.jks` | no | The release signing key. Never commit it |
+| `keystore.properties`, `*.jks` | no | The release signing key, kept in `~/.config/bloom` and as GitHub secrets. Never commit it |
 
 **About the Q numbers.** Many code comments cite numbers such as "Q37". They refer to the original decision record from the planning phase, which is kept privately by the project owner. The comments say what each one is about, and the decisions that still matter are explained in `ARCHITECTURE.md` and `PLAN.md`. Ask the project owner if you need the background of a specific number. Do not add new ones.
 
@@ -57,7 +57,7 @@ Bloom is a calm Android app (Kotlin, Jetpack Compose) that guides a morning rout
 - **To build and test:** a Linux PC with `uv` and `ffmpeg`, and any Android 12+ phone with USB debugging. Android Studio works too but is not required. The real target is a Fairphone 6 with /e/OS and microG, so test on a phone without Google services if you can.
 - **To make new voice lines:** an NVIDIA GPU with CUDA 12.8 support (the takes so far were made on an RTX 5070 Ti). Without one, write the text and let the project owner generate and review the takes.
 - **For texts:** every line is reviewed before it goes into the YAML. Put drafts in `content/drafts/` and ask the project owner.
-- **To release:** a `keystore.properties` in the repository root with `storeFile`, `storePassword`, `keyAlias` and `keyPassword` (read by `app/build.gradle.kts`), and a Forgejo token with repository read and write access in `~/.config/bloom/forgejo-token` or `$FORGEJO_TOKEN`. Then `tools/release.sh X.Y.Z --dry-run`.
+- **To release:** run `tools/setup_signing.sh` once. It creates the key, `keystore.properties` for local release builds, and the GitHub secrets, and needs the GitHub CLI logged in (`gh auth login`). Back up `~/.config/bloom`: without that key phones reject every update. Then merge `main` into `release` on GitHub, see "Releasing" in `README.md`.
 
 ## How content becomes the app
 
@@ -86,4 +86,4 @@ Two tools exist for lines that keep coming out wrong:
 - **One weak voice take.** Nicole's "Your hips thank you." (Wake, Figure Four, key `393f1866305f`) kept splitting into two sentences. The chosen take is a shortened-pause version that is accepted but not great. See `TODO.md`.
 - **Raw takes exist once.** They are only on the project owner's PC. The app is safe because the Opus files are committed, but losing the raw takes means no more trims or new picks without regenerating.
 - **Grow's state is in its own DataStore** (`grow`). Clearing app data resets it, and so does removing an exercise from `grow.yaml` that someone has picked.
-- **No CI and no crash reporting** (on purpose, no Google services). Bugs only show up through manual testing.
+- **No crash reporting** (on purpose, no Google services). CI covers the unit tests and the build, other bugs only show up through manual testing.

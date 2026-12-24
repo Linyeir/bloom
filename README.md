@@ -30,7 +30,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 
 ## Status
 
-Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
+Bloom is in early development. The content and most of the app are written. Releases are published on [GitHub](https://github.com/Linyeir/bloom/releases) and can be installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
 
 ## Building from source
 
@@ -41,13 +41,18 @@ tools/setup_android.sh            # once
 tools/build_apk.sh                # translate content, run tests, build a debug APK
 tools/build_apk.sh --install      # also install it on a phone connected over USB
 tools/build_apk.sh --release      # signed release APK, needs keystore.properties
-tools/release.sh 0.2.0            # bump the version, build, tag, push and publish on Forgejo
 ```
 
-`tools/release.sh` needs a clean tree on `main`, `keystore.properties` and a Forgejo token in `~/.config/bloom/forgejo-token` (or `$FORGEJO_TOKEN`). Add `--dry-run` to see what it would do. Release notes come from `release-notes.md` if it exists, otherwise from the commit subjects since the last tag.
+## Releasing
+
+1. Write what is new under "Unreleased" in [`CHANGELOG.md`](CHANGELOG.md). If that section is empty, the commit subjects are used.
+2. Open a pull request [from `main` to `release`](https://github.com/Linyeir/bloom/compare/release...main) and merge it with a merge commit.
+
+GitHub Actions does the rest: it picks the version, runs the tests, builds and signs the APK, sets the tag, publishes the release and brings the new version and changelog back to `main`. The last number goes up by itself (0.1.0 → 0.1.1). For a bigger step, set `versionName` in `app/build.gradle.kts` on `main` first, for example to `0.2.0`. `python3 tools/version.py prepare --dry-run` shows the next version and its release notes.
+
+The signing key is needed once: `tools/setup_signing.sh` creates it and stores it as GitHub secrets.
 
 Requirements on the phone: Android 12 or newer.
-
 ## Making the voice
 
 All spoken lines are generated ahead of time with [Chatterbox](https://github.com/resemble-ai/chatterbox) on an NVIDIA GPU and shipped as small Opus files, so the app needs no network and no text-to-speech engine. The texts live in `content/programs/*.yaml`.
