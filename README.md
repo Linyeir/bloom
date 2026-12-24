@@ -30,7 +30,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 
 ## Status
 
-Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through [GitHub](https://github.com/Linyeir/bloom/releases) and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
+Bloom is in early development. The content and most of the app are written. Releases are published on [GitHub](https://github.com/Linyeir/bloom/releases) and can be installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
 
 ## Building from source
 
@@ -45,16 +45,14 @@ tools/build_apk.sh --release      # signed release APK, needs keystore.propertie
 
 ## Releasing
 
-```bash
-tools/setup_signing.sh            # once: create the signing key and store it as GitHub secrets
-tools/release.sh 0.2.0 --dry-run  # show the version and the release notes
-tools/release.sh 0.2.0            # set the version, push main and the release branch
-```
+1. Write what is new under "Unreleased" in [`CHANGELOG.md`](CHANGELOG.md). If that section is empty, the commit subjects are used.
+2. Open a pull request [from `main` to `release`](https://github.com/Linyeir/bloom/compare/release...main) and merge it with a merge commit.
 
-Every push to the branch `release` starts `.github/workflows/release.yml`. It checks the version and the changelog, runs the tests, builds the signed APK, sets the tag and publishes the release. The release notes are the "Unreleased" section of [`CHANGELOG.md`](CHANGELOG.md), so add a line there with every change people can notice. If a run fails, fix it on `main` and start again with `git push origin main:release`.
+GitHub Actions does the rest: it picks the version, runs the tests, builds and signs the APK, sets the tag, publishes the release and brings the new version and changelog back to `main`. The last number goes up by itself (0.1.0 → 0.1.1). For a bigger step, set `versionName` in `app/build.gradle.kts` on `main` first, for example to `0.2.0`. `python3 tools/version.py prepare --dry-run` shows the next version and its release notes.
+
+The signing key is needed once: `tools/setup_signing.sh` creates it and stores it as GitHub secrets.
 
 Requirements on the phone: Android 12 or newer.
-
 ## Making the voice
 
 All spoken lines are generated ahead of time with [Chatterbox](https://github.com/resemble-ai/chatterbox) on an NVIDIA GPU and shipped as small Opus files, so the app needs no network and no text-to-speech engine. The texts live in `content/programs/*.yaml`.

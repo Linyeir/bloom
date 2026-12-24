@@ -123,7 +123,7 @@ The app synthesises the gong and countdown tones in code, so there are no sound 
 - **Reminder.** `AlarmManager.setWindow` with a ten-minute window, no exact-alarm permission, rescheduled after reboot, time changes and updates.
 - **Tests.** Unit tests for the engine, the planners, week dots, reminder times, fun facts and backup. The UI is tested by hand on the Fairphone.
 - **Building.** Locally without Android Studio through `tools/setup_android.sh` and `tools/build_apk.sh`. GitHub Actions tests and builds every push to `main` and every pull request.
-- **Releases.** `tools/release.sh X.Y.Z` sets the version, closes the changelog section and pushes to the branch `release`. GitHub Actions then builds the signed APK, tags `vX.Y.Z` and publishes the release, which Obtainium picks up. `--dry-run` shows what would happen. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
+- **Releases.** A merge from `main` into the branch `release` starts GitHub Actions, which raises the version, closes the changelog section, builds the signed APK, tags `vX.Y.Z` and publishes the release, which Obtainium picks up. Code under GPL-3.0, fonts under OFL, our own texts instead of quotes from the transcripts.
 
 ## Appendix A. Where the Wake exercises come from
 
