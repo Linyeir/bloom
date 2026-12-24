@@ -49,6 +49,8 @@ data class Settings(
     val skippedSteps: Set<String> = emptySet(),
     /** Done days as epoch days (LocalDate.toEpochDay), kept even with the week hidden (Q40). */
     val doneDays: Set<Long> = emptySet(),
+    /** How many visits have shown the hint about the underlined words. Stays on this phone, not in backups. */
+    val wordHints: Int = 0,
 ) {
     /**
      * The volume was changed to [level] during a session. The media channel follows the louder slider,
@@ -63,5 +65,8 @@ data class Settings(
 
     companion object {
         val HOLD_RANGE = 20..60
+
+        /** The hint about the underlined words shows on this many visits, or until one was tapped. */
+        const val WORD_HINTS = 3
     }
 }

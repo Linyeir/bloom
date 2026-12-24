@@ -306,7 +306,7 @@ private fun BackupSettings(c: AppContainer) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             TextAction(stringResource(R.string.backup_keep), { pending = null }, t.text, arrow = false)
             TextAction(stringResource(R.string.backup_replace), {
-                c.settings.update { restored.settings }
+                c.settings.update { restored.settings.copy(wordHints = it.wordHints) }
                 c.grow.save(restored.grow)
                 pending = null
                 message = R.string.backup_restored

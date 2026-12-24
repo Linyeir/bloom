@@ -10,10 +10,11 @@ Last updated 24 December 2026. New to the project? Read `HANDOVER.md` first, it 
 
 - [ ] **Check the fixes from the first phone test.** The debug APK builds and the unit tests pass. Run `tools/build_apk.sh --install` and check:
   - [ ] The reminder time opens its own screen with two wheels, in onboarding step 4 and in the settings.
-  - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, switches, the two halves of the sun and the session controls.
+  - [ ] Touch feedback follows the shape of round buttons and rounded cards: sample buttons, day circles, switches, the sun and the session controls.
   - [ ] The gong sounds like a gong and not like a piano. It rings longer than before, so listen to it against the first spoken line after it. To tune it, change `tools/gong.py`, listen to the WAV, then carry the values over to `ToneSynth.kt`.
 - [ ] **Look at the new design on the phone.** So far it was only seen as rendered pictures.
-  - [ ] "Begin" and "Maybe later" are easy to tell apart and to hit, and so are the underlined words.
+  - [ ] "Begin" and the underlined words are easy to hit.
+  - [ ] The finger on the start screen makes clear that the words can be tapped. It shows on the first three visits, until a word was tapped.
   - [ ] The sun rises smoothly during a Wake session, and the breathing circle runs without stutter.
   - [ ] Status bar and navigation bar icons are readable on every screen.
   - [ ] Settle and the meditation are dark enough for a dark room.
@@ -53,7 +54,7 @@ Lines with a chosen take count as approved. Claude only asks about lines it is u
 - [ ] Add more "begin again" lines for after a break. So far there is only "Today is a lovely place to begin again." (`strings.xml`, `fresh_start`). Claude sent five candidates, Linyeir picks. On screen only, no takes needed.
 - [ ] Fun facts: 35 live in `content/funfacts.yaml`, 28 of them still `checked: false`. The study pages were blocked from Claude's side on 3 October, so the citations are confirmed but not the claims. Before the first release, check them against the papers (Claude again, or Linyeir with a library login). The goal is 30 to 50, so more are optional.
 
-- [ ] The on-screen texts of the new look (start sentences, "Maybe later", done screen, onboarding, settings) in `strings.xml`. Linyeir reads them once for tone.
+- [ ] The on-screen texts of the new look (start sentences, done screen, onboarding, settings) in `strings.xml`. Linyeir reads them once for tone.
 
 ## App features
 

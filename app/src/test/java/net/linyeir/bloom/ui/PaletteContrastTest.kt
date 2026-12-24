@@ -22,7 +22,6 @@ class PaletteContrastTest {
             // Headings lie on the outer rings, in Settle the third one is behind large text only
             sky.rings.take(4).forEachIndexed { i, ring -> check("${p.id} $name ring $i", sky.ink, ring, if (sky.dark && i >= 2) 3f else 4.5f) }
             check("${p.id} $name Begin", p.ink, sky.sun)
-            check("${p.id} $name Maybe later", p.ink, sky.reflection)
             check("${p.id} $name water", p.onWater, sky.water)
             check("${p.id} $name water, quiet", p.soft, sky.water)
             check("${p.id} $name light", p.light, sky.water)

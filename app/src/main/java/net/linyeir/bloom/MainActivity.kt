@@ -43,7 +43,6 @@ import net.linyeir.bloom.reminder.ReminderReceiver
 import net.linyeir.bloom.settings.Settings
 import net.linyeir.bloom.ui.Phrases
 import net.linyeir.bloom.ui.screens.DoneScreen
-import net.linyeir.bloom.ui.screens.LaterScreen
 import net.linyeir.bloom.ui.screens.OnboardingScreen
 import net.linyeir.bloom.ui.screens.SessionScreen
 import net.linyeir.bloom.ui.screens.SettingsScreen
@@ -140,7 +139,7 @@ private fun BloomContent(c: AppContainer, s: Settings) {
 }
 
 /** Where the home screen is: the start screen, settings, or one of Grow's own screens. */
-private enum class HomeScreen { Start, Later, Settings, GrowPick, GrowStartingPoint, GrowResult }
+private enum class HomeScreen { Start, Settings, GrowPick, GrowStartingPoint, GrowResult }
 
 @Composable
 private fun Home(c: AppContainer, s: Settings) {
@@ -150,6 +149,14 @@ private fun Home(c: AppContainer, s: Settings) {
         mutableStateOf(if (pick) HomeScreen.GrowPick else HomeScreen.Start)
     }
     val programs = remember { c.content.programIds.map { c.content.program(it) } }
+    // The first visits show that the underlined words can be tapped, until one of them was
+    var wordHint by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (screen == HomeScreen.Start) {
+            wordHint = s.wordHints < Settings.WORD_HINTS
+            if (wordHint) c.settings.update { it.copy(wordHints = it.wordHints + 1) }
+        }
+    }
     val growSaved by c.grow.saved.collectAsStateWithLifecycle()
     val growState = growSaved?.state
     val planner = c.grow.planner
@@ -214,17 +221,11 @@ private fun Home(c: AppContainer, s: Settings) {
                 )
             }
         }
-        HomeScreen.Later -> {
-            // The next time Bloom opens it is a new day, or a new moment
-            LifecycleEventEffect(Lifecycle.Event.ON_STOP) { screen = HomeScreen.Start }
-            LaterScreen { screen = HomeScreen.Start }
-        }
         HomeScreen.Start -> StartScreen(
             programs = programs,
             settings = s,
             onSettings = { screen = HomeScreen.Settings },
             onBegin = { programId, variantId -> c.session.start(programId, variantId) },
-            onLater = { screen = HomeScreen.Later },
             growCard = growCard(planner, growSaved, growState),
             onBeginGrow = {
                 val st = growState
@@ -236,6 +237,12 @@ private fun Home(c: AppContainer, s: Settings) {
             },
             initialProgramId = c.lastProgramId,
             onProgramChange = { c.lastProgramId = it },
+            wordHint = wordHint,
+            onWordTapped = {
+                // Found it, so the hint is not needed any more
+                wordHint = false
+                if (s.wordHints < Settings.WORD_HINTS) c.settings.update { it.copy(wordHints = Settings.WORD_HINTS) }
+            },
         )
     }
 }

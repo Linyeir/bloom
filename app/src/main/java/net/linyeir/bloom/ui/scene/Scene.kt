@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -119,13 +120,14 @@ class SceneArt(private val scope: DrawScope, private val sky: Sky, horizon: Floa
         )
     }
 
-    /** The half of the sun that lies on the water, with a hint of the petals. */
+    /** The sun and its petals mirrored on the water, only faintly. */
     fun reflection(radius: Float, u: Float) = with(scope) {
         clipRect(top = horizonY) {
             listOf(0f to -16f, 15.2f to -4.9f, -15.2f to -4.9f).forEach { (px, py) ->
                 circle(centre + px * u * unit, horizonY - py * u * unit, 12 * u * unit, sky.reflection, 0.16f)
             }
-            circle(centre, horizonY, radius * unit, sky.reflection)
+            // Mixed instead of see-through, so the petals do not show inside the sun
+            circle(centre, horizonY, radius * unit, lerp(sky.water, sky.reflection, 0.38f))
         }
     }
 

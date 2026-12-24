@@ -47,6 +47,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -126,6 +128,7 @@ fun OnGround(content: @Composable () -> Unit) = CompositionLocalProvider(LocalTo
 /**
  * A sentence that carries the screen. Words in [brackets] can be tapped, the first one calls the first of
  * [taps] and so on. The text shrinks when it does not fit its space, for example with a large font size.
+ * With [hint] a finger taps the first of these words twice.
  */
 @Composable
 fun Sentence(
@@ -136,10 +139,13 @@ fun Sentence(
     style: TextStyle = BloomType.sentence,
     min: TextUnit = 20.sp,
     align: TextAlign = TextAlign.Start,
+    hint: Boolean = false,
 ) {
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     BasicText(
         tappable(text, taps),
-        modifier = modifier.semantics { heading() },
+        modifier = modifier.semantics { heading() }.then(if (hint) Modifier.tapHint(color) { layout?.firstWord() } else Modifier),
+        onTextLayout = { if (hint) layout = it },
         style = style.copy(color = color, textAlign = align),
         autoSize = TextAutoSize.StepBased(minFontSize = min, maxFontSize = style.fontSize, stepSize = 1.sp),
     )

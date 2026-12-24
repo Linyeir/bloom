@@ -29,9 +29,6 @@
     <string name="grow_note_first">Pick three exercises to begin, whenever you like.</string>
     <string name="grow_note_minutes">%1$s, about %2$d minutes.</string>
     <string name="grow_note_finished">Another round, or new exercises.</string>
-    <string name="maybe_later">Maybe later</string>
-    <string name="later">Okay. Bloom is here whenever you like.</string>
-    <string name="tap_to_come_back">Tap anywhere to come back</string>
     <string name="today">today</string>
     <string name="week_sentence">You were here on %1$s.</string>
     <string name="week_only_today">You were here today.</string>

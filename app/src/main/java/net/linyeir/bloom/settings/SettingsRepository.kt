@@ -61,6 +61,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             vibration = this[VIBRATION] ?: d.vibration,
             skippedSteps = this[SKIPPED] ?: d.skippedSteps,
             doneDays = this[DONE_DAYS]?.mapNotNull { it.toLongOrNull() }?.toSet() ?: d.doneDays,
+            wordHints = this[WORD_HINTS] ?: d.wordHints,
         )
     }
 
@@ -80,6 +81,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         this[VIBRATION] = s.vibration
         this[SKIPPED] = s.skippedSteps
         this[DONE_DAYS] = s.doneDays.map { it.toString() }.toSet()
+        this[WORD_HINTS] = s.wordHints
     }
 
     private companion object {
@@ -102,5 +104,6 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val VIBRATION = booleanPreferencesKey("vibration")
         val SKIPPED = stringSetPreferencesKey("skipped_steps")
         val DONE_DAYS = stringSetPreferencesKey("done_days")
+        val WORD_HINTS = intPreferencesKey("word_hints")
     }
 }

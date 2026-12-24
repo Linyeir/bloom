@@ -14,7 +14,7 @@ Bloom invites and never expects. This is the most important rule for every text,
 
 - No demands or expectations such as "X is waiting", "don't forget", "time to …" or "you should".
 - No numbers about missed days and no loss framing. After a break of a few days you only see a gentle line like "Today is a lovely place to begin again."
-- Options sound optional ("if it feels good today", "whenever you like"). "Maybe later" is always an equal choice.
+- Options sound optional ("if it feels good today", "whenever you like"). Not practising needs no button and no answer: closing the app is always fine, and Bloom never comments on it.
 - Humour is warm and takes its cue from the source videos, the Qigong teacher ("that's wonderful", sunshine on your face) and Dr. K ("no smiling", the mind that files a complaint). Nobody makes fun of their own effort, posture or shortcomings.
 - No typical AI phrasing. No puns on the app or mode names ("You're growing"), with one exception Linyeir chose: Grow starts with "Here we grow." No pathos ("Every rep counts …"), no bullet-style summaries ("Three moves, taking turns.") and no fake enthusiasm ("Hello!"). Plain, warm lines are welcome: "Okay.", "That's wonderful.", "Let's begin slowly.", "You've got this."
 
@@ -75,7 +75,7 @@ Ending a session after the halfway point still leads to the done screen and the 
 
 ## 5. Around the sessions
 
-**Start screen.** One invitation in a full sentence: "Good morning. If it feels good today, let's wake up slowly, for 25 minutes." The underlined words can be tapped. The program opens the four modes, the minutes open the length. Below, the sun stands on the horizon as a flower with two equal halves, "Begin" above and "Maybe later" on the water. "Maybe later" answers "Okay. Bloom is here whenever you like." and asks nothing more. The settings are at the top right.
+**Start screen.** One invitation in a full sentence: "Good morning. If it feels good today, let's wake up slowly, for 25 minutes." The underlined words can be tapped. The program opens the four modes, the minutes open the length. On the first three visits a small finger taps the program twice, without any text. The hint is gone for good once a word was tapped. Below, the sun stands on the horizon as a flower, and it is the one button, "Begin". There is no "Maybe later", because whoever does not want to simply closes the app. The settings are at the top right.
 
 **Your week.** The days you were here, from Monday to Sunday and no matter which program, in one of three ways: as a sentence ("You were here on Monday and Tuesday."), as little lights on the water, or not at all. Only days that happened are mentioned, empty days are never pointed out. Done days are still stored quietly when the week is hidden. After a break of at least two days the gentle restart line appears instead.
 

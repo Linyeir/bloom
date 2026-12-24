@@ -4,6 +4,9 @@ What changed in Bloom, newest first. Add a line under "Unreleased" with every ch
 
 ## Unreleased
 
+- On the first visits a small finger shows that the underlined words on the start screen can be tapped, to change the program or the length.
+- The start screen has one button, "Begin". "Maybe later" is gone, closing the app says the same.
+
 ## 0.2.0 (2026-12-24)
 
 Bloom has a new look. Every screen is now the same quiet place: a sky, a sun and still water.

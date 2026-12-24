@@ -3,7 +3,6 @@ package net.linyeir.bloom.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -76,7 +75,7 @@ private enum class Choosing { Nothing, Program, Length }
 
 /**
  * An invitation in one sentence. The practice and its length are words in it that can be tapped, the sun is
- * "Begin" and its reflection "Maybe later", both the same size.
+ * "Begin". Not beginning needs no button: closing the app is always fine.
  */
 @Composable
 fun StartScreen(
@@ -84,13 +83,15 @@ fun StartScreen(
     settings: Settings,
     onSettings: () -> Unit,
     onBegin: (programId: String, variantId: String) -> Unit,
-    onLater: () -> Unit,
     /** What Grow says instead of a length (week and day, or the first pick). */
     growCard: GrowCard? = null,
     onBeginGrow: () -> Unit = {},
     /** The program the start screen comes back to, for example after Grow's setup. */
     initialProgramId: String? = null,
     onProgramChange: (String) -> Unit = {},
+    /** Shows with a tapping finger that the underlined words can be changed. */
+    wordHint: Boolean = false,
+    onWordTapped: () -> Unit = {},
     now: LocalDateTime = remember { LocalDateTime.now() },
 ) {
     var programId by rememberSaveable { mutableStateOf(initialProgramId ?: programs.first().id) }
@@ -143,13 +144,16 @@ fun StartScreen(
             Invitation(
                 sky = LocalPalette.current.skyFor(program.id),
                 sentence = sentence,
-                taps = listOf({ choosing = Choosing.Program }, { if (program.variants.size > 1) choosing = Choosing.Length }),
+                taps = listOf(
+                    { onWordTapped(); choosing = Choosing.Program },
+                    { if (program.variants.size > 1) { onWordTapped(); choosing = Choosing.Length } },
+                ),
+                wordHint = wordHint,
                 note = note,
                 settings = settings,
                 now = now,
                 onSettings = onSettings,
                 onBegin = { if (isGrow) onBeginGrow() else onBegin(program.id, variantId) },
-                onLater = onLater,
             )
         }
     }
@@ -160,29 +164,28 @@ private fun Invitation(
     sky: Sky,
     sentence: String,
     taps: List<() -> Unit>,
+    wordHint: Boolean,
     note: String?,
     settings: Settings,
     now: LocalDateTime,
     onSettings: () -> Unit,
     onBegin: () -> Unit,
-    onLater: () -> Unit,
 ) {
     val p = LocalPalette.current
     Scene(
         sky, 480f,
         art = { rings(480f, listOf(400f, 310f, 226f, 158f)); petals(480f, 6f); sun(480f, 90f) },
-        surface = { reflection(90f, 6f) },
+        surface = { reflection(90f, 6f); glints(p.light, 118f, 80f, 46f) },
         above = { size ->
             Column(Modifier.fillMaxSize().padding(bottom = size.unit * 172)) {
                 Box(Modifier.fillMaxWidth().padding(end = 14.dp)) {
                     RoundButton(GlyphKind.Sliders, stringResource(R.string.settings), onSettings, sky.ink, Modifier.align(Alignment.CenterEnd))
                 }
-                Sentence(sentence, sky.ink, Modifier.padding(start = 24.dp, end = 20.dp, top = 6.dp).weight(1f, fill = false), taps)
+                Sentence(sentence, sky.ink, Modifier.padding(start = 24.dp, end = 20.dp, top = 6.dp).weight(1f, fill = false), taps, hint = wordHint)
             }
-            HalfSun(stringResource(R.string.begin), size.unit.value, p.ink, upper = true, onClick = onBegin)
+            SunButton(stringResource(R.string.begin), size.unit.value, p.ink, onBegin)
         },
     ) { size ->
-        HalfSun(stringResource(R.string.maybe_later), size.unit.value, p.ink, upper = false, onClick = onLater)
         Column(
             Modifier.fillMaxSize().padding(top = size.unit * 104, bottom = 24.dp).padding(horizontal = 24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.Bottom),
@@ -193,20 +196,19 @@ private fun Invitation(
     }
 }
 
-/** The sun above the horizon and its reflection below it, each a button of the same size. */
+/** The sun above the horizon is the one button. */
 @Composable
-private fun BoxScope.HalfSun(text: String, unit: Float, color: Color, upper: Boolean, onClick: () -> Unit) {
+private fun BoxScope.SunButton(text: String, unit: Float, color: Color, onClick: () -> Unit) {
     val r = (90 * unit).dp
-    val shape = if (upper) RoundedCornerShape(topStart = r, topEnd = r) else RoundedCornerShape(bottomStart = r, bottomEnd = r)
     Box(
         Modifier
-            .align(if (upper) Alignment.BottomCenter else Alignment.TopCenter)
+            .align(Alignment.BottomCenter)
             .size(width = r * 2, height = r)
-            .clip(shape)
+            .clip(RoundedCornerShape(topStart = r, topEnd = r))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(top = if (upper) r * 0.24f else 0.dp, bottom = if (upper) 0.dp else r * 0.24f, start = 12.dp, end = 12.dp),
+            .padding(top = r * 0.2f, start = 12.dp, end = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Sentence(text, color, style = BloomType.button.copy(fontSize = 26.sp), min = 14.sp, align = TextAlign.Center) }
+    ) { Sentence(text, color, style = BloomType.button.copy(fontSize = 32.sp), min = 14.sp, align = TextAlign.Center) }
 }
 
 /** The week, the way it was chosen. Only days with a session are ever mentioned. */
@@ -299,22 +301,4 @@ private fun variantNote(id: String): String? = when (id) {
     "standard" -> stringResource(R.string.length_standard)
     "long" -> stringResource(R.string.length_long)
     else -> null
-}
-
-// ---------------------------------------------------------------- maybe later
-
-/** A kind goodbye. The sun goes back below the horizon and nothing is asked. A tap comes back to the start. */
-@Composable
-fun LaterScreen(onBack: () -> Unit) {
-    val p = LocalPalette.current
-    val label = stringResource(R.string.tap_to_come_back)
-    Scene(
-        p.dawn, 520f,
-        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = label, onClick = onBack),
-        art = { rings(530f, listOf(430f, 340f, 250f, 170f)); sun(530f, 74f) },
-        surface = { glints(p.light, 110f, 76f, 44f) },
-        above = { Sentence(stringResource(R.string.later), p.dawn.ink, Modifier.padding(horizontal = 24.dp).padding(top = 54.dp)) },
-    ) {
-        Text(label, style = BloomType.small, color = p.soft, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(24.dp))
-    }
 }
