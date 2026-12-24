@@ -1,0 +1,70 @@
+# Checks every push to main and every pull request: content, unit tests, debug APK.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    name: Content is up to date
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile the YAML and compare it with the committed JSON
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml
+          "$RUNNER_TEMP/venv/bin/python" tools/build_content.py --no-audio
+          if ! git diff --exit-code --stat -- app/src/main/assets/content; then
+            echo "::error::The JSON in app/src/main/assets/content is out of date. Run tools/build_content.py and commit the result."
+            exit 1
+          fi
+
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew testDebugUnitTest
+      - name: Keep the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: app/build/reports/tests/
+          retention-days: 7
+
+  debug-apk:
+    name: Debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bloom-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7

@@ -126,7 +126,7 @@ These are the decisions a new developer is most likely to question. Each one was
 | **No streaks, no missed-day counts, no nagging** | The app is written with people with demand avoidance (PDA) in mind. See `PLAN.md` section 2 | Applies to every string, notification and voice line. Only one reminder, never a second |
 | **Internal ids `morning` and `autogenic`** although the app says Wake and Settle | The programs were renamed late, and the ids are part of stored settings (`skippedSteps`) and backups | Never rename program or step ids. Change titles in the YAML instead |
 | **Portrait only, light only** | A calm, fixed layout that works with the phone on the floor | `screenOrientation="portrait"` in the manifest. No dark palette |
-| **Distribution through Forgejo and Obtainium** | Self-hosted, no store account. F-Droid stays possible because there are no proprietary dependencies | `tools/release.sh` builds, tags and uploads. Debug builds use the `.debug` suffix and can be installed next to a release |
+| **Distribution through GitHub and Obtainium** | No store account. F-Droid stays possible because there are no proprietary dependencies | `.github/workflows/release.yml` builds, tags and publishes on every push to the branch `release`. Debug builds use the `.debug` suffix and can be installed next to a release |
 
 ### About the "Q" numbers in comments
 
@@ -150,6 +150,6 @@ Many comments cite numbers such as `(Q37)` or `(Q62: no DI framework)`. They ref
 
 ## Testing
 
-- **Unit tests** (`app/src/test/`, 47 tests, plain JUnit 4): the engine, `PlanBuilder`, the Grow planner and plan builder, week dots, reminder times, the fun fact picker and backup parsing. Run them with `./gradlew testDebugUnitTest` or as part of `tools/build_apk.sh`.
+- **CI** (`.github/workflows/ci.yml`): every push to `main` and every pull request checks that the content JSON matches the YAML, runs the unit tests and builds a debug APK, which can be downloaded from the run.
+- **Unit tests** (`app/src/test/`, 51 tests, plain JUnit 4): the engine, `PlanBuilder`, the Grow planner and plan builder, week dots, reminder times, the fun fact picker and backup parsing. Run them with `./gradlew testDebugUnitTest` or as part of `tools/build_apk.sh`.
 - **No instrumented or UI tests yet.** Screens, the service, quiet mode, volume handling and the reminder are tested by hand on a phone. The manual checklist is in `TODO.md`. Espresso or Compose UI tests are an open item there too.
-- **No CI yet.** Forgejo Actions could run `./gradlew testDebugUnitTest assembleDebug` on every push.

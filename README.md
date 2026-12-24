@@ -30,7 +30,7 @@ It began as a way to replace four favourite YouTube videos with something calmer
 
 ## Status
 
-Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through a self-hosted Forgejo instance and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
+Bloom is in early development. The content and most of the app are written, but there is no public release yet. Releases will be published through [GitHub](https://github.com/Linyeir/bloom/releases) and installed with [Obtainium](https://github.com/ImranR98/Obtainium). See [`TODO.md`](TODO.md) for what is still missing, [`PLAN.md`](PLAN.md) for the full concept, [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the code works, and [`HANDOVER.md`](HANDOVER.md) if you want to work on Bloom.
 
 ## Building from source
 
@@ -41,10 +41,17 @@ tools/setup_android.sh            # once
 tools/build_apk.sh                # translate content, run tests, build a debug APK
 tools/build_apk.sh --install      # also install it on a phone connected over USB
 tools/build_apk.sh --release      # signed release APK, needs keystore.properties
-tools/release.sh 0.2.0            # bump the version, build, tag, push and publish on Forgejo
 ```
 
-`tools/release.sh` needs a clean tree on `main`, `keystore.properties` and a Forgejo token in `~/.config/bloom/forgejo-token` (or `$FORGEJO_TOKEN`). Add `--dry-run` to see what it would do. Release notes come from `release-notes.md` if it exists, otherwise from the commit subjects since the last tag.
+## Releasing
+
+```bash
+tools/setup_signing.sh            # once: create the signing key and store it as GitHub secrets
+tools/release.sh 0.2.0 --dry-run  # show the version and the release notes
+tools/release.sh 0.2.0            # set the version, push main and the release branch
+```
+
+Every push to the branch `release` starts `.github/workflows/release.yml`. It checks the version and the changelog, runs the tests, builds the signed APK, sets the tag and publishes the release. The release notes are the "Unreleased" section of [`CHANGELOG.md`](CHANGELOG.md), so add a line there with every change people can notice. If a run fails, fix it on `main` and start again with `git push origin main:release`.
 
 Requirements on the phone: Android 12 or newer.
 
